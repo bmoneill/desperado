@@ -3,11 +3,17 @@
 #include "movement.h"
 #include "position.h"
 
-void setUp(void) {}
+#include <string.h>
+
+Position position;
+
+void     setUp(void) {
+    memset(&position, 0, sizeof(Position));
+    position.en_passant_square = 64;
+}
 void tearDown(void) {}
 
 void test_pawn_first_push_valid_no_promotion(void) {
-    Position position               = { 0 };
     position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('a', 2);
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 7);
 
@@ -35,7 +41,6 @@ void test_pawn_first_push_valid_no_promotion(void) {
 }
 
 void test_pawn_first_push_blocked_white(void) {
-    Position position               = { 0 };
     position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('a', 2);
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 3);
 
@@ -47,7 +52,6 @@ void test_pawn_first_push_blocked_white(void) {
 }
 
 void test_pawn_first_push_blocked_black(void) {
-    Position position               = { 0 };
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 7);
     position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('a', 6);
 
@@ -59,7 +63,6 @@ void test_pawn_first_push_blocked_black(void) {
 }
 
 void test_pawn_first_push_blocked_double_white(void) {
-    Position position               = { 0 };
     position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('a', 2);
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 4);
 
@@ -72,7 +75,6 @@ void test_pawn_first_push_blocked_double_white(void) {
 }
 
 void test_pawn_first_push_blocked_double_black(void) {
-    Position position               = { 0 };
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 7);
     position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('a', 5);
 
@@ -85,7 +87,6 @@ void test_pawn_first_push_blocked_double_black(void) {
 }
 
 void test_pawn_single_push_valid_no_promotion(void) {
-    Position position               = { 0 };
     position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('a', 3);
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 6);
 
@@ -103,7 +104,6 @@ void test_pawn_single_push_valid_no_promotion(void) {
 }
 
 void test_pawn_single_push_blocked_white(void) {
-    Position position               = { 0 };
     position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('a', 3);
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 4);
 
@@ -115,7 +115,6 @@ void test_pawn_single_push_blocked_white(void) {
 }
 
 void test_pawn_single_push_blocked_black(void) {
-    Position position               = { 0 };
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 6);
     position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('a', 5);
 
@@ -127,8 +126,7 @@ void test_pawn_single_push_blocked_black(void) {
 }
 
 void test_pawn_capture_valid_no_promotion_white(void) {
-    Position position               = { 0 };
-    position.bitboards[WHITE][PAWN] = SQUARE('b', 5);
+    position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('b', 5);
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 6);
     position.bitboards[BLACK][PAWN] |= 1ULL << SQUARE('b', 6); // Block the forward move
 
@@ -141,7 +139,6 @@ void test_pawn_capture_valid_no_promotion_white(void) {
 }
 
 void test_pawn_capture_valid_no_promotion_black(void) {
-    Position position               = { 0 };
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('b', 5);
     position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('a', 4);
     position.bitboards[WHITE][PAWN] |= 1ULL << SQUARE('b', 4); // Block the forward move
@@ -155,7 +152,6 @@ void test_pawn_capture_valid_no_promotion_black(void) {
 }
 
 void test_pawn_promotion_white(void) {
-    Position position               = { 0 };
     position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('a', 7);
 
     Move moves[10];
@@ -174,7 +170,6 @@ void test_pawn_promotion_white(void) {
 }
 
 void test_pawn_promotion_black(void) {
-    Position position               = { 0 };
     position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 2);
 
     Move moves[10];
@@ -193,7 +188,6 @@ void test_pawn_promotion_black(void) {
 }
 
 void test_pawn_capture_promotion_white(void) {
-    Position position                 = { 0 };
     position.bitboards[WHITE][PAWN]   = 1ULL << SQUARE('b', 7);
     position.bitboards[BLACK][PAWN]   = 1ULL << SQUARE('a', 8);
     position.bitboards[BLACK][KNIGHT] = 1ULL << SQUARE('b', 8); // Block the forward move
@@ -218,7 +212,6 @@ void test_pawn_capture_promotion_white(void) {
 }
 
 void test_pawn_capture_promotion_black(void) {
-    Position position                 = { 0 };
     position.bitboards[BLACK][PAWN]   = 1ULL << SQUARE('b', 2);
     position.bitboards[WHITE][PAWN]   = 1ULL << SQUARE('a', 1);
     position.bitboards[WHITE][KNIGHT] = 1ULL << SQUARE('b', 1); // Block the forward move
@@ -240,4 +233,20 @@ void test_pawn_capture_promotion_black(void) {
     TEST_ASSERT_EQUAL_UINT32(
         BUILD_MOVE(SQUARE('b', 2), SQUARE('a', 1), QUEEN, PROMOTION_FLAG | CAPTURE_FLAG),
         moves[3]);
+}
+
+void test_en_passant_white(void) {
+    position.bitboards[WHITE][PAWN] = 1ULL << SQUARE('b', 5);
+    position.bitboards[BLACK][PAWN] = 1ULL << SQUARE('a', 5);
+    position.bitboards[BLACK][PAWN] |= 1ULL << SQUARE('b', 6); // Block the forward move
+    position.en_passant_square = SQUARE('a', 5);
+
+    Move moves[10];
+    int  move_count = 0;
+
+    pawn_moves(&position, WHITE, SQUARE('b', 5), moves, &move_count);
+    TEST_ASSERT_EQUAL_INT(1, move_count);
+    TEST_ASSERT_EQUAL_UINT32(
+        BUILD_MOVE(SQUARE('b', 5), SQUARE('a', 6), 0, EN_PASSANT_FLAG | CAPTURE_FLAG),
+        moves[0]);
 }

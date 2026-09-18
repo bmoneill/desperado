@@ -83,6 +83,22 @@ void pawn_moves(
             moves[(*move_count)++] = BUILD_MOVE(from_square, capture_square, 0, CAPTURE_FLAG);
         }
     }
+
+    // En passant
+    uint64_t ep_square = position->en_passant_square;
+    if (ep_square <= 63) {
+        int ep_file = (int) (ep_square % 8);
+
+        // The capturable pawn must be on the same rank as this pawn, and on an adjacent file.
+        bool same_rank     = ep_square / 8 == from_square / 8;
+        bool adjacent_file = ep_file == file - 1 || ep_file == file + 1;
+
+        if (same_rank && adjacent_file) {
+            uint64_t ep_to_square = ep_square + direction;
+            moves[(*move_count)++]
+                = BUILD_MOVE(from_square, ep_to_square, 0, EN_PASSANT_FLAG | CAPTURE_FLAG);
+        }
+    }
 }
 
 // ===============================

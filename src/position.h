@@ -22,7 +22,8 @@ typedef enum {
 typedef struct {
     uint64_t bitboards[2][6]; // [color][piece]
     bool     castling_rights[2][2]; // [color][kingside/queenside]
-    uint64_t en_passant_square; // >63 if no en passant square
+    uint64_t
+        en_passant_square; // >63 if no en passant square. Represents the square that can be captured en passant.
 } Position;
 
 #define SQUARE(rank, file) ((file - 1) * 8 + (rank - 'a')) // human-readable to 0-63 square index
