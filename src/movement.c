@@ -1,0 +1,108 @@
+#include "movement.h"
+
+#include <stdbool.h>
+#include <stdlib.h>
+
+#define BUILD_MOVE(from_square, to_square, promotion_piece, flags)                                 \
+    (((from_square) & 0x3F) | (((to_square) & 0x3F) << 6) | (((promotion_piece) & 0x03) << 12)     \
+     | (((flags) & 0x3F) << 14))
+
+Move* generate_legal_moves(Position* position, Color to_move, int* move_count) {
+    // TODO
+    return NULL;
+}
+
+void pawn_moves(
+    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count) {
+    Color opponent = (to_move == WHITE) ? BLACK : WHITE;
+
+    // White pawns move up the board (+8 per rank), black pawns move down (-8 per rank).
+    int direction = (to_move == WHITE) ? 8 : -8;
+
+    // Rank (0-indexed) pawns of this color start on, and the rank they promote on.
+    uint64_t start_rank     = (to_move == WHITE) ? 1 : 6;
+    uint64_t promotion_rank = (to_move == WHITE) ? 7 : 0;
+
+    int      file           = (int) (from_square % 8);
+    uint64_t to_square      = from_square + direction;
+
+    if (is_square_empty(position, to_square)) {
+        if (to_square / 8 == promotion_rank) {
+            // Add promotion moves
+            moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, KNIGHT, PROMOTION_FLAG);
+            moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, BISHOP, PROMOTION_FLAG);
+            moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, ROOK, PROMOTION_FLAG);
+            moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, QUEEN, PROMOTION_FLAG);
+        } else {
+            moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, 0);
+        }
+
+        if (from_square / 8 == start_rank) {
+            // This block is only relevant if the pawn can move one square forward
+            uint64_t to_square_double = from_square + 2 * direction;
+            if (is_square_empty(position, to_square_double)) {
+                moves[(*move_count)++]
+                    = BUILD_MOVE(from_square, to_square_double, 0, DOUBLE_PAWN_PUSH_FLAG);
+            }
+        }
+    }
+
+    // Captures
+    for (int capture_offset = -1; capture_offset <= 1; capture_offset += 2) {
+        int capture_file = file + capture_offset;
+        if (capture_file < 0 || capture_file > 7) { // Off the edge of the board
+            continue;
+        }
+
+        uint64_t capture_square = to_square + capture_offset;
+        if (is_square_empty(position, capture_square)
+            || square_occupied_by(position, capture_square) != opponent) {
+            continue;
+        }
+
+        if (capture_square / 8 == promotion_rank) {
+            // Add promotion moves
+            moves[(*move_count)++]
+                = BUILD_MOVE(from_square, capture_square, KNIGHT, PROMOTION_FLAG | CAPTURE_FLAG);
+            moves[(*move_count)++]
+                = BUILD_MOVE(from_square, capture_square, BISHOP, PROMOTION_FLAG | CAPTURE_FLAG);
+            moves[(*move_count)++]
+                = BUILD_MOVE(from_square, capture_square, ROOK, PROMOTION_FLAG | CAPTURE_FLAG);
+            moves[(*move_count)++]
+                = BUILD_MOVE(from_square, capture_square, QUEEN, PROMOTION_FLAG | CAPTURE_FLAG);
+        } else {
+            moves[(*move_count)++] = BUILD_MOVE(from_square, capture_square, 0, CAPTURE_FLAG);
+        }
+    }
+}
+
+Position* execute_move(Position* position, Move move) {
+    // TODO
+    return NULL;
+}
+
+Color square_occupied_by(Position* position, uint64_t square) {
+    for (Color color = WHITE; color < VACANT; color++) {
+        for (Piece piece = PAWN; piece < KING; piece++) {
+            if (position->bitboards[color][piece] & (1ULL << square)) {
+                return color;
+            }
+        }
+    }
+
+    return VACANT;
+}
+
+Piece piece_at(Position* position, uint64_t square, Color color) {
+    for (Piece piece = PAWN; piece < KING; piece++) {
+        if (position->bitboards[color][piece] & (1ULL << square)) {
+            return piece;
+        }
+    }
+
+    return -1; // Invalid piece
+}
+
+bool is_in_check(Position* position, Color to_move) {
+    return is_square_attacked(position, to_move, position->bitboards[to_move][KING]);
+}
