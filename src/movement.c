@@ -85,34 +85,18 @@ void pawn_moves(
     }
 
     // En passant
-    if ((position->flags & (1 << 16)) == 0) {
-        return; // No en passant available
-    }
+    if ((position->state_flags & (1 << 5))) {
+        // Bits 0-3 encode the en passant file, bit 4 selects the rank (0 = 3rd rank, 1 = 6th rank).
+        int      ep_file   = position->state_flags & 0xF;
+        int      ep_rank   = (position->state_flags & (1 << 4)) ? 5 : 2;
+        uint64_t ep_square = (uint64_t) (ep_rank * 8 + ep_file);
 
-    // Bits 0-15 encode the en passant target square (the square the capturing pawn lands on).
-    // Bit N (0-7) is file N on the 4th rank, bit N (8-15) is file (N - 8) on the 6th rank.
-    uint32_t ep_bits = position->flags & 0xFFFF;
-    int      ep_bit  = -1;
-    for (int i = 0; i < 16; i++) {
-        if (ep_bits & (1u << i)) {
-            ep_bit = i;
-            break;
+        // The en passant target square must be one of this pawn's two diagonal capture squares.
+        if ((file - 1 >= 0 && ep_square == to_square - 1)
+            || (file + 1 <= 7 && ep_square == to_square + 1)) {
+            moves[(*move_count)++]
+                = BUILD_MOVE(from_square, ep_square, 0, EN_PASSANT_FLAG | CAPTURE_FLAG);
         }
-    }
-
-    if (ep_bit < 0) {
-        return; // No en passant square encoded
-    }
-
-    int      ep_rank   = (ep_bit < 8) ? 3 : 5;
-    int      ep_file   = (ep_bit < 8) ? ep_bit : ep_bit - 8;
-    uint64_t ep_square = (uint64_t) (ep_rank * 8 + ep_file);
-
-    // The en passant target square must be one of this pawn's two diagonal capture squares.
-    if ((file - 1 >= 0 && ep_square == to_square - 1)
-        || (file + 1 <= 7 && ep_square == to_square + 1)) {
-        moves[(*move_count)++]
-            = BUILD_MOVE(from_square, ep_square, 0, EN_PASSANT_FLAG | CAPTURE_FLAG);
     }
 }
 

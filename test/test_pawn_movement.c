@@ -241,8 +241,9 @@ void test_en_passant_white(void) {
     BITBOARD(position, WHITE, PAWN) = 1ULL << SQUARE('b', 5);
     BITBOARD(position, BLACK, PAWN) = 1ULL << SQUARE('a', 5);
     BITBOARD(position, BLACK, PAWN) |= 1ULL << SQUARE('b', 6); // Block the forward move
-    position->flags = 1ULL << 16; // En passant available
-    position->flags |= 1ULL << 8;
+    position->state_flags = 1 << 5; // En passant available
+    position->state_flags |= 1 << 4; // 6th rank
+    // File 'a' (0) requires no additional bits
 
     Move moves[10];
     int  move_count = 0;
@@ -251,5 +252,22 @@ void test_en_passant_white(void) {
     TEST_ASSERT_EQUAL_INT(1, move_count);
     TEST_ASSERT_EQUAL_UINT32(
         BUILD_MOVE(SQUARE('b', 5), SQUARE('a', 6), 0, EN_PASSANT_FLAG | CAPTURE_FLAG),
+        moves[0]);
+}
+
+void test_en_passant_black(void) {
+    BITBOARD(position, BLACK, PAWN) = 1ULL << SQUARE('b', 4);
+    BITBOARD(position, WHITE, PAWN) = 1ULL << SQUARE('a', 4);
+    BITBOARD(position, BLACK, PAWN) |= 1ULL << SQUARE('b', 3); // Block the forward move
+    position->state_flags = 1 << 5; // En passant available
+    // Rank and file require no additional bits
+
+    Move moves[10];
+    int  move_count = 0;
+
+    pawn_moves(position, BLACK, SQUARE('b', 4), moves, &move_count);
+    TEST_ASSERT_EQUAL_INT(1, move_count);
+    TEST_ASSERT_EQUAL_UINT32(
+        BUILD_MOVE(SQUARE('b', 4), SQUARE('a', 3), 0, EN_PASSANT_FLAG | CAPTURE_FLAG),
         moves[0]);
 }
