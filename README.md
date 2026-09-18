@@ -1,0 +1,58 @@
+<div align="center">
+    <h1><b>desperado</b></h1>
+    <h4>A Chess engine</h4>
+    <a href="https://github.com/bmoneill/desperado/actions/workflows/ci-linux.yml"><img src="https://github.com/bmoneill/desperado/actions/workflows/ci-linux.yml/badge.svg?branch=main" alt="Linux CI status" /></a>
+    <a href="https://github.com/bmoneill/desperado/actions/workflows/ci-macos.yml"><img src="https://github.com/bmoneill/desperado/actions/workflows/ci-macos.yml/badge.svg?branch=main" alt="macOS CI status" /></a>
+    <a href="https://github.com/bmoneill/desperado/actions/workflows/ci-windows.yml"><img src="https://github.com/bmoneill/desperado/actions/workflows/ci-windows.yml/badge.svg?branch=main" alt="Windows CI status" /></a>
+    <a href="https://bmoneill.github.io/desperado"><img src="https://github.com/bmoneill/desperado/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen status" /></a>
+    <a href="https://github.com/bmoneill/desperado/actions/workflows/clang-format.yml"><img src="https://github.com/bmoneill/desperado/actions/workflows/clang-format.yml/badge.svg?branch=main" alt="clang-format status" /></a>
+</div>
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Building](#building)
+- [License](#license)
+
+## Overview
+
+This is a Chess engine.
+
+## Features
+
+Not much yet.
+
+## Building
+
+### Prerequisites
+
+- A C99 compiler
+- [CMake](https://cmake.org) 3.31.6 or later
+- WSL or [MinGW](https://www.mingw-w64.org) (Windows only)
+
+### Building and Installing
+
+```shell
+# build library and tools
+cmake -S . -B build
+cmake --build build
+
+# install library and tools
+cmake --install build
+```
+
+### Testing
+
+```shell
+git submodule update
+cmake -S . -B build -DTEST=ON
+cmake --build build
+cd build
+ctest --verbose
+```
+
+## License
+
+Copyright (c) 2026 Ben O'Neill <ben@oneill.sh>. This work is released under
+the terms of the MIT License. See [LICENSE](LICENSE) for the license terms.
