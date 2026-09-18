@@ -4,10 +4,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#define BITBOARD(p, color, piece) (p->bitboards[(color) * 6 + (piece)])
+#define SQUARE(rank, file) ((file - 1) * 8 + (rank - 'a')) // human-readable to 0-63 square index
+
 typedef enum {
-    WHITE,
-    BLACK,
-    VACANT,
+    WHITE  = 0,
+    BLACK  = 1,
+    VACANT = 2,
 } Color;
 
 typedef enum {
@@ -20,13 +23,14 @@ typedef enum {
 } Piece;
 
 typedef struct {
-    uint64_t bitboards[2][6]; // [color][piece]
-    bool     castling_rights[2][2]; // [color][kingside/queenside]
-    uint64_t
-        en_passant_square; // >63 if no en passant square. Represents the square that can be captured en passant.
-} Position;
+    uint64_t bitboards[12]; // (color * 6) + piece
 
-#define SQUARE(rank, file) ((file - 1) * 8 + (rank - 'a')) // human-readable to 0-63 square index
+    // Bits 0-15: en passant square (0-7: 4th rank, 8-15: 6th rank)
+    // Bit 16: en passant available
+    // Bits 17-20: castling rights (bit 17 = white kingside, bit 18 = white queenside, bit 19 = black kingside, bit 20 = black queenside)
+    // Bits 21-31: reserved for future use
+    uint32_t flags;
+} Position;
 
 /**
  * Moves are represented as 32-bit integers, with the following layout:
