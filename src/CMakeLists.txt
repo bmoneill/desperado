@@ -1,9 +1,61 @@
-add_executable(desperado main.c position.c position.h)
+project("desperado" C)
 
-# Set the version for the executables
-target_compile_definitions(desperado PRIVATE VERSION="${GIT_COMMIT_HASH}")
+# Global Parameters
+set(PROJECT_NAME "desperado")
+set(LIBRARY_NAME "desperado")
+#set(LIBRARY_VERSION_MAJOR dev)
 
-# Include the source directory for the executables
-include_directories(${PROJECT_SOURCE_DIR}/src)
+include(GNUInstallDirs)
 
-install(TARGETS desperado RUNTIME DESTINATION bin)
+set(LIBRARY_BASE_PATH ".")
+
+# Warnings
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Werror -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-missing-field-initializers -Wmissing-prototypes -Wshadow")
+
+# Optimization
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math")
+
+# Debugging and Profiling
+#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -pg -fsanitize=address,undefined -fno-omit-frame-pointer")
+
+INCLUDE_DIRECTORIES (
+ "${LIBRARY_BASE_PATH}"
+)
+
+set(LIBRARY_PUBLIC_SRC
+ "${LIBRARY_BASE_PATH}/movement.c"
+)
+
+set(LIBRARY_PUBLIC_HEADERS
+ "${LIBRARY_BASE_PATH}/movement.h"
+ "${LIBRARY_BASE_PATH}/position.h"
+)
+
+add_library (
+ ${LIBRARY_NAME} SHARED ${LIBRARY_PUBLIC_SRC}
+)
+
+add_library (
+ ${LIBRARY_NAME}_static STATIC ${LIBRARY_PUBLIC_SRC}
+)
+
+# Compiler definitions
+if(TEST)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DTEST")
+    target_compile_options(${LIBRARY_NAME} PRIVATE "-fprofile-arcs" "-ftest-coverage")
+    target_link_options(${LIBRARY_NAME} PRIVATE "-fprofile-arcs" "-ftest-coverage")
+else()
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math")
+endif()
+
+# Library installation directives
+INSTALL (
+ TARGETS ${LIBRARY_NAME}
+ LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
+
+foreach(header IN LISTS LIBRARY_PUBLIC_HEADERS)
+    get_filename_component(header_name ${header} NAME)
+    install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/enigma RENAME ${header_name})
+endforeach()

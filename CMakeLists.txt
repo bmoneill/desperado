@@ -5,6 +5,7 @@ project("desperado" C)
 include(CTest)
 
 option(TEST "Build tests" OFF)
+option(LIBONLY "Build libdesperado only" OFF)
 
 execute_process(
     COMMAND git rev-parse --short HEAD
@@ -32,5 +33,21 @@ function(Enable_Tests)
   endif()
 endfunction()
 
-add_subdirectory(src)
-include_directories(src)
+function(Build_Library)
+  add_subdirectory(src)
+  include_directories(src)
+endfunction()
+
+function(Build_Tests)
+  add_subdirectory(external)
+  add_subdirectory(test)
+endfunction()
+
+if(TEST)
+  Build_Library()
+  Build_Tests()
+elseif(LIBONLY)
+  Build_Library()
+else()
+  Build_Library()
+endif()

@@ -5,6 +5,10 @@
 
 #include <stdbool.h>
 
+#define BUILD_MOVE(from_square, to_square, promotion_piece, flags)                                 \
+    (((from_square) & 0x3F) | (((to_square) & 0x3F) << 6) | (((promotion_piece) & 0x03) << 12)     \
+     | (((flags) & 0x3F) << 14))
+
 Move* generate_legal_moves(Position* position, Color to_move, int* move_count);
 
 // Generate all potential moves for a given piece at a given square,

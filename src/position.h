@@ -25,6 +25,8 @@ typedef struct {
     uint64_t en_passant_square; // >63 if no en passant square
 } Position;
 
+#define SQUARE(rank, file) ((file - 1) * 8 + (rank - 'a')) // human-readable to 0-63 square index
+
 /**
  * Moves are represented as 32-bit integers, with the following layout:
  * Bits 0-5: from square (0-63)

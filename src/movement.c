@@ -3,14 +3,23 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
-#define BUILD_MOVE(from_square, to_square, promotion_piece, flags)                                 \
-    (((from_square) & 0x3F) | (((to_square) & 0x3F) << 6) | (((promotion_piece) & 0x03) << 12)     \
-     | (((flags) & 0x3F) << 14))
+// ===============================
+// Primary functions
+// ===============================
 
 Move* generate_legal_moves(Position* position, Color to_move, int* move_count) {
     // TODO
     return NULL;
 }
+
+Position* execute_move(Position* position, Move move) {
+    // TODO
+    return NULL;
+}
+
+// ===============================
+// Piece-specific move generation
+// ===============================
 
 void pawn_moves(
     Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count) {
@@ -76,21 +85,21 @@ void pawn_moves(
     }
 }
 
-Position* execute_move(Position* position, Move move) {
-    // TODO
-    return NULL;
+// ===============================
+// Helpers
+// =============================
+
+bool is_in_check(Position* position, Color to_move) {
+    return is_square_attacked(position, to_move, position->bitboards[to_move][KING]);
 }
 
-Color square_occupied_by(Position* position, uint64_t square) {
-    for (Color color = WHITE; color < VACANT; color++) {
-        for (Piece piece = PAWN; piece < KING; piece++) {
-            if (position->bitboards[color][piece] & (1ULL << square)) {
-                return color;
-            }
-        }
-    }
+bool is_square_attacked(Position* position, Color to_move, uint64_t square) {
+    // TODO
+    return false;
+}
 
-    return VACANT;
+bool is_square_empty(Position* position, uint64_t square) {
+    return square_occupied_by(position, square) == VACANT;
 }
 
 Piece piece_at(Position* position, uint64_t square, Color color) {
@@ -103,6 +112,14 @@ Piece piece_at(Position* position, uint64_t square, Color color) {
     return -1; // Invalid piece
 }
 
-bool is_in_check(Position* position, Color to_move) {
-    return is_square_attacked(position, to_move, position->bitboards[to_move][KING]);
+Color square_occupied_by(Position* position, uint64_t square) {
+    for (Color color = WHITE; color < VACANT; color++) {
+        for (Piece piece = PAWN; piece < KING; piece++) {
+            if (position->bitboards[color][piece] & (1ULL << square)) {
+                return color;
+            }
+        }
+    }
+
+    return VACANT;
 }
