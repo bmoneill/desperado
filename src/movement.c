@@ -1,6 +1,7 @@
 #include "movement.h"
 
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 // ===============================
@@ -100,9 +101,68 @@ void pawn_moves(
     }
 }
 
+void knight_moves(
+    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count) {
+    Color opponent       = (to_move == WHITE) ? BLACK : WHITE;
+
+    int   from_rank      = (int) (from_square / 8);
+    int   from_file      = (int) (from_square % 8);
+
+    int   rank_deltas[8] = { 2, 2, 1, 1, -2, -2, -1, -1 };
+    int   file_deltas[8] = { 1, -1, 2, -2, 1, -1, 2, -2 };
+
+    for (int i = 0; i < 8; i++) {
+        int rank = from_rank + rank_deltas[i];
+        int file = from_file + file_deltas[i];
+        if (rank < 0 || rank > 7 || file < 0 || file > 7) {
+            continue; // Off the edge of the board
+        }
+
+        uint64_t to_square = (uint64_t) (rank * 8 + file);
+        if (square_occupied_by(position, to_square) == to_move) {
+            continue;
+        } else if (square_occupied_by(position, to_square) == opponent) {
+            moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, CAPTURE_FLAG);
+        } else {
+            moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, 0);
+        }
+    }
+}
+
+void bishop_moves(
+    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count) {
+    Color opponent      = (to_move == WHITE) ? BLACK : WHITE;
+
+    int   from_rank     = (int) (from_square / 8);
+    int   from_file     = (int) (from_square % 8);
+
+    int   rank_steps[4] = { 1, 1, -1, -1 };
+    int   file_steps[4] = { 1, -1, -1, 1 };
+
+    for (int dir = 0; dir < 4; dir++) {
+        for (int i = 1; i < 8; i++) {
+            int rank = from_rank + i * rank_steps[dir];
+            int file = from_file + i * file_steps[dir];
+            if (rank < 0 || rank > 7 || file < 0 || file > 7) {
+                break; // Off the edge of the board
+            }
+
+            int to_square = rank * 8 + file;
+            if (square_occupied_by(position, to_square) == to_move) {
+                break;
+            } else if (square_occupied_by(position, to_square) == opponent) {
+                moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, CAPTURE_FLAG);
+                break;
+            } else {
+                moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, 0);
+            }
+        }
+    }
+}
+
 // ===============================
 // Helpers
-// =============================
+// ===============================
 
 bool is_in_check(Position* position, Color to_move) {
     return is_square_attacked(position, to_move, BITBOARD(position, to_move, KING));

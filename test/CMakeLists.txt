@@ -18,3 +18,5 @@ function(add_desperado_test name)
 endfunction()
 
 add_desperado_test(pawn_movement)
+add_desperado_test(knight_movement)
+add_desperado_test(bishop_movement)

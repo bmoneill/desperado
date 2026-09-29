@@ -26,7 +26,7 @@ typedef struct {
     uint64_t bitboards[12]; // (color * 6) + piece
 
     // Bits 0-3: En passant file
-    // Bit 4: En passant rank (0 = 3rd rank, 1 = 6th rank)
+    // Bit 4: En passant rank (0 = 3rd rank, 1 = 6th rank).
     // Bit 5: En passant available
     // Bits 6-9: castling rights (bit 6 = white kingside, bit 7 = white queenside, bit 8 = black kingside, bit 9 = black queenside)
     // Bits 10-15: reserved for future use

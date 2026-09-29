@@ -13,17 +13,17 @@ Move* generate_legal_moves(Position* position, Color to_move, int* move_count);
 
 // Generate all potential moves for a given piece at a given square,
 // ignores checks and pins, but considers captures and promotions
-void pawn_moves(
+void bishop_moves(
+    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
+void king_moves(
     Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 void knight_moves(
     Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
-void bishop_moves(
-    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
-void rook_moves(
+void pawn_moves(
     Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 void queen_moves(
     Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
-void king_moves(
+void rook_moves(
     Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 
 Position* execute_move(Position* position, Move move);
