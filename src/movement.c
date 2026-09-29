@@ -160,6 +160,68 @@ void pawn_moves(
     }
 }
 
+void queen_moves(
+    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count) {
+    Color opponent      = (to_move == WHITE) ? BLACK : WHITE;
+
+    int   from_rank     = (int) (from_square / 8);
+    int   from_file     = (int) (from_square % 8);
+
+    int   rank_steps[8] = { 1, -1, 0, 0, 1, 1, -1, -1 };
+    int   file_steps[8] = { 0, 0, 1, -1, 1, -1, -1, 1 };
+
+    for (int dir = 0; dir < 8; dir++) {
+        for (int i = 1; i < 8; i++) {
+            int rank = from_rank + i * rank_steps[dir];
+            int file = from_file + i * file_steps[dir];
+            if (rank < 0 || rank > 7 || file < 0 || file > 7) {
+                break; // Off the edge of the board
+            }
+
+            int to_square = rank * 8 + file;
+            if (square_occupied_by(position, to_square) == to_move) {
+                break;
+            } else if (square_occupied_by(position, to_square) == opponent) {
+                moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, CAPTURE_FLAG);
+                break;
+            } else {
+                moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, 0);
+            }
+        }
+    }
+}
+
+void rook_moves(
+    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count) {
+    Color opponent      = (to_move == WHITE) ? BLACK : WHITE;
+
+    int   from_rank     = (int) (from_square / 8);
+    int   from_file     = (int) (from_square % 8);
+
+    int   rank_steps[4] = { 1, -1, 0, 0 };
+    int   file_steps[4] = { 0, 0, 1, -1 };
+
+    for (int dir = 0; dir < 4; dir++) {
+        for (int i = 1; i < 8; i++) {
+            int rank = from_rank + i * rank_steps[dir];
+            int file = from_file + i * file_steps[dir];
+            if (rank < 0 || rank > 7 || file < 0 || file > 7) {
+                break; // Off the edge of the board
+            }
+
+            int to_square = rank * 8 + file;
+            if (square_occupied_by(position, to_square) == to_move) {
+                break;
+            } else if (square_occupied_by(position, to_square) == opponent) {
+                moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, CAPTURE_FLAG);
+                break;
+            } else {
+                moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, 0);
+            }
+        }
+    }
+}
+
 // ===============================
 // Helpers
 // ===============================
