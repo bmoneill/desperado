@@ -5,9 +5,12 @@
 
 #include <stdbool.h>
 
+// Note: `flags` is expected to already be composed of the *_FLAG constants (CAPTURE_FLAG,
+// EN_PASSANT_FLAG, etc., defined in position.h), which are pre-shifted to their final bit
+// positions (14-21) per the Move layout documented there.
 #define BUILD_MOVE(from_square, to_square, promotion_piece, flags)                                 \
     (((from_square) & 0x3F) | (((to_square) & 0x3F) << 6) | (((promotion_piece) & 0x03) << 12)     \
-     | (((flags) & 0x3F) << 14))
+     | ((flags) & 0x3FC000))
 
 Move* generate_legal_moves(Position* position, Color to_move, int* move_count);
 
