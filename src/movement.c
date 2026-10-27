@@ -230,9 +230,121 @@ bool is_in_check(Position* position, Color to_move) {
     return is_square_attacked(position, to_move, BITBOARD(position, to_move, KING));
 }
 
-bool is_square_attacked(Position* position, Color to_move, uint64_t square) {
-    // TODO
-    return false;
+int is_square_attacked(Position* position, Color attacker, uint64_t square) {
+    int count = 0;
+
+    int rank  = (int) (square / 8);
+    int file  = (int) (square % 8);
+
+    // Pawn attacks: a white pawn attacks diagonally "up" the board, so to find white pawns
+    // attacking this square we look one rank "down" (and vice-versa for black).
+    int pawn_rank_offset = (attacker == WHITE) ? -1 : 1;
+    for (int file_offset = -1; file_offset <= 1; file_offset += 2) {
+        int pawn_rank = rank + pawn_rank_offset;
+        int pawn_file = file + file_offset;
+        if (pawn_rank < 0 || pawn_rank > 7 || pawn_file < 0 || pawn_file > 7) {
+            continue;
+        }
+
+        uint64_t pawn_square = (uint64_t) (pawn_rank * 8 + pawn_file);
+        if (BITBOARD(position, attacker, PAWN) & (1ULL << pawn_square)) {
+            count++;
+        }
+    }
+
+    // Knight attacks
+    int knight_rank_deltas[8] = { 2, 2, 1, 1, -2, -2, -1, -1 };
+    int knight_file_deltas[8] = { 1, -1, 2, -2, 1, -1, 2, -2 };
+    for (int i = 0; i < 8; i++) {
+        int knight_rank = rank + knight_rank_deltas[i];
+        int knight_file = file + knight_file_deltas[i];
+        if (knight_rank < 0 || knight_rank > 7 || knight_file < 0 || knight_file > 7) {
+            continue;
+        }
+
+        uint64_t knight_square = (uint64_t) (knight_rank * 8 + knight_file);
+        if (BITBOARD(position, attacker, KNIGHT) & (1ULL << knight_square)) {
+            count++;
+        }
+    }
+
+    // King attacks
+    for (int rank_offset = -1; rank_offset <= 1; rank_offset++) {
+        for (int file_offset = -1; file_offset <= 1; file_offset++) {
+            if (rank_offset == 0 && file_offset == 0) {
+                continue;
+            }
+
+            int king_rank = rank + rank_offset;
+            int king_file = file + file_offset;
+            if (king_rank < 0 || king_rank > 7 || king_file < 0 || king_file > 7) {
+                continue;
+            }
+
+            uint64_t king_square = (uint64_t) (king_rank * 8 + king_file);
+            if (BITBOARD(position, attacker, KING) & (1ULL << king_square)) {
+                count++;
+            }
+        }
+    }
+
+    // Diagonal sliding attacks (bishop/queen)
+    int diag_rank_steps[4] = { 1, 1, -1, -1 };
+    int diag_file_steps[4] = { 1, -1, -1, 1 };
+    for (int dir = 0; dir < 4; dir++) {
+        for (int i = 1; i < 8; i++) {
+            int slide_rank = rank + i * diag_rank_steps[dir];
+            int slide_file = file + i * diag_file_steps[dir];
+            if (slide_rank < 0 || slide_rank > 7 || slide_file < 0 || slide_file > 7) {
+                break;
+            }
+
+            uint64_t slide_square = (uint64_t) (slide_rank * 8 + slide_file);
+            Color    occupant     = square_occupied_by(position, slide_square);
+            if (occupant == VACANT) {
+                continue;
+            }
+
+            if (occupant == attacker) {
+                Piece piece = piece_at(position, slide_square, attacker);
+                if (piece == BISHOP || piece == QUEEN) {
+                    count++;
+                }
+            }
+
+            break; // First piece along the ray blocks anything further, regardless of color.
+        }
+    }
+
+    // Orthogonal sliding attacks (rook/queen)
+    int ortho_rank_steps[4] = { 1, -1, 0, 0 };
+    int ortho_file_steps[4] = { 0, 0, 1, -1 };
+    for (int dir = 0; dir < 4; dir++) {
+        for (int i = 1; i < 8; i++) {
+            int slide_rank = rank + i * ortho_rank_steps[dir];
+            int slide_file = file + i * ortho_file_steps[dir];
+            if (slide_rank < 0 || slide_rank > 7 || slide_file < 0 || slide_file > 7) {
+                break;
+            }
+
+            uint64_t slide_square = (uint64_t) (slide_rank * 8 + slide_file);
+            Color    occupant     = square_occupied_by(position, slide_square);
+            if (occupant == VACANT) {
+                continue;
+            }
+
+            if (occupant == attacker) {
+                Piece piece = piece_at(position, slide_square, attacker);
+                if (piece == ROOK || piece == QUEEN) {
+                    count++;
+                }
+            }
+
+            break; // First piece along the ray blocks anything further, regardless of color.
+        }
+    }
+
+    return count;
 }
 
 bool is_square_empty(Position* position, uint64_t square) {

@@ -34,7 +34,7 @@ Position* execute_move(Position* position, Move move);
 // Considers castling rights and whether the king is in or moves through check to castle
 bool  can_castle(Position* position, Color to_move, bool kingside);
 
-bool  is_square_attacked(Position* position, Color to_move, uint64_t square);
+int   is_square_attacked(Position* position, Color attacker, uint64_t square);
 bool  is_in_check(Position* position, Color to_move);
 bool  is_checkmate(Position* position, Color to_move);
 bool  is_square_empty(Position* position, uint64_t square);
