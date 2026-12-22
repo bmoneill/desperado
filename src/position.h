@@ -4,8 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define BITBOARD(p, color, piece) (p->bitboards[(color) * 6 + (piece)])
-#define SQUARE(rank, file) ((file - 1) * 8 + (rank - 'a')) // human-readable to 0-63 square index
+#define BITBOARD(p, color, piece) (p->bitboards[(color) *6 + (piece)])
+#define SQUARE(rank, file)        ((file - 1) * 8 + (rank - 'a')) // human-readable to 0-63 square index
 
 typedef enum {
     WHITE  = 0,
