@@ -28,9 +28,34 @@ static uint32_t lost_castling_rights(uint64_t square) {
 // Primary functions
 // ===============================
 
-Move* generate_legal_moves(Position* position, int* move_count) {
-    // TODO
-    return NULL;
+int generate_legal_moves(const Position* position, Move moves[MAX_MOVES]) {
+    // Indexed by Piece
+    static void (*const GENERATORS[])(Position*, Color, uint64_t, Move*, int*)
+        = { pawn_moves, knight_moves, bishop_moves, rook_moves, queen_moves, king_moves };
+
+    Color    to_move = SIDE_TO_MOVE(position);
+    Position scratch = *position;
+    int      count   = 0;
+
+    for (Piece piece = PAWN; piece <= KING; piece++) {
+        for (uint64_t square = 0; square < 64; square++) {
+            if (BITBOARD(position, to_move, piece) & (1ULL << square)) {
+                GENERATORS[piece](&scratch, to_move, square, moves, &count);
+            }
+        }
+    }
+
+    // Keep only the moves that do not leave the mover's king in check
+    int legal = 0;
+    for (int i = 0; i < count; i++) {
+        Position next = *position;
+        execute_move(&next, moves[i]);
+        if (!is_in_check(&next, to_move)) {
+            moves[legal++] = moves[i];
+        }
+    }
+
+    return legal;
 }
 
 void execute_move(Position* position, Move move) {

@@ -19,12 +19,12 @@ and promotion), attack and check detection, side to move.
   - [x] Clear castling rights when a king or rook moves, or a rook is captured
   - [x] Update the move counters and switch the side to move
   - [x] Decide how moves are undone: copy the position before making a move.
-- [ ] **`generate_legal_moves`** (currently a stub): collect the moves of every piece and drop those
+- [x] **`generate_legal_moves`**: collect the moves of every piece and drop those
       that leave the king in check. Have the caller pass in the array (256 moves is always enough) so
       that search does not allocate memory at every node.
 - [ ] **Checkmate and stalemate**: `is_checkmate` is declared but not defined; stalemate has no
       function yet.
-- [ ] **Perft tests**: count the positions reachable at each depth and compare with known values.
+- [x] **Perft tests**: count the positions reachable at each depth and compare with known values.
       This is the best check that all of the above is right.
 
   | Position | FEN | Depth 1 | Depth 2 | Depth 3 | Depth 4 |

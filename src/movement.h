@@ -16,8 +16,15 @@
      | ((((promotion_piece) != 0 ? (promotion_piece) -KNIGHT : 0) & 0x03) << 12)                   \
      | ((flags) &0x3FC000))
 
-// Generates moves for the side to move in `position`
-Move* generate_legal_moves(Position* position, int* move_count);
+/** An array of this size holds the moves of any position */
+#define MAX_MOVES 256
+
+/**
+ * Writes every legal move for the side to move to `moves`.
+ *
+ * @return the number of moves written, which is 0 for checkmate and stalemate.
+ */
+int generate_legal_moves(const Position* position, Move moves[MAX_MOVES]);
 
 // Generate all potential moves for a given piece at a given square,
 // ignores checks and pins, but considers captures and promotions.
