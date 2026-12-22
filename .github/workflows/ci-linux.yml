@@ -50,19 +50,4 @@ jobs:
         run: ctest --test-dir ${{github.workspace}}/build --output-on-failure --verbose
 
       - name: Run test coverage analysis
-        id: coverage
-        run: |
-          raw="$(ctest --test-dir ${{github.workspace}}/build -T coverage)"
-          echo "percentage=$(echo "$raw" | tail -n 1 | sed 's/.*: //' | sed 's/\..*//')" >> "$GITHUB_OUTPUT"
-
-      - name: Update coverage badge
-        if: github.ref == 'refs/heads/main'
-        uses: appleboy/ssh-action@master
-        with:
-          host: oneill.sh
-          username: www
-          key: ${{ secrets.wwwssh }}
-          passphrase: ${{ secrets.wwwpass }}
-          port: 22
-          script: |
-            sudo update-coverage enigma ${{ steps.coverage.outputs.percentage }}
+        run: ctest --test-dir ${{github.workspace}}/build -T coverage

@@ -11,10 +11,12 @@ function(add_desperado_test name)
 
   # Define the test executable
   add_executable(${name}_tests ${test_src} ${runner_src})
-  target_link_libraries(${name}_tests desperado Unity)
+  # Link statically: Windows has no rpath, so the tests would not find libdesperado.dll at runtime
+  target_link_libraries(${name}_tests desperado_static Unity)
 
   # Register as a CTest test
   add_test(NAME ${name} COMMAND ${name}_tests)
+  set_tests_properties(${name} PROPERTIES TIMEOUT 60)
 endfunction()
 
 add_desperado_test(pawn_movement)
