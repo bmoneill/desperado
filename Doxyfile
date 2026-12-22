@@ -1,0 +1,9 @@
+PROJECT_NAME           = desperado
+PROJECT_BRIEF          = "A Chess engine"
+OUTPUT_DIRECTORY       = docs
+INPUT                  = README.md src
+USE_MDFILE_AS_MAINPAGE = README.md
+RECURSIVE              = YES
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_ALL            = YES
+GENERATE_LATEX         = NO
