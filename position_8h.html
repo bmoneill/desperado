@@ -98,6 +98,20 @@ Macros</h2></td></tr>
 <tr class="separator:adeb52f14d3a91ad583881832020c8997"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad8a45cda0d62bd2772dfd44589ff2f59"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#ad8a45cda0d62bd2772dfd44589ff2f59">SQUARE</a>(rank,  file)&#160;&#160;&#160;((file - 1) * 8 + (rank - 'a'))</td></tr>
 <tr class="separator:ad8a45cda0d62bd2772dfd44589ff2f59"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac5ea30a7626ca6315b6920a599390220"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#ac5ea30a7626ca6315b6920a599390220">EN_PASSANT_FILE_MASK</a>&#160;&#160;&#160;0xF</td></tr>
+<tr class="separator:ac5ea30a7626ca6315b6920a599390220"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a135fd0593d2a0d2ef52b55a43c9a6d2a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a135fd0593d2a0d2ef52b55a43c9a6d2a">EN_PASSANT_SIXTH_RANK_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 4)</td></tr>
+<tr class="separator:a135fd0593d2a0d2ef52b55a43c9a6d2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae736c9514ca66b4a373a1527e07ee1d3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#ae736c9514ca66b4a373a1527e07ee1d3">EN_PASSANT_AVAILABLE_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 5)</td></tr>
+<tr class="separator:ae736c9514ca66b4a373a1527e07ee1d3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a84649cd8c3bfee1b0254cf98dd3dd020"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a84649cd8c3bfee1b0254cf98dd3dd020">WHITE_KINGSIDE_RIGHT_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 6)</td></tr>
+<tr class="separator:a84649cd8c3bfee1b0254cf98dd3dd020"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a004a50c7f250f99384d9a82ffad5cdb4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a004a50c7f250f99384d9a82ffad5cdb4">WHITE_QUEENSIDE_RIGHT_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 7)</td></tr>
+<tr class="separator:a004a50c7f250f99384d9a82ffad5cdb4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af80bcc6872dedc250d642c6bff1ab738"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#af80bcc6872dedc250d642c6bff1ab738">BLACK_KINGSIDE_RIGHT_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 8)</td></tr>
+<tr class="separator:af80bcc6872dedc250d642c6bff1ab738"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a69820d8474ed1968e233bde6c1afd389"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a69820d8474ed1968e233bde6c1afd389">BLACK_QUEENSIDE_RIGHT_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 9)</td></tr>
+<tr class="separator:a69820d8474ed1968e233bde6c1afd389"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a528912d9e6193bbfe67af3d6a9357547"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a528912d9e6193bbfe67af3d6a9357547">BLACK_TO_MOVE_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 10)</td></tr>
 <tr class="separator:a528912d9e6193bbfe67af3d6a9357547"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8229e1c4b4afccecc3ef9858a01a1056"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a8229e1c4b4afccecc3ef9858a01a1056">SIDE_TO_MOVE</a>(p)&#160;&#160;&#160;(((p)-&gt;state_flags &amp; <a class="el" href="position_8h.html#a528912d9e6193bbfe67af3d6a9357547">BLACK_TO_MOVE_FLAG</a>) ? <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1caf77fb67151d0c18d397069ad8c271ba3">BLACK</a> : <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1ca283fc479650da98250635b9c3c0e7e50">WHITE</a>)</td></tr>
@@ -178,6 +192,34 @@ Enumerations</h2></td></tr>
 
 </div>
 </div>
+<a id="af80bcc6872dedc250d642c6bff1ab738" name="af80bcc6872dedc250d642c6bff1ab738"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af80bcc6872dedc250d642c6bff1ab738">&#9670;&#160;</a></span>BLACK_KINGSIDE_RIGHT_FLAG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define BLACK_KINGSIDE_RIGHT_FLAG&#160;&#160;&#160;(1 &lt;&lt; 8)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a69820d8474ed1968e233bde6c1afd389" name="a69820d8474ed1968e233bde6c1afd389"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69820d8474ed1968e233bde6c1afd389">&#9670;&#160;</a></span>BLACK_QUEENSIDE_RIGHT_FLAG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define BLACK_QUEENSIDE_RIGHT_FLAG&#160;&#160;&#160;(1 &lt;&lt; 9)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a528912d9e6193bbfe67af3d6a9357547" name="a528912d9e6193bbfe67af3d6a9357547"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a528912d9e6193bbfe67af3d6a9357547">&#9670;&#160;</a></span>BLACK_TO_MOVE_FLAG</h2>
 
@@ -248,6 +290,34 @@ Enumerations</h2></td></tr>
 
 </div>
 </div>
+<a id="ae736c9514ca66b4a373a1527e07ee1d3" name="ae736c9514ca66b4a373a1527e07ee1d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae736c9514ca66b4a373a1527e07ee1d3">&#9670;&#160;</a></span>EN_PASSANT_AVAILABLE_FLAG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EN_PASSANT_AVAILABLE_FLAG&#160;&#160;&#160;(1 &lt;&lt; 5)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac5ea30a7626ca6315b6920a599390220" name="ac5ea30a7626ca6315b6920a599390220"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac5ea30a7626ca6315b6920a599390220">&#9670;&#160;</a></span>EN_PASSANT_FILE_MASK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EN_PASSANT_FILE_MASK&#160;&#160;&#160;0xF</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a4d8193df25c21e0cf76a7d44fd361f12" name="a4d8193df25c21e0cf76a7d44fd361f12"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4d8193df25c21e0cf76a7d44fd361f12">&#9670;&#160;</a></span>EN_PASSANT_FLAG</h2>
 
@@ -256,6 +326,20 @@ Enumerations</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define EN_PASSANT_FLAG&#160;&#160;&#160;(1 &lt;&lt; 15)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a135fd0593d2a0d2ef52b55a43c9a6d2a" name="a135fd0593d2a0d2ef52b55a43c9a6d2a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a135fd0593d2a0d2ef52b55a43c9a6d2a">&#9670;&#160;</a></span>EN_PASSANT_SIXTH_RANK_FLAG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EN_PASSANT_SIXTH_RANK_FLAG&#160;&#160;&#160;(1 &lt;&lt; 4)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -344,6 +428,34 @@ Enumerations</h2></td></tr>
           <td></td>
           <td>)</td>
           <td></td><td>&#160;&#160;&#160;((file - 1) * 8 + (rank - 'a'))</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a84649cd8c3bfee1b0254cf98dd3dd020" name="a84649cd8c3bfee1b0254cf98dd3dd020"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84649cd8c3bfee1b0254cf98dd3dd020">&#9670;&#160;</a></span>WHITE_KINGSIDE_RIGHT_FLAG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WHITE_KINGSIDE_RIGHT_FLAG&#160;&#160;&#160;(1 &lt;&lt; 6)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a004a50c7f250f99384d9a82ffad5cdb4" name="a004a50c7f250f99384d9a82ffad5cdb4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a004a50c7f250f99384d9a82ffad5cdb4">&#9670;&#160;</a></span>WHITE_QUEENSIDE_RIGHT_FLAG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WHITE_QUEENSIDE_RIGHT_FLAG&#160;&#160;&#160;(1 &lt;&lt; 7)</td>
         </tr>
       </table>
 </div><div class="memdoc">

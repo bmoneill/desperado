@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['promotion_5fflag_0',['PROMOTION_FLAG',['../position_8h.html#a6b2e76b7a1cc21a6db3f1db261c5a338',1,'position.h']]]
+  ['kingside_5fcastle_5fflag_0',['KINGSIDE_CASTLE_FLAG',['../position_8h.html#a94c7a5d97442c4cb028a89c900daf067',1,'position.h']]]
 ];

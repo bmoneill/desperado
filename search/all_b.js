@@ -1,7 +1,6 @@
 var searchData=
 [
-  ['side_5fto_5fmove_0',['SIDE_TO_MOVE',['../position_8h.html#a8229e1c4b4afccecc3ef9858a01a1056',1,'position.h']]],
-  ['square_1',['SQUARE',['../position_8h.html#ad8a45cda0d62bd2772dfd44589ff2f59',1,'position.h']]],
-  ['square_5foccupied_5fby_2',['square_occupied_by',['../movement_8c.html#a1efb5f582d7c4a342fb91665b84654af',1,'square_occupied_by(Position *position, uint64_t square):&#160;movement.c'],['../movement_8h.html#a1efb5f582d7c4a342fb91665b84654af',1,'square_occupied_by(Position *position, uint64_t square):&#160;movement.c']]],
-  ['state_5fflags_3',['state_flags',['../structPosition.html#a6ded5d4873d221c6af123f9d7f6e8bcc',1,'Position']]]
+  ['queen_0',['QUEEN',['../position_8h.html#ade35c903123b92bed5cc7b84e6a1314ea58561257be7e2f96f82c0fdb51d7f964',1,'position.h']]],
+  ['queen_5fmoves_1',['queen_moves',['../movement_8c.html#ad6598c7b8845364c95e26fb0ae9f8974',1,'queen_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c'],['../movement_8h.html#ad6598c7b8845364c95e26fb0ae9f8974',1,'queen_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c']]],
+  ['queenside_5fcastle_5fflag_2',['QUEENSIDE_CASTLE_FLAG',['../position_8h.html#a9b6b25e6ebae8f67e8a235551286c55b',1,'position.h']]]
 ];

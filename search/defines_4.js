@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['kingside_5fcastle_5fflag_0',['KINGSIDE_CASTLE_FLAG',['../position_8h.html#a94c7a5d97442c4cb028a89c900daf067',1,'position.h']]]
+  ['fen_5fbuffer_5fsize_0',['FEN_BUFFER_SIZE',['../fen_8h.html#aea32921d429923aef83fdb259537d147',1,'fen.h']]]
 ];
