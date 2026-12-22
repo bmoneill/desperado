@@ -12,14 +12,13 @@ and promotion), attack and check detection, side to move.
 - [x] **Starting position and FEN**: parse and write FEN strings, rejecting invalid ones.
 - [x] **Move counters**: add the halfmove clock and fullmove number to `Position` (FEN and the
       fifty-move rule need them).
-- [ ] **`execute_move`** (currently a stub)
-  - [ ] Move the piece and remove any captured piece
-  - [ ] Handle en passant captures, promotions and the rook's move when castling
-  - [ ] Set the en passant square after a double push, and clear it after every other move
-  - [ ] Clear castling rights when a king or rook moves, or a rook is captured
-  - [ ] Update the move counters and switch the side to move
-  - [ ] Decide how moves are undone: copy the position, or add an `undo_move`. The current
-        `Position*` return type leaves it unclear who owns the result.
+- [x] **`execute_move`**
+  - [x] Move the piece and remove any captured piece
+  - [x] Handle en passant captures, promotions and the rook's move when castling
+  - [x] Set the en passant square after a double push, and clear it after every other move
+  - [x] Clear castling rights when a king or rook moves, or a rook is captured
+  - [x] Update the move counters and switch the side to move
+  - [x] Decide how moves are undone: copy the position before making a move.
 - [ ] **`generate_legal_moves`** (currently a stub): collect the moves of every piece and drop those
       that leave the king in check. Have the caller pass in the array (256 moves is always enough) so
       that search does not allocate memory at every node.
