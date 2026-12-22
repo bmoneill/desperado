@@ -29,9 +29,13 @@ typedef struct {
     // Bit 4: En passant rank (0 = 3rd rank, 1 = 6th rank).
     // Bit 5: En passant available
     // Bits 6-9: castling rights (bit 6 = white kingside, bit 7 = white queenside, bit 8 = black kingside, bit 9 = black queenside)
-    // Bits 10-15: reserved for future use
+    // Bit 10: side to move (0 = white, 1 = black)
+    // Bits 11-31: reserved for future use
     uint32_t state_flags;
 } Position;
+
+#define BLACK_TO_MOVE_FLAG (1 << 10)
+#define SIDE_TO_MOVE(p)    (((p)->state_flags & BLACK_TO_MOVE_FLAG) ? BLACK : WHITE)
 
 /**
  * Moves are represented as 32-bit integers, with the following layout:

@@ -16,7 +16,8 @@
      | ((((promotion_piece) != 0 ? (promotion_piece) -KNIGHT : 0) & 0x03) << 12)                   \
      | ((flags) &0x3FC000))
 
-Move* generate_legal_moves(Position* position, Color to_move, int* move_count);
+// Generates moves for the side to move in `position`
+Move* generate_legal_moves(Position* position, int* move_count);
 
 // Generate all potential moves for a given piece at a given square,
 // ignores checks and pins, but considers captures and promotions
