@@ -53,6 +53,48 @@ void bishop_moves(
     }
 }
 
+void king_moves(
+    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count) {
+    Color opponent       = (to_move == WHITE) ? BLACK : WHITE;
+
+    int   from_rank      = (int) (from_square / 8);
+    int   from_file      = (int) (from_square % 8);
+
+    int   rank_deltas[8] = { 1, 1, 1, 0, 0, -1, -1, -1 };
+    int   file_deltas[8] = { -1, 0, 1, -1, 1, -1, 0, 1 };
+
+    for (int i = 0; i < 8; i++) {
+        int rank = from_rank + rank_deltas[i];
+        int file = from_file + file_deltas[i];
+        if (rank < 0 || rank > 7 || file < 0 || file > 7) {
+            continue; // Off the edge of the board
+        }
+
+        uint64_t to_square = (uint64_t) (rank * 8 + file);
+        if (square_occupied_by(position, to_square) == to_move) {
+            continue;
+        } else if (square_occupied_by(position, to_square) == opponent) {
+            moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, CAPTURE_FLAG);
+        } else {
+            moves[(*move_count)++] = BUILD_MOVE(from_square, to_square, 0, 0);
+        }
+    }
+
+    // Castling: the king moves two squares towards the rook. can_castle assumes the king is on its
+    // home square, so only ask it about a king that is there.
+    uint64_t home_square = (to_move == WHITE) ? SQUARE('e', 1) : SQUARE('e', 8);
+    if (from_square != home_square) {
+        return;
+    }
+
+    if (can_castle(position, to_move, true)) {
+        moves[(*move_count)++] = BUILD_MOVE(from_square, from_square + 2, 0, KINGSIDE_CASTLE_FLAG);
+    }
+    if (can_castle(position, to_move, false)) {
+        moves[(*move_count)++] = BUILD_MOVE(from_square, from_square - 2, 0, QUEENSIDE_CASTLE_FLAG);
+    }
+}
+
 void knight_moves(
     Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count) {
     Color opponent       = (to_move == WHITE) ? BLACK : WHITE;
@@ -225,6 +267,42 @@ void rook_moves(
 // ===============================
 // Helpers
 // ===============================
+
+bool can_castle(Position* position, Color to_move, bool kingside) {
+    Color opponent = (to_move == WHITE) ? BLACK : WHITE;
+
+    // Castling rights are bits 6-9: white kingside, white queenside, black kingside, black queenside
+    int right_bit = 6 + (to_move == WHITE ? 0 : 2) + (kingside ? 0 : 1);
+    if (!(position->state_flags & (1 << right_bit))) {
+        return false;
+    }
+
+    uint64_t king_square = (to_move == WHITE) ? SQUARE('e', 1) : SQUARE('e', 8);
+    uint64_t rook_square = kingside ? king_square + 3 : king_square - 4;
+    if (!(BITBOARD(position, to_move, KING) & (1ULL << king_square))
+        || !(BITBOARD(position, to_move, ROOK) & (1ULL << rook_square))) {
+        return false;
+    }
+
+    // Every square between the king and the rook must be empty
+    int      step = kingside ? 1 : -1;
+    uint64_t low  = kingside ? king_square : rook_square;
+    uint64_t high = kingside ? rook_square : king_square;
+    for (uint64_t square = low + 1; square < high; square++) {
+        if (!is_square_empty(position, square)) {
+            return false;
+        }
+    }
+
+    // The king may not castle out of, through or into check
+    for (int i = 0; i <= 2; i++) {
+        if (is_square_attacked(position, opponent, king_square + i * step)) {
+            return false;
+        }
+    }
+
+    return true;
+}
 
 bool is_in_check(Position* position, Color to_move) {
     Color    opponent = (to_move == WHITE) ? BLACK : WHITE;

@@ -20,7 +20,8 @@
 Move* generate_legal_moves(Position* position, int* move_count);
 
 // Generate all potential moves for a given piece at a given square,
-// ignores checks and pins, but considers captures and promotions
+// ignores checks and pins, but considers captures and promotions.
+// The exception is castling, which king_moves only generates when can_castle allows it
 void bishop_moves(
     Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 void king_moves(
