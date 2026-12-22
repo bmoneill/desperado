@@ -4,6 +4,26 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// The castling rights lost when a piece moves from, or is captured on, `square`
+static uint32_t lost_castling_rights(uint64_t square) {
+    switch (square) {
+    case 0: // a1
+        return WHITE_QUEENSIDE_RIGHT_FLAG;
+    case 4: // e1
+        return WHITE_KINGSIDE_RIGHT_FLAG | WHITE_QUEENSIDE_RIGHT_FLAG;
+    case 7: // h1
+        return WHITE_KINGSIDE_RIGHT_FLAG;
+    case 56: // a8
+        return BLACK_QUEENSIDE_RIGHT_FLAG;
+    case 60: // e8
+        return BLACK_KINGSIDE_RIGHT_FLAG | BLACK_QUEENSIDE_RIGHT_FLAG;
+    case 63: // h8
+        return BLACK_KINGSIDE_RIGHT_FLAG;
+    default:
+        return 0;
+    }
+}
+
 // ===============================
 // Primary functions
 // ===============================
@@ -13,9 +33,62 @@ Move* generate_legal_moves(Position* position, int* move_count) {
     return NULL;
 }
 
-Position* execute_move(Position* position, Move move) {
-    // TODO
-    return NULL;
+void execute_move(Position* position, Move move) {
+    Color    to_move  = SIDE_TO_MOVE(position);
+    Color    opponent = (to_move == WHITE) ? BLACK : WHITE;
+    uint64_t from     = move & 0x3F;
+    uint64_t to       = (move >> 6) & 0x3F;
+    Piece    piece    = piece_at(position, from, to_move);
+
+    // An en passant capture takes the pawn behind the target square
+    uint64_t capture_square = to;
+    if (move & EN_PASSANT_FLAG) {
+        capture_square = (to_move == WHITE) ? to - 8 : to + 8;
+    }
+
+    bool capture = false;
+    for (Piece captured = PAWN; captured <= KING; captured++) {
+        if (BITBOARD(position, opponent, captured) & (1ULL << capture_square)) {
+            BITBOARD(position, opponent, captured) &= ~(1ULL << capture_square);
+            capture = true;
+        }
+    }
+
+    Piece placed = piece;
+    if (move & PROMOTION_FLAG) {
+        placed = (Piece) (((move >> 12) & 0x03) + KNIGHT);
+    }
+    BITBOARD(position, to_move, piece) &= ~(1ULL << from);
+    BITBOARD(position, to_move, placed) |= 1ULL << to;
+
+    // Castling also moves the rook, to the square the king passed over
+    if (move & KINGSIDE_CASTLE_FLAG) {
+        BITBOARD(position, to_move, ROOK) ^= (1ULL << (from + 3)) | (1ULL << (from + 1));
+    } else if (move & QUEENSIDE_CASTLE_FLAG) {
+        BITBOARD(position, to_move, ROOK) ^= (1ULL << (from - 4)) | (1ULL << (from - 1));
+    }
+
+    position->state_flags &= ~lost_castling_rights(from);
+    position->state_flags &= ~lost_castling_rights(to);
+
+    position->state_flags &= ~(uint32_t) (EN_PASSANT_FILE_MASK | EN_PASSANT_SIXTH_RANK_FLAG
+                                          | EN_PASSANT_AVAILABLE_FLAG);
+    if (move & DOUBLE_PAWN_PUSH_FLAG) {
+        position->state_flags |= EN_PASSANT_AVAILABLE_FLAG | (uint32_t) (from % 8);
+        if (to_move == BLACK) {
+            position->state_flags |= EN_PASSANT_SIXTH_RANK_FLAG;
+        }
+    }
+
+    if (piece == PAWN || capture) {
+        position->halfmove_clock = 0;
+    } else {
+        position->halfmove_clock++;
+    }
+    if (to_move == BLACK) {
+        position->fullmove_number++;
+    }
+    position->state_flags ^= BLACK_TO_MOVE_FLAG;
 }
 
 // ===============================

@@ -35,7 +35,14 @@ void queen_moves(
 void rook_moves(
     Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 
-Position* execute_move(Position* position, Move move);
+/**
+ * Applies `move` to `position` for the side to move.
+ *
+ * `move` must be pseudo-legal in `position`, as produced by the *_moves functions; it is not
+ * checked, and it may leave the mover's king in check. There is no undo, so copy the position first
+ * if you need the old one.
+ */
+void execute_move(Position* position, Move move);
 
 // Considers castling rights and whether the king is in or moves through check to castle
 bool  can_castle(Position* position, Color to_move, bool kingside);
