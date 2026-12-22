@@ -109,3 +109,22 @@ void test_rook_moves_captures_opponent_piece(void) {
                                           "Rook should not move past a captured piece");
     }
 }
+
+void test_rook_moves_stop_at_kings(void) {
+    BITBOARD(position, WHITE, ROOK) = 1ULL << SQUARE('a', 1);
+    BITBOARD(position, WHITE, KING) = 1ULL << SQUARE('e', 1);
+    BITBOARD(position, BLACK, KING) = 1ULL << SQUARE('a', 7);
+
+    Move moves[16];
+    int  move_count = 0;
+
+    // a2-a7 (the last one capturing) and b1-d1
+    rook_moves(position, WHITE, SQUARE('a', 1), moves, &move_count);
+    TEST_ASSERT_EQUAL_INT(9, move_count);
+
+    for (int i = 0; i < move_count; i++) {
+        int to_square = (moves[i] >> 6) & 0x3F;
+        TEST_ASSERT_NOT_EQUAL_INT(SQUARE('e', 1), to_square);
+        TEST_ASSERT_EQUAL_INT(to_square == SQUARE('a', 7), (moves[i] & CAPTURE_FLAG) != 0);
+    }
+}

@@ -270,3 +270,30 @@ void test_en_passant_black(void) {
         BUILD_MOVE(SQUARE('b', 4), SQUARE('a', 3), 0, EN_PASSANT_FLAG | CAPTURE_FLAG),
         moves[0]);
 }
+
+// Checks the raw bits against the layout documented in position.h, rather than using BUILD_MOVE
+// to build the expected value, so that an encoding mistake can't hide on both sides.
+void test_pawn_promotion_encoding(void) {
+    BITBOARD(position, WHITE, PAWN) = 1ULL << SQUARE('a', 7);
+
+    Move moves[10];
+    int  move_count = 0;
+
+    pawn_moves(position, WHITE, SQUARE('a', 7), moves, &move_count);
+    TEST_ASSERT_EQUAL_INT(4, move_count);
+    TEST_ASSERT_EQUAL_INT(0, (moves[0] >> 12) & 0x3); // Knight
+    TEST_ASSERT_EQUAL_INT(1, (moves[1] >> 12) & 0x3); // Bishop
+    TEST_ASSERT_EQUAL_INT(2, (moves[2] >> 12) & 0x3); // Rook
+    TEST_ASSERT_EQUAL_INT(3, (moves[3] >> 12) & 0x3); // Queen
+}
+
+void test_pawn_push_leaves_promotion_bits_clear(void) {
+    BITBOARD(position, WHITE, PAWN) = 1ULL << SQUARE('a', 3);
+
+    Move moves[10];
+    int  move_count = 0;
+
+    pawn_moves(position, WHITE, SQUARE('a', 3), moves, &move_count);
+    TEST_ASSERT_EQUAL_INT(1, move_count);
+    TEST_ASSERT_EQUAL_INT(0, (moves[0] >> 12) & 0x3);
+}

@@ -227,7 +227,16 @@ void rook_moves(
 // ===============================
 
 bool is_in_check(Position* position, Color to_move) {
-    return is_square_attacked(position, to_move, BITBOARD(position, to_move, KING));
+    Color    opponent = (to_move == WHITE) ? BLACK : WHITE;
+    uint64_t king     = BITBOARD(position, to_move, KING);
+
+    for (uint64_t square = 0; square < 64; square++) {
+        if (king & (1ULL << square)) {
+            return is_square_attacked(position, opponent, square) > 0;
+        }
+    }
+
+    return false; // No king on the board
 }
 
 int is_square_attacked(Position* position, Color attacker, uint64_t square) {
@@ -352,7 +361,7 @@ bool is_square_empty(Position* position, uint64_t square) {
 }
 
 Piece piece_at(Position* position, uint64_t square, Color color) {
-    for (Piece piece = PAWN; piece < KING; piece++) {
+    for (Piece piece = PAWN; piece <= KING; piece++) {
         if (BITBOARD(position, color, piece) & (1ULL << square)) {
             return piece;
         }
@@ -363,7 +372,7 @@ Piece piece_at(Position* position, uint64_t square, Color color) {
 
 Color square_occupied_by(Position* position, uint64_t square) {
     for (Color color = WHITE; color < VACANT; color++) {
-        for (Piece piece = PAWN; piece < KING; piece++) {
+        for (Piece piece = PAWN; piece <= KING; piece++) {
             if (BITBOARD(position, color, piece) & (1ULL << square)) {
                 return color;
             }
