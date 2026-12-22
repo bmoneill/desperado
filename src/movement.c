@@ -8,7 +8,7 @@
 // Primary functions
 // ===============================
 
-Move* generate_legal_moves(Position* position, Color to_move, int* move_count) {
+Move* generate_legal_moves(Position* position, int* move_count) {
     // TODO
     return NULL;
 }
