@@ -52,11 +52,13 @@ void rook_moves(
 void execute_move(Position* position, Move move);
 
 // Considers castling rights and whether the king is in or moves through check to castle
-bool  can_castle(Position* position, Color to_move, bool kingside);
+bool can_castle(Position* position, Color to_move, bool kingside);
 
-int   is_square_attacked(Position* position, Color attacker, uint64_t square);
-bool  is_in_check(Position* position, Color to_move);
+int  is_square_attacked(Position* position, Color attacker, uint64_t square);
+bool is_in_check(Position* position, Color to_move);
+// Both are false unless it is `to_move`'s turn
 bool  is_checkmate(Position* position, Color to_move);
+bool  is_stalemate(Position* position, Color to_move);
 bool  is_square_empty(Position* position, uint64_t square);
 
 Color square_occupied_by(Position* position, uint64_t square);

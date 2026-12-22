@@ -73,3 +73,34 @@ void test_checkmate_has_no_moves(void) {
 void test_stalemate_has_no_moves(void) {
     TEST_ASSERT_EQUAL_INT(0, generate("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"));
 }
+
+static void check_game_end(const char* fen, bool checkmate, bool stalemate) {
+    TEST_ASSERT_TRUE(position_from_fen(&position, fen));
+    Color to_move = SIDE_TO_MOVE(&position);
+    TEST_ASSERT_EQUAL(checkmate, is_checkmate(&position, to_move));
+    TEST_ASSERT_EQUAL(stalemate, is_stalemate(&position, to_move));
+}
+
+void test_back_rank_mate_is_checkmate(void) {
+    check_game_end("R5k1/5ppp/8/8/8/8/8/4K3 b - - 0 1", true, false);
+}
+
+void test_white_can_be_checkmated(void) {
+    check_game_end("rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3", true, false);
+}
+
+void test_cornered_king_not_in_check_is_stalemate(void) {
+    check_game_end("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", false, true);
+}
+
+void test_check_with_an_escape_is_neither(void) {
+    check_game_end("4r1k1/8/8/8/8/8/R7/4K3 w - - 0 1", false, false);
+}
+
+void test_starting_position_is_neither(void) { check_game_end(START_FEN, false, false); }
+
+void test_side_not_to_move_is_neither(void) {
+    TEST_ASSERT_TRUE(position_from_fen(&position, "R5k1/5ppp/8/8/8/8/8/4K3 b - - 0 1"));
+    TEST_ASSERT_FALSE(is_checkmate(&position, WHITE));
+    TEST_ASSERT_FALSE(is_stalemate(&position, WHITE));
+}
