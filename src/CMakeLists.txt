@@ -24,10 +24,12 @@ INCLUDE_DIRECTORIES (
 )
 
 set(LIBRARY_PUBLIC_SRC
+ "${LIBRARY_BASE_PATH}/fen.c"
  "${LIBRARY_BASE_PATH}/movement.c"
 )
 
 set(LIBRARY_PUBLIC_HEADERS
+ "${LIBRARY_BASE_PATH}/fen.h"
  "${LIBRARY_BASE_PATH}/movement.h"
  "${LIBRARY_BASE_PATH}/position.h"
 )

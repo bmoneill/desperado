@@ -32,10 +32,20 @@ typedef struct {
     // Bit 10: side to move (0 = white, 1 = black)
     // Bits 11-31: reserved for future use
     uint32_t state_flags;
+
+    uint16_t halfmove_clock; // Plies since the last capture or pawn move
+    uint16_t fullmove_number; // Starts at 1 and increases after each black move
 } Position;
 
-#define BLACK_TO_MOVE_FLAG (1 << 10)
-#define SIDE_TO_MOVE(p)    (((p)->state_flags & BLACK_TO_MOVE_FLAG) ? BLACK : WHITE)
+#define EN_PASSANT_FILE_MASK       0xF
+#define EN_PASSANT_SIXTH_RANK_FLAG (1 << 4)
+#define EN_PASSANT_AVAILABLE_FLAG  (1 << 5)
+#define WHITE_KINGSIDE_RIGHT_FLAG  (1 << 6)
+#define WHITE_QUEENSIDE_RIGHT_FLAG (1 << 7)
+#define BLACK_KINGSIDE_RIGHT_FLAG  (1 << 8)
+#define BLACK_QUEENSIDE_RIGHT_FLAG (1 << 9)
+#define BLACK_TO_MOVE_FLAG         (1 << 10)
+#define SIDE_TO_MOVE(p)            (((p)->state_flags & BLACK_TO_MOVE_FLAG) ? BLACK : WHITE)
 
 /**
  * Moves are represented as 32-bit integers, with the following layout:
