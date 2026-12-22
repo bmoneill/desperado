@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['promotion_5fflag_0',['PROMOTION_FLAG',['../position_8h.html#a6b2e76b7a1cc21a6db3f1db261c5a338',1,'position.h']]]
+  ['max_5fmoves_0',['MAX_MOVES',['../movement_8h.html#afe0c4249f8b5f7d5be976a330a3117d1',1,'movement.h']]]
 ];

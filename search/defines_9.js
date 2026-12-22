@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['white_5fkingside_5fright_5fflag_0',['WHITE_KINGSIDE_RIGHT_FLAG',['../position_8h.html#a84649cd8c3bfee1b0254cf98dd3dd020',1,'position.h']]],
-  ['white_5fqueenside_5fright_5fflag_1',['WHITE_QUEENSIDE_RIGHT_FLAG',['../position_8h.html#a004a50c7f250f99384d9a82ffad5cdb4',1,'position.h']]]
+  ['side_5fto_5fmove_0',['SIDE_TO_MOVE',['../position_8h.html#a8229e1c4b4afccecc3ef9858a01a1056',1,'position.h']]],
+  ['square_1',['SQUARE',['../position_8h.html#ad8a45cda0d62bd2772dfd44589ff2f59',1,'position.h']]],
+  ['start_5ffen_2',['START_FEN',['../fen_8h.html#a580227094908aca72cf64f75d55c86df',1,'fen.h']]]
 ];
