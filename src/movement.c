@@ -415,6 +415,21 @@ bool is_in_check(Position* position, Color to_move) {
     return false; // No king on the board
 }
 
+static bool has_no_legal_moves(const Position* position) {
+    Move moves[MAX_MOVES];
+    return generate_legal_moves(position, moves) == 0;
+}
+
+bool is_checkmate(Position* position, Color to_move) {
+    return to_move == SIDE_TO_MOVE(position) && is_in_check(position, to_move)
+           && has_no_legal_moves(position);
+}
+
+bool is_stalemate(Position* position, Color to_move) {
+    return to_move == SIDE_TO_MOVE(position) && !is_in_check(position, to_move)
+           && has_no_legal_moves(position);
+}
+
 int is_square_attacked(Position* position, Color attacker, uint64_t square) {
     int count = 0;
 

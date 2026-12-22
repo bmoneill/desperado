@@ -22,8 +22,7 @@ and promotion), attack and check detection, side to move.
 - [x] **`generate_legal_moves`**: collect the moves of every piece and drop those
       that leave the king in check. Have the caller pass in the array (256 moves is always enough) so
       that search does not allocate memory at every node.
-- [ ] **Checkmate and stalemate**: `is_checkmate` is declared but not defined; stalemate has no
-      function yet.
+- [x] **Checkmate and stalemate**: `is_checkmate` and `is_stalemate`.
 - [x] **Perft tests**: count the positions reachable at each depth and compare with known values.
       This is the best check that all of the above is right.
 
