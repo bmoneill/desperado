@@ -98,6 +98,10 @@ Macros</h2></td></tr>
 <tr class="separator:adeb52f14d3a91ad583881832020c8997"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad8a45cda0d62bd2772dfd44589ff2f59"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#ad8a45cda0d62bd2772dfd44589ff2f59">SQUARE</a>(rank,  file)&#160;&#160;&#160;((file - 1) * 8 + (rank - 'a'))</td></tr>
 <tr class="separator:ad8a45cda0d62bd2772dfd44589ff2f59"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a528912d9e6193bbfe67af3d6a9357547"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a528912d9e6193bbfe67af3d6a9357547">BLACK_TO_MOVE_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 10)</td></tr>
+<tr class="separator:a528912d9e6193bbfe67af3d6a9357547"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8229e1c4b4afccecc3ef9858a01a1056"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a8229e1c4b4afccecc3ef9858a01a1056">SIDE_TO_MOVE</a>(p)&#160;&#160;&#160;(((p)-&gt;state_flags &amp; <a class="el" href="position_8h.html#a528912d9e6193bbfe67af3d6a9357547">BLACK_TO_MOVE_FLAG</a>) ? <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1caf77fb67151d0c18d397069ad8c271ba3">BLACK</a> : <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1ca283fc479650da98250635b9c3c0e7e50">WHITE</a>)</td></tr>
+<tr class="separator:a8229e1c4b4afccecc3ef9858a01a1056"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a174e63f74e6ebd92dfadef0a42f18da4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a174e63f74e6ebd92dfadef0a42f18da4">CAPTURE_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 14)</td></tr>
 <tr class="separator:a174e63f74e6ebd92dfadef0a42f18da4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4d8193df25c21e0cf76a7d44fd361f12"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a4d8193df25c21e0cf76a7d44fd361f12">EN_PASSANT_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 15)</td></tr>
@@ -168,6 +172,20 @@ Enumerations</h2></td></tr>
           <td></td>
           <td>)</td>
           <td></td><td>&#160;&#160;&#160;(p-&gt;bitboards[(color) *6 + (piece)])</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a528912d9e6193bbfe67af3d6a9357547" name="a528912d9e6193bbfe67af3d6a9357547"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a528912d9e6193bbfe67af3d6a9357547">&#9670;&#160;</a></span>BLACK_TO_MOVE_FLAG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define BLACK_TO_MOVE_FLAG&#160;&#160;&#160;(1 &lt;&lt; 10)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -280,6 +298,24 @@ Enumerations</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define QUEENSIDE_CASTLE_FLAG&#160;&#160;&#160;(1 &lt;&lt; 17)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8229e1c4b4afccecc3ef9858a01a1056" name="a8229e1c4b4afccecc3ef9858a01a1056"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8229e1c4b4afccecc3ef9858a01a1056">&#9670;&#160;</a></span>SIDE_TO_MOVE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIDE_TO_MOVE</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">p</td><td>)</td>
+          <td>&#160;&#160;&#160;(((p)-&gt;state_flags &amp; <a class="el" href="position_8h.html#a528912d9e6193bbfe67af3d6a9357547">BLACK_TO_MOVE_FLAG</a>) ? <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1caf77fb67151d0c18d397069ad8c271ba3">BLACK</a> : <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1ca283fc479650da98250635b9c3c0e7e50">WHITE</a>)</td>
         </tr>
       </table>
 </div><div class="memdoc">
