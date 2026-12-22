@@ -22,13 +22,13 @@ void test_pawn_first_push_valid_no_promotion(void) {
     int  move_count = 0;
 
     int  a[8]       = { 0,
-                        SQUARE('a', 1),
-                        SQUARE('a', 2),
-                        SQUARE('a', 3),
-                        SQUARE('a', 4),
-                        SQUARE('a', 5),
-                        SQUARE('a', 6),
-                        SQUARE('a', 7) };
+                 SQUARE('a', 1),
+                 SQUARE('a', 2),
+                 SQUARE('a', 3),
+                 SQUARE('a', 4),
+                 SQUARE('a', 5),
+                 SQUARE('a', 6),
+                 SQUARE('a', 7) };
 
     pawn_moves(position, WHITE, 8, moves, &move_count);
     TEST_ASSERT_EQUAL_INT(2, move_count);
