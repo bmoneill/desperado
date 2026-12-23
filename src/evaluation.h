@@ -1,0 +1,16 @@
+#ifndef DESPERADO_EVALUATION_H
+#define DESPERADO_EVALUATION_H
+
+#include "position.h"
+
+/**
+ * Estimates who is better from the material and where the pieces stand, without looking ahead.
+ *
+ * Checkmate, stalemate and other draws are not detected; search has to handle those.
+ *
+ * @return the score in centipawns from the side to move's perspective: positive if that side is
+ *         better, negative if it is worse.
+ */
+int evaluate(const Position* position);
+
+#endif

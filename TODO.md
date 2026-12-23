@@ -34,7 +34,8 @@ and promotion), attack and check detection, side to move.
 
 ## 2. Choose a move
 
-- [ ] **Evaluation**: material plus piece-square tables, scored from the side to move's perspective.
+- [x] **Evaluation**: material plus piece-square tables, with separate middlegame and endgame scores,
+      from the side to move's perspective.
 - [ ] **Search**: negamax with alpha-beta pruning.
 - [ ] **Mate scores**: prefer faster mates, and score stalemate as a draw.
 - [ ] **Quiescence search**: keep searching captures at the end of a line, so that the engine does not
@@ -77,8 +78,7 @@ Croissant provide the board, so desperado does not need its own.
       pieces, and iterating over set bits rather than all 64 squares.
 - [ ] **Search improvements**: principal variation search, check extensions, null-move pruning and
       late move reductions.
-- [ ] **Richer evaluation**: king safety, pawn structure, mobility, bishop pair, and separate
-      middlegame and endgame scores.
+- [ ] **Richer evaluation**: king safety, pawn structure, mobility and bishop pair.
 - [ ] **Strength testing**: matches between versions, to confirm each change is an improvement.
 - [ ] **Difficulty setting**: UCI `UCI_LimitStrength` and `UCI_Elo`, so that people can beat it.
 
