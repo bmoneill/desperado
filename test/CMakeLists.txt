@@ -51,4 +51,11 @@ if(TARGET desperado_cli)
   add_session_test(xboard)
   add_session_test(xboard_draws)
   add_session_test(uci)
+
+  # Plays full games against itself, checking for illegal moves, crashes and losses on time. The
+  # margin is generous since CI machines may be busy.
+  add_test(NAME full_game
+      COMMAND ruby ${CMAKE_SOURCE_DIR}/tools/match.rb --referee $<TARGET_FILE:referee>
+          --games 4 --concurrency 2 --time 2+0.02 --margin 1000 --verbose $<TARGET_FILE:desperado_cli>)
+  set_tests_properties(full_game PROPERTIES TIMEOUT 300)
 endif()

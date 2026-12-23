@@ -65,6 +65,13 @@ cd build
 ctest --verbose
 ```
 
+With `-DTEST=ON`, the build also has what `tools/match.rb` needs to play matches between two UCI
+engines, such as two versions of desperado. It needs Ruby:
+
+```shell
+ruby tools/match.rb --referee build/tools/referee --games 200 --time 5+0.05 new/desperado old/desperado
+```
+
 ## License
 
 Copyright (c) 2026 Ben O'Neill <ben@oneill.sh>. This work is released under
