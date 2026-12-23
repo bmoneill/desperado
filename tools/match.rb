@@ -21,9 +21,14 @@ class Engine
     @name = name
     @slowest_ms = 0
     @io = IO.popen(command, 'r+')
-    send_line('uci')
-    wait_for('uciok', STARTUP_SECONDS)
-    options.each { |option, value| send_line("setoption name #{option} value #{value}") }
+    begin
+      send_line('uci')
+      wait_for('uciok', STARTUP_SECONDS)
+      options.each { |option, value| send_line("setoption name #{option} value #{value}") }
+    rescue EngineError
+      kill # The caller does not get the engine, so cannot end it
+      raise
+    end
   end
 
   def new_game
@@ -174,6 +179,10 @@ def describe(results)
   count = results.length
   mean = results.sum / count
   variance = results.sum { |result| (result - mean)**2 } / count
+  if variance.zero?
+    return format('%+d Elo (95%%: unknown, as every game had the same result)', elo(mean))
+  end
+
   margin = 1.96 * Math.sqrt(variance / count)
   format('%+d Elo (95%%: %+d to %+d)', elo(mean), elo(mean - margin), elo(mean + margin))
 end
