@@ -26,6 +26,15 @@
  */
 int generate_legal_moves(const Position* position, Move moves[MAX_MOVES]);
 
+/**
+ * Writes the legal moves that are captures or promotions to `moves`, in the same order as
+ * generate_legal_moves.
+ *
+ * @return the number of moves written. Unlike with generate_legal_moves, 0 does not mean that the
+ *         game is over.
+ */
+int generate_legal_captures(const Position* position, Move moves[MAX_MOVES]);
+
 // Generate all potential moves for a given piece at a given square,
 // ignores checks and pins, but considers captures and promotions.
 // The exception is castling, which king_moves only generates when can_castle allows it

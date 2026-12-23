@@ -74,6 +74,34 @@ void test_stalemate_has_no_moves(void) {
     TEST_ASSERT_EQUAL_INT(0, generate("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"));
 }
 
+void test_captures_are_the_legal_captures_and_promotions(void) {
+    const char* fens[] = {
+        START_FEN,
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+        "1n2k3/P7/8/8/8/8/8/4K3 w - - 0 1", // Promotions with and without a capture
+        "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2", // En passant
+        "4k3/8/8/K2pP2r/8/8/8/8 w - d6 0 2", // En passant that would expose the king
+        "4r1k1/8/8/8/8/8/4B3/4K3 w - - 0 1", // Pinned piece
+    };
+
+    for (size_t i = 0; i < sizeof(fens) / sizeof(fens[0]); i++) {
+        int  count = generate(fens[i]);
+        Move captures[MAX_MOVES];
+        int  capture_count = generate_legal_captures(&position, captures);
+
+        int  expected      = 0;
+        for (int j = 0; j < count; j++) {
+            if (moves[j] & (CAPTURE_FLAG | PROMOTION_FLAG)) {
+                TEST_ASSERT_LESS_THAN_INT_MESSAGE(capture_count, expected, fens[i]);
+                TEST_ASSERT_EQUAL_HEX32_MESSAGE(moves[j], captures[expected], fens[i]);
+                expected++;
+            }
+        }
+        TEST_ASSERT_EQUAL_INT_MESSAGE(expected, capture_count, fens[i]);
+    }
+}
+
 static void check_game_end(const char* fen, bool checkmate, bool stalemate) {
     TEST_ASSERT_TRUE(position_from_fen(&position, fen));
     Color to_move = SIDE_TO_MOVE(&position);
