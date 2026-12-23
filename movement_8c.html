@@ -88,6 +88,8 @@ $(function() {
 Functions</h2></td></tr>
 <tr class="memitem:a1a81748c1ae2adc2562a6dba30d77a81"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8c.html#a1a81748c1ae2adc2562a6dba30d77a81">generate_legal_moves</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> moves[<a class="el" href="movement_8h.html#afe0c4249f8b5f7d5be976a330a3117d1">MAX_MOVES</a>])</td></tr>
 <tr class="separator:a1a81748c1ae2adc2562a6dba30d77a81"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac01bf3121d3e83636e2479319c797664"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8c.html#ac01bf3121d3e83636e2479319c797664">generate_legal_captures</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> moves[<a class="el" href="movement_8h.html#afe0c4249f8b5f7d5be976a330a3117d1">MAX_MOVES</a>])</td></tr>
+<tr class="separator:ac01bf3121d3e83636e2479319c797664"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af0949e04215f79ca0bb9d82d6e57e271"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8c.html#af0949e04215f79ca0bb9d82d6e57e271">execute_move</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> move)</td></tr>
 <tr class="separator:af0949e04215f79ca0bb9d82d6e57e271"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a65fb999eaba12c0507dbd8e73e1be399"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8c.html#a65fb999eaba12c0507dbd8e73e1be399">bishop_moves</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
@@ -227,6 +229,36 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Applies <code>move</code> to <code>position</code> for the side to move.</p>
 <p><code>move</code> must be pseudo-legal in <code>position</code>, as produced by the *_moves functions; it is not checked, and it may leave the mover's king in check. There is no undo, so copy the position first if you need the old one. </p>
+
+</div>
+</div>
+<a id="ac01bf3121d3e83636e2479319c797664" name="ac01bf3121d3e83636e2479319c797664"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac01bf3121d3e83636e2479319c797664">&#9670;&#160;</a></span>generate_legal_captures()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int generate_legal_captures </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramname"><em>position</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a>&#160;</td>
+          <td class="paramname"><em>moves</em>[MAX_MOVES]&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Writes the legal moves that are captures or promotions to <code>moves</code>, in the same order as generate_legal_moves.</p>
+<dl class="section return"><dt>Returns</dt><dd>the number of moves written. Unlike with generate_legal_moves, 0 does not mean that the game is over. </dd></dl>
 
 </div>
 </div>
