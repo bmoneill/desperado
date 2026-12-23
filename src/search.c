@@ -253,6 +253,18 @@ static Move pick_move(Move* moves, int* priorities, int count, int index) {
     return move;
 }
 
+static int evaluate_position(const Search* search, const Position* position) {
+    int score = evaluate(position);
+    int noise = search->limits->noise;
+    if (noise > 0) {
+        // The same position is always misjudged in the same way, like a person would. The multiplier
+        // mixes the key with the seed.
+        uint64_t random = (position->key ^ search->limits->noise_seed) * 0x9E3779B97F4A7C15ULL;
+        score += (int) ((random >> 32) % (2 * (uint64_t) noise + 1)) - noise;
+    }
+    return score;
+}
+
 // Mate scores count from the root, but the same position may be reached at a different distance from
 // it. So in the table they count from the position itself.
 static int score_to_table(int score, int ply) {
@@ -315,7 +327,7 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
     }
 
     if (ply >= MAX_PLY) {
-        return evaluate(position);
+        return evaluate_position(search, position);
     }
 
     Move moves[MAX_MOVES];
@@ -328,7 +340,7 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
         best_score = -(MATE_SCORE - ply);
     } else {
         // The side to move does not have to capture, so it gets at least about this much
-        best_score = evaluate(position);
+        best_score = evaluate_position(search, position);
         if (best_score >= beta) {
             return best_score;
         }
@@ -435,7 +447,7 @@ static int negamax(Search*   search,
     }
 
     if (!may_be_best_line && !in_check && !full_width && abs(beta) < MATE_SCORE - MAX_PLY) {
-        int estimate = evaluate(position);
+        int estimate = evaluate_position(search, position);
 
         // So far ahead that the opponent will not catch up in a few plies
         if (depth <= 6 && estimate - 80 * depth >= beta) {

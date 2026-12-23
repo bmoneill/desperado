@@ -280,6 +280,25 @@ void test_wins_by_zugzwang(void) {
     TEST_ASSERT_GREATER_THAN_INT(500, search("8/8/8/8/8/3k4/3p4/3K4 b - - 0 1", 8).score);
 }
 
+void test_noise_depends_on_the_seed(void) {
+    TEST_ASSERT_TRUE(position_from_fen(&position, START_FEN));
+    SearchLimits limits = { 0 };
+    limits.depth        = 1;
+    limits.noise        = 200;
+    int first           = search_position(&position, &limits).score;
+    TEST_ASSERT_EQUAL_INT(first, search_position(&position, &limits).score);
+
+    bool differs = false;
+    for (limits.noise_seed = 1; limits.noise_seed < 10; limits.noise_seed++) {
+        differs = differs || search_position(&position, &limits).score != first;
+    }
+    TEST_ASSERT_TRUE(differs);
+
+    // It does not hide a mate
+    TEST_ASSERT_TRUE(position_from_fen(&position, "6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1"));
+    TEST_ASSERT_EQUAL_INT(MATE_SCORE - 1, search_position(&position, &limits).score);
+}
+
 static bool stop_at_once(void* context) { return true; }
 
 void        test_being_asked_to_stop_still_returns_a_move(void) {

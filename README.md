@@ -55,6 +55,9 @@ chess GUI as a UCI engine, or run it with XBoard:
 xboard -fcp "$PWD/build/src/desperado"
 ```
 
+To play a weaker opponent, set the UCI options `UCI_LimitStrength` to `true` and `UCI_Elo` to a value
+from 800 to 2400. The scale is approximate.
+
 ### Testing
 
 ```shell

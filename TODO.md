@@ -79,8 +79,8 @@ Croissant provide the board, so desperado does not need its own.
 - [x] **Search improvements**: principal variation search, check extensions, null-move pruning and
       late move reductions.
 - [x] **Richer evaluation**: king safety, pawn structure, mobility and bishop pair.
-- [ ] **Strength testing**: matches between versions, to confirm each change is an improvement.
-- [ ] **Difficulty setting**: UCI `UCI_LimitStrength` and `UCI_Elo`, so that people can beat it.
+- [x] **Strength testing**: matches between versions, to confirm each change is an improvement.
+- [x] **Difficulty setting**: UCI `UCI_LimitStrength` and `UCI_Elo`, so that people can beat it.
 
 ## Optional
 

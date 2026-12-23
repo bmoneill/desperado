@@ -21,6 +21,16 @@
  */
 void resize_table(TranspositionTable** table, long megabytes);
 
+/** The range of strengths that limit_strength supports */
+#define MIN_ELO 800
+#define MAX_ELO 2400
+
+/**
+ * Makes a search play at about `elo`, by limiting the nodes and misjudging positions. The scale is a
+ * rough guess, and only the differences between levels were measured.
+ */
+void limit_strength(SearchLimits* limits, int elo, uint64_t seed);
+
 /**
  * Writes one line to standard output, and flushes it so that the GUI sees it at once.
  */
