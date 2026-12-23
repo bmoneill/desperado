@@ -50,9 +50,9 @@ and promotion), attack and check detection, side to move.
 [UCI](https://www.chessprogramming.org/UCI) lets existing GUIs such as Cute Chess, Arena and En
 Croissant provide the board, so desperado does not need its own.
 
-- [ ] **Build an executable**: CMake only builds the library, and `src/main.c` (which prints "Hi") is
-      not compiled. Add an executable target and install it.
-- [ ] **Move notation**: convert between `Move` and UCI text such as `e2e4` and `e7e8q`, matching
+- [x] **Build an executable**: CMake builds and installs `desperado`, which speaks the XBoard
+      protocol, including its time controls, thinking output and "move now".
+- [x] **Move notation**: convert between `Move` and UCI text such as `e2e4` and `e7e8q`, matching
       input against the legal moves.
 - [ ] **UCI loop**: `uci`, `isready`, `ucinewgame`, `position`, `go`, `stop` and `quit`. Flush output
       after every reply.

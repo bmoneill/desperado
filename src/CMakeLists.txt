@@ -27,6 +27,7 @@ set(LIBRARY_PUBLIC_SRC
  "${LIBRARY_BASE_PATH}/evaluation.c"
  "${LIBRARY_BASE_PATH}/fen.c"
  "${LIBRARY_BASE_PATH}/movement.c"
+ "${LIBRARY_BASE_PATH}/notation.c"
  "${LIBRARY_BASE_PATH}/search.c"
 )
 
@@ -34,6 +35,7 @@ set(LIBRARY_PUBLIC_HEADERS
  "${LIBRARY_BASE_PATH}/evaluation.h"
  "${LIBRARY_BASE_PATH}/fen.h"
  "${LIBRARY_BASE_PATH}/movement.h"
+ "${LIBRARY_BASE_PATH}/notation.h"
  "${LIBRARY_BASE_PATH}/position.h"
  "${LIBRARY_BASE_PATH}/search.h"
 )
@@ -54,6 +56,15 @@ if(TEST)
     target_link_options(${LIBRARY_NAME}_static PUBLIC "-fprofile-arcs" "-ftest-coverage")
 else()
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math")
+endif()
+
+# The engine that chess GUIs run. The target name differs because the library has taken
+# "desperado". It links statically, so that it runs without the shared library being installed.
+if(NOT LIBONLY)
+    add_executable(desperado_cli main.c input.c xboard.c)
+    set_target_properties(desperado_cli PROPERTIES OUTPUT_NAME desperado)
+    target_link_libraries(desperado_cli PRIVATE desperado_static)
+    install(TARGETS desperado_cli RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
 # Library installation directives
