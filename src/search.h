@@ -41,6 +41,10 @@ typedef struct {
     uint64_t time_ms; // Milliseconds to search for
     uint64_t soft_time_ms; // Milliseconds after which no further depth is started
 
+    // Search every line to the full depth, without the shortcuts that rarely miss something. This is
+    // much slower, and only useful for testing.
+    bool full_width;
+
     // Keys of the positions that came before in the game, oldest first, to recognize repetitions.
     // Only those since the last capture or pawn move matter. May be NULL if history_count is 0.
     const uint64_t* history;

@@ -76,7 +76,7 @@ Croissant provide the board, so desperado does not need its own.
 - [x] **Better move ordering**: transposition table move, killer moves and history heuristic.
 - [x] **Faster move generation**: precomputed knight and king attacks, magic bitboards for sliding
       pieces, and iterating over set bits rather than all 64 squares.
-- [ ] **Search improvements**: principal variation search, check extensions, null-move pruning and
+- [x] **Search improvements**: principal variation search, check extensions, null-move pruning and
       late move reductions.
 - [ ] **Richer evaluation**: king safety, pawn structure, mobility and bishop pair.
 - [ ] **Strength testing**: matches between versions, to confirm each change is an improvement.

@@ -53,8 +53,7 @@ static uint64_t pieces_of(const Position* position, Color color) {
            | BITBOARD(position, color, QUEEN) | BITBOARD(position, color, KING);
 }
 
-// The pieces of `attacker` that attack `square`, given the squares of all pieces
-static uint64_t
+uint64_t
 attackers_of(const Position* position, Color attacker, uint64_t square, uint64_t occupied) {
     Color    opponent = (attacker == WHITE) ? BLACK : WHITE;
     uint64_t queens   = BITBOARD(position, attacker, QUEEN);
@@ -225,6 +224,15 @@ void execute_move(Position* position, Move move) {
     }
     position->state_flags ^= BLACK_TO_MOVE_FLAG;
     position->key ^= hash_state(position);
+}
+
+void execute_null_move(Position* position) {
+    position->key ^= hash_state(position);
+    position->state_flags &= ~(uint32_t) (EN_PASSANT_FILE_MASK | EN_PASSANT_SIXTH_RANK_FLAG
+                                          | EN_PASSANT_AVAILABLE_FLAG);
+    position->state_flags ^= BLACK_TO_MOVE_FLAG;
+    position->key ^= hash_state(position);
+    position->halfmove_clock = 0;
 }
 
 // ===============================

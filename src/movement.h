@@ -60,6 +60,18 @@ void rook_moves(
  */
 void execute_move(Position* position, Move move);
 
+/**
+ * Passes the turn without moving, which is not legal in chess but useful in search. The halfmove
+ * clock restarts, so that positions before and after are not compared for repetitions.
+ */
+void execute_null_move(Position* position);
+
+/**
+ * Finds the pieces of `attacker` that attack `square`, if the squares in `occupied` are the ones that
+ * have pieces on them.
+ */
+uint64_t attackers_of(const Position* position, Color attacker, uint64_t square, uint64_t occupied);
+
 // Considers castling rights and whether the king is in or moves through check to castle
 bool can_castle(const Position* position, Color to_move, bool kingside);
 
