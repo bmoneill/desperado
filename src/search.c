@@ -21,6 +21,13 @@
 // The clock and should_stop are checked once in this many nodes
 #define CHECK_INTERVAL 1024
 
+// Priorities for move ordering, from first to last: the best move from an earlier search, captures and
+// promotions, killer moves, and the rest by their history
+#define FIRST_MOVE_PRIORITY INT_MAX
+#define CAPTURE_PRIORITY    (1 << 20)
+#define KILLER_PRIORITY     (1 << 19)
+#define MAX_HISTORY         (1 << 14)
+
 typedef struct {
     uint64_t nodes;
     uint64_t node_limit; // 0 if there is none
@@ -33,8 +40,13 @@ typedef struct {
     int  pv_length[MAX_PLY + 1];
 
     // Keys of the positions in the game, followed by those on the way to the current node
-    uint64_t            keys[MAX_KEY_HISTORY + MAX_PLY + 1];
-    int                 root_index; // Of the root's key
+    uint64_t keys[MAX_KEY_HISTORY + MAX_PLY + 1];
+    int      root_index; // Of the root's key
+
+    // Quiet moves that were too good for the opponent to allow in other positions at the same ply
+    Move killers[MAX_PLY][2];
+    // How often quiet moves were that good anywhere, by side, from square and to square
+    int                 history[2][64][64];
 
     const SearchLimits* limits;
     uint64_t            start_ms;
@@ -75,12 +87,22 @@ static bool visit_node(Search* search) {
 }
 
 // Guesses how good `move` is, to decide which moves to search first
-static int move_priority(Position* position, Move move) {
+static int move_priority(const Search* search, const Position* position, Move move, int ply) {
     Color    to_move  = SIDE_TO_MOVE(position);
     Color    opponent = (to_move == WHITE) ? BLACK : WHITE;
     uint64_t from     = move & 0x3F;
     uint64_t to       = (move >> 6) & 0x3F;
-    int      priority = 0;
+    int      priority = CAPTURE_PRIORITY;
+
+    if (!(move & (CAPTURE_FLAG | PROMOTION_FLAG))) {
+        if (move == search->killers[ply][0]) {
+            return KILLER_PRIORITY + 1;
+        }
+        if (move == search->killers[ply][1]) {
+            return KILLER_PRIORITY;
+        }
+        return search->history[to_move][from][to];
+    }
 
     if (move & CAPTURE_FLAG) {
         // Most valuable victim first, and among those the least valuable attacker. The target
@@ -97,9 +119,44 @@ static int move_priority(Position* position, Move move) {
     return priority;
 }
 
-static void prioritize_moves(Position* position, const Move* moves, int* priorities, int count) {
+static void prioritize_moves(const Search*   search,
+                             const Position* position,
+                             const Move*     moves,
+                             int*            priorities,
+                             int             count,
+                             int             ply,
+                             Move            first_move) {
     for (int i = 0; i < count; i++) {
-        priorities[i] = move_priority(position, moves[i]);
+        priorities[i] = moves[i] == first_move ? FIRST_MOVE_PRIORITY
+                                               : move_priority(search, position, moves[i], ply);
+    }
+}
+
+// Moves the history of a move towards MAX_HISTORY, or -MAX_HISTORY if `bonus` is negative
+static void update_history(Search* search, Color to_move, Move move, int bonus) {
+    int* history = &search->history[to_move][move & 0x3F][(move >> 6) & 0x3F];
+    *history += bonus - *history * abs(bonus) / MAX_HISTORY;
+}
+
+// Learns from a quiet move that caused a cutoff, and from the quiet moves searched before it
+static void reward_quiet_move(Search*     search,
+                              Color       to_move,
+                              Move        move,
+                              const Move* tried,
+                              int         tried_count,
+                              int         depth,
+                              int         ply) {
+    if (search->killers[ply][0] != move) {
+        search->killers[ply][1] = search->killers[ply][0];
+        search->killers[ply][0] = move;
+    }
+
+    int bonus = depth < 32 ? depth * depth : 1024;
+    update_history(search, to_move, move, bonus);
+    for (int i = 0; i < tried_count; i++) {
+        if (!(tried[i] & (CAPTURE_FLAG | PROMOTION_FLAG))) {
+            update_history(search, to_move, tried[i], -bonus);
+        }
     }
 }
 
@@ -207,7 +264,7 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
     }
 
     int priorities[MAX_MOVES];
-    prioritize_moves(position, moves, priorities, count);
+    prioritize_moves(search, position, moves, priorities, count, ply, 0);
 
     for (int i = 0; i < count; i++) {
         Position next = *position;
@@ -273,12 +330,7 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
     }
 
     int priorities[MAX_MOVES];
-    prioritize_moves(position, moves, priorities, count);
-    for (int i = 0; i < count; i++) {
-        if (moves[i] == first_move) {
-            priorities[i] = INT_MAX;
-        }
-    }
+    prioritize_moves(search, position, moves, priorities, count, ply, first_move);
 
     int  original_alpha = alpha;
     int  best_score     = -SCORE_BOUND;
@@ -304,6 +356,10 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
             update_pv(search, ply, move);
         }
         if (alpha >= beta) {
+            // pick_move has put the moves that were already searched in front
+            if (!(move & (CAPTURE_FLAG | PROMOTION_FLAG))) {
+                reward_quiet_move(search, SIDE_TO_MOVE(position), move, moves, i, depth, ply);
+            }
             break; // The opponent has a better option earlier, and will not allow this position
         }
     }
