@@ -40,6 +40,7 @@ endfunction()
 
 function(Build_Tests)
   add_subdirectory(external)
+  add_subdirectory(tools)
   add_subdirectory(test)
 endfunction()
 

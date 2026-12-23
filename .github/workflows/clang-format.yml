@@ -9,6 +9,8 @@ jobs:
         path:
           - check: "src"
             exclude: ""
+          - check: "tools"
+            exclude: ""
           - check: "test"
             exclude: ""
     steps:
