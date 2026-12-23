@@ -14,18 +14,22 @@
  */
 #define MATE_SCORE 31000
 
+/** When to stop searching. A limit of 0 is no limit, but at least one of them should be set. */
 typedef struct {
-    int depth; // Plies to search, at least 1
+    int      depth; // Plies to search before only following captures, at most MAX_PLY
+    uint64_t nodes; // Positions to visit. Depth 1 is always completed, even if it takes more
 } SearchLimits;
 
 typedef struct {
     Move     best_move; // 0 if there are no legal moves
     int      score; // In centipawns from the side to move's perspective, or a mate score
+    int      depth; // The last depth that was completed, which best_move and score are from
     uint64_t nodes; // Positions visited
 } SearchResult;
 
 /**
- * Finds the best move for the side to move.
+ * Finds the best move for the side to move, by searching one ply deeper at a time until a limit is
+ * reached or the fastest forced mate is found.
  *
  * Draws by repetition, the fifty-move rule and insufficient material are not detected.
  */
