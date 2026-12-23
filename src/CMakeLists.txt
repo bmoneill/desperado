@@ -27,6 +27,7 @@ set(LIBRARY_PUBLIC_SRC
  "${LIBRARY_BASE_PATH}/evaluation.c"
  "${LIBRARY_BASE_PATH}/fen.c"
  "${LIBRARY_BASE_PATH}/movement.c"
+ "${LIBRARY_BASE_PATH}/search.c"
 )
 
 set(LIBRARY_PUBLIC_HEADERS
@@ -34,6 +35,7 @@ set(LIBRARY_PUBLIC_HEADERS
  "${LIBRARY_BASE_PATH}/fen.h"
  "${LIBRARY_BASE_PATH}/movement.h"
  "${LIBRARY_BASE_PATH}/position.h"
+ "${LIBRARY_BASE_PATH}/search.h"
 )
 
 add_library (
