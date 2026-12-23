@@ -1,5 +1,6 @@
 #include "search.h"
 
+#include "clock.h"
 #include "evaluation.h"
 #include "movement.h"
 
@@ -7,13 +8,6 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
-
-#ifdef _WIN32
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#else
-#include <time.h>
-#endif
 
 // Higher than any score. INT_MAX would not work as well, since -INT_MIN overflows.
 #define SCORE_BOUND 32000
@@ -59,19 +53,8 @@ typedef struct {
     bool                interruptible; // False during depth 1
 } Search;
 
-// Milliseconds from an arbitrary point, unaffected by changes to the system time
-static uint64_t now_ms(void) {
-#ifdef _WIN32
-    return (uint64_t) GetTickCount64();
-#else
-    struct timespec now;
-    clock_gettime(CLOCK_MONOTONIC, &now);
-    return (uint64_t) now.tv_sec * 1000 + (uint64_t) now.tv_nsec / 1000000;
-#endif
-}
-
 static bool has_passed(const Search* search, uint64_t limit_ms) {
-    return limit_ms != 0 && now_ms() - search->start_ms >= limit_ms;
+    return limit_ms != 0 && clock_ms() - search->start_ms >= limit_ms;
 }
 
 static bool asked_to_stop(const Search* search) {
@@ -588,7 +571,7 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
     Position     root   = *position;
 
     search.limits       = limits;
-    search.start_ms     = now_ms();
+    search.start_ms     = clock_ms();
 
     int history_count   = limits->history_count;
     if (history_count > MAX_KEY_HISTORY) {
@@ -633,7 +616,7 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
         result.pv_length = search.pv_length[0];
         memcpy(result.pv, search.pv[0], sizeof(result.pv));
         if (limits->on_depth != NULL) {
-            limits->on_depth(&result, now_ms() - search.start_ms, limits->context);
+            limits->on_depth(&result, clock_ms() - search.start_ms, limits->context);
         }
 
         if (result.best_move == 0) {

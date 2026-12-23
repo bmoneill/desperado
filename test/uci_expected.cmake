@@ -16,6 +16,8 @@ set(expected
     "bestmove 0000"
     "readyok"
     "bestmove [a-h][1-8][a-h][1-8]"
+    "bestmove [a-h][1-8][a-h][1-8] ponder [a-h][1-8][a-h][1-8]"
+    "readyok"
     "bestmove [a-h][1-8][a-h][1-8]"
     "bestmove [a-h][1-8][a-h][1-8]"
 )
