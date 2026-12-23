@@ -1,5 +1,6 @@
 #include "uci.h"
 
+#include "book.h"
 #include "clock.h"
 #include "fen.h"
 #include "input.h"
@@ -13,7 +14,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 #define DEFAULT_ELO 1500
 
@@ -22,6 +22,7 @@ typedef struct {
     uint64_t            history[MAX_KEY_HISTORY]; // Keys of the positions before it
     int                 history_count;
     TranspositionTable* table;
+    bool                own_book;
     int                 threads;
     bool                limit_strength;
     int                 elo;
@@ -258,6 +259,16 @@ static void go(Engine* engine, const char* arguments) {
         limit_strength(&limits, engine->elo, engine->seed);
     }
 
+    if (engine->own_book && !engine->infinite && !engine->pondering) {
+        Move book_move = find_book_move(&engine->position, engine->seed);
+        if (book_move != 0) {
+            char text[MOVE_TEXT_SIZE];
+            move_to_text(book_move, text);
+            send_line("bestmove %s", text);
+            return;
+        }
+    }
+
     SearchResult result = search_position(&engine->position, &limits);
     if (engine->infinite || engine->pondering) {
         wait_for_stop(engine);
@@ -303,6 +314,8 @@ static void set_option(Engine* engine, const char* arguments) {
         clear_table(engine);
     } else if (strcmp(name, "threads") == 0) {
         engine->threads = (int) strtol(value, NULL, 10);
+    } else if (strcmp(name, "ownbook") == 0) {
+        engine->own_book = strcmp(value, "true") == 0;
     } else if (strcmp(name, "ponder") == 0) {
         // Only tells whether the GUI may send "go ponder", which always works
     } else if (strcmp(name, "uci_limitstrength") == 0) {
@@ -327,6 +340,7 @@ static void handle_line(Engine* engine, const char* line) {
                   MAX_TABLE_MB);
         send_line("option name Clear Hash type button");
         send_line("option name Threads type spin default 1 min 1 max %d", MAX_THREADS);
+        send_line("option name OwnBook type check default false");
         send_line("option name Ponder type check default false");
         send_line("option name UCI_LimitStrength type check default false");
         send_line("option name UCI_Elo type spin default %d min %d max %d",
@@ -357,7 +371,7 @@ void uci_run(void) {
     position_from_fen(&engine.position, START_FEN);
     resize_table(&engine.table, DEFAULT_TABLE_MB);
     engine.elo  = DEFAULT_ELO;
-    engine.seed = (uint64_t) time(NULL) << 16;
+    engine.seed = make_seed();
 
     char line[INPUT_LINE_SIZE];
     while (!engine.quit && input_read_line(line)) {

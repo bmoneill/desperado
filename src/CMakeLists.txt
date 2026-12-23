@@ -25,6 +25,7 @@ INCLUDE_DIRECTORIES (
 
 set(LIBRARY_PUBLIC_SRC
  "${LIBRARY_BASE_PATH}/attacks.c"
+ "${LIBRARY_BASE_PATH}/book.c"
  "${LIBRARY_BASE_PATH}/clock.c"
  "${LIBRARY_BASE_PATH}/evaluation.c"
  "${LIBRARY_BASE_PATH}/fen.c"
@@ -37,6 +38,7 @@ set(LIBRARY_PUBLIC_SRC
 
 set(LIBRARY_PUBLIC_HEADERS
  "${LIBRARY_BASE_PATH}/attacks.h"
+ "${LIBRARY_BASE_PATH}/book.h"
  "${LIBRARY_BASE_PATH}/clock.h"
  "${LIBRARY_BASE_PATH}/evaluation.h"
  "${LIBRARY_BASE_PATH}/fen.h"

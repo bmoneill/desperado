@@ -22,6 +22,8 @@ This is a Chess engine.
 ## Features
 
 - A chess engine library with legal move generation, evaluation and alpha-beta search
+- A terminal mode, to play without a GUI
+- Adjustable strength, pondering, multi-threaded search and a small opening book
 - A command line engine for chess GUIs that speak [UCI](https://www.chessprogramming.org/UCI), such
   as Cute Chess, Arena and En Croissant, or the
   [Chess Engine Communication Protocol](https://www.gnu.org/software/xboard/engine-intf.html), such
@@ -61,7 +63,8 @@ xboard -fcp "$PWD/build/src/desperado"
 ```
 
 To play a weaker opponent, set the UCI options `UCI_LimitStrength` to `true` and `UCI_Elo` to a value
-from 800 to 2400. The scale is approximate.
+from 800 to 2400. The scale is approximate. Other options set the memory (`Hash`), the number of
+threads (`Threads`) and whether to use the opening book (`OwnBook`).
 
 ### Testing
 

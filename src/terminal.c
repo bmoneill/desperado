@@ -1,5 +1,6 @@
 #include "terminal.h"
 
+#include "book.h"
 #include "fen.h"
 #include "input.h"
 #include "movement.h"
@@ -12,7 +13,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 // Positions kept for "undo" and to recognize repetitions. Older ones are forgotten.
 #define HISTORY_SIZE 1024
@@ -100,7 +100,10 @@ static void make_engine_move(Game* game) {
     }
 
     char move[MOVE_TEXT_SIZE];
-    Move best_move = search_position(&game->position, &limits).best_move;
+    Move best_move = find_book_move(&game->position, game->seed);
+    if (best_move == 0) {
+        best_move = search_position(&game->position, &limits).best_move;
+    }
     move_to_text(best_move, move);
     play_move(game, best_move);
     send_line("I play %s.", move);
@@ -230,7 +233,7 @@ static void handle_line(Game* game, char* line) {
 void terminal_run(void) {
     static Game game; // Too large for the stack
     resize_table(&game.table, DEFAULT_TABLE_MB);
-    game.seed = (uint64_t) time(NULL) << 16;
+    game.seed = make_seed();
     new_game(&game, WHITE);
 
     send_line("desperado %s. You play white. Type \"help\" for help.", DESPERADO_VERSION);

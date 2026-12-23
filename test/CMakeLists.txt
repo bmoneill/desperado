@@ -37,6 +37,7 @@ add_desperado_test(notation)
 add_desperado_test(hash)
 add_desperado_test(attacks)
 add_desperado_test(transposition)
+add_desperado_test(book)
 
 # Runs the executable on the scripted session in ${name}_session.txt
 function(add_session_test name)

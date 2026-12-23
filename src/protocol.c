@@ -3,6 +3,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 // What limit_strength does at MIN_ELO
 #define MIN_ELO_NODES     100
@@ -49,7 +50,9 @@ void limit_strength(SearchLimits* limits, int elo, uint64_t seed) {
     limits->noise_seed = seed;
 }
 
-void send_line(const char* format, ...) {
+uint64_t make_seed(void) { return ((uint64_t) time(NULL) * 0x9E3779B97F4A7C15ULL) >> 16; }
+
+void     send_line(const char* format, ...) {
     va_list arguments;
     va_start(arguments, format);
     vprintf(format, arguments);
