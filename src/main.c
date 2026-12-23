@@ -1,4 +1,5 @@
 #include "input.h"
+#include "terminal.h"
 #include "uci.h"
 #include "xboard.h"
 
@@ -25,8 +26,10 @@ int main(int argc, char* argv[]) {
         uci_run();
     } else if (strcmp(argv[1], "xboard") == 0 || strcmp(argv[1], "-xboard") == 0) {
         xboard_run();
+    } else if (strcmp(argv[1], "play") == 0) {
+        terminal_run();
     } else {
-        fprintf(stderr, "usage: %s [--version | uci | xboard]\n", argv[0]);
+        fprintf(stderr, "usage: %s [--version | play | uci | xboard]\n", argv[0]);
         return 1;
     }
     return 0;

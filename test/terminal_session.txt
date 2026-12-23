@@ -1,0 +1,11 @@
+help
+level 100
+level 800
+undo
+e2e5
+e2e4
+undo
+fen
+new black
+board
+quit

@@ -84,7 +84,7 @@ Croissant provide the board, so desperado does not need its own.
 
 ## Optional
 
-- [ ] Terminal mode: print the board and play by typing moves, without a GUI
+- [x] Terminal mode: print the board and play by typing moves, without a GUI
 - [ ] Opening book
 - [ ] Endgame tablebases (Syzygy)
 - [ ] Pondering (thinking on the opponent's time)

@@ -67,7 +67,7 @@ endif()
 # The engine that chess GUIs run. The target name differs because the library has taken
 # "desperado". It links statically, so that it runs without the shared library being installed.
 if(NOT LIBONLY)
-    add_executable(desperado_cli main.c input.c protocol.c uci.c xboard.c)
+    add_executable(desperado_cli main.c input.c protocol.c terminal.c uci.c xboard.c)
     set_target_properties(desperado_cli PROPERTIES OUTPUT_NAME desperado)
     target_link_libraries(desperado_cli PRIVATE desperado_static)
     install(TARGETS desperado_cli RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

@@ -1,6 +1,6 @@
 # Feeds INPUT to ENGINE and checks its replies against those in EXPECTED
 execute_process(
-    COMMAND ${ENGINE}
+    COMMAND ${ENGINE} ${ARGUMENTS}
     INPUT_FILE ${INPUT}
     OUTPUT_VARIABLE output
     RESULT_VARIABLE result
