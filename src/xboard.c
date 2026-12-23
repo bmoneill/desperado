@@ -18,22 +18,24 @@
 #define DEFAULT_MOVE_MS 5000
 
 typedef struct {
-    Position position;
-    Position history[HISTORY_SIZE]; // Positions before each move that was played
-    int      history_count;
+    Position            position;
+    Position            history[HISTORY_SIZE]; // Positions before each move that was played
+    int                 history_count;
 
-    Color    engine_color; // VACANT in force mode, when the engine plays neither side
-    bool     post; // Whether to report thinking
-    bool     quit;
+    TranspositionTable* table;
 
-    int      depth_limit; // From "sd", 0 if there is none
-    long     move_seconds; // From "st", 0 if there is none
-    long     moves_per_session; // From "level", 0 if the time is for the whole game
-    long     increment_ms; // From "level"
-    long     time_left_ms; // From "level" and "time", -1 if unknown
+    Color               engine_color; // VACANT in force mode, when the engine plays neither side
+    bool                post; // Whether to report thinking
+    bool                quit;
 
-    bool     move_now; // Set by "?" during a search
-    bool     abandoned; // The search's move is not wanted anymore
+    int                 depth_limit; // From "sd", 0 if there is none
+    long                move_seconds; // From "st", 0 if there is none
+    long                moves_per_session; // From "level", 0 if the time is for the whole game
+    long                increment_ms; // From "level"
+    long                time_left_ms; // From "level" and "time", -1 if unknown
+
+    bool                move_now; // Set by "?" during a search
+    bool                abandoned; // The search's move is not wanted anymore
 } Engine;
 
 static void set_position(Engine* engine, const Position* position) {
@@ -45,6 +47,9 @@ static void new_game(Engine* engine) {
     Position start;
     position_from_fen(&start, START_FEN);
     set_position(engine, &start);
+    if (engine->table != NULL) {
+        table_clear(engine->table);
+    }
     engine->engine_color = BLACK;
     engine->depth_limit  = 0;
     engine->time_left_ms = -1;
@@ -168,6 +173,7 @@ static void think(Engine* engine) {
     }
 
     SearchLimits limits  = { 0 };
+    limits.table         = engine->table;
     limits.history       = keys;
     limits.history_count = engine->history_count;
     limits.depth         = engine->depth_limit;
@@ -253,7 +259,7 @@ static void handle_line(Engine* engine, const char* line) {
         send_line("feature myname=\"desperado %s\" variants=\"normal\"", DESPERADO_VERSION);
         send_line(
             "feature ping=1 setboard=1 playother=1 usermove=1 time=1 draw=0 sigint=0 sigterm=0 "
-            "san=0 colors=0 analyze=0 done=1");
+            "san=0 colors=0 analyze=0 memory=1 done=1");
     } else if (strcmp(command, "new") == 0) {
         new_game(engine);
     } else if (strcmp(command, "quit") == 0) {
@@ -289,6 +295,8 @@ static void handle_line(Engine* engine, const char* line) {
         engine->depth_limit = (int) strtol(arguments, NULL, 10);
     } else if (strcmp(command, "time") == 0) {
         engine->time_left_ms = strtol(arguments, NULL, 10) * 10; // Sent in centiseconds
+    } else if (strcmp(command, "memory") == 0) {
+        resize_table(&engine->table, strtol(arguments, NULL, 10));
     } else if (strcmp(command, "post") == 0) {
         engine->post = true;
     } else if (strcmp(command, "nopost") == 0) {
@@ -302,10 +310,12 @@ static void handle_line(Engine* engine, const char* line) {
 
 void xboard_run(void) {
     static Engine engine; // Too large for the stack
+    resize_table(&engine.table, DEFAULT_TABLE_MB);
     new_game(&engine);
 
     char line[INPUT_LINE_SIZE];
     while (!engine.quit && input_read_line(line)) {
         handle_line(&engine, line);
     }
+    table_destroy(engine.table);
 }

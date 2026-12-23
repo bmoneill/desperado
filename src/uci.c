@@ -7,18 +7,20 @@
 #include "protocol.h"
 #include "search.h"
 
+#include <ctype.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 typedef struct {
-    Position position;
-    uint64_t history[MAX_KEY_HISTORY]; // Keys of the positions before it
-    int      history_count;
-    bool     infinite; // The current search may only end when told to
-    bool     stop; // Set by "stop" during a search
-    bool     quit;
+    Position            position;
+    uint64_t            history[MAX_KEY_HISTORY]; // Keys of the positions before it
+    int                 history_count;
+    TranspositionTable* table;
+    bool                infinite; // The current search may only end when told to
+    bool                stop; // Set by "stop" during a search
+    bool                quit;
 } Engine;
 
 // If `line` starts with the word `command`, returns what follows it, and otherwise NULL
@@ -70,7 +72,8 @@ static void wait_for_stop(Engine* engine) {
 }
 
 static void report_depth(const SearchResult* result, uint64_t elapsed_ms, void* context) {
-    char score[32];
+    const Engine* engine = context;
+    char          score[32];
     if (abs(result->score) >= MATE_SCORE - MAX_PLY) {
         // In moves rather than plies, and negative if the engine is being mated
         int moves = (MATE_SCORE - abs(result->score) + 1) / 2;
@@ -81,11 +84,12 @@ static void report_depth(const SearchResult* result, uint64_t elapsed_ms, void* 
 
     char line[PV_TEXT_SIZE];
     pv_to_text(result, line);
-    send_line("info depth %d score %s nodes %llu nps %llu time %llu%s%s",
+    send_line("info depth %d score %s nodes %llu nps %llu hashfull %d time %llu%s%s",
               result->depth,
               score,
               (unsigned long long) result->nodes,
               (unsigned long long) (result->nodes * 1000 / (elapsed_ms > 0 ? elapsed_ms : 1)),
+              engine->table != NULL ? table_usage(engine->table) : 0,
               (unsigned long long) elapsed_ms,
               result->pv_length > 0 ? " pv" : "",
               line);
@@ -188,6 +192,7 @@ static void go(Engine* engine, const char* arguments) {
     limits.should_stop   = should_stop;
     limits.on_depth      = report_depth;
     limits.context       = engine;
+    limits.table         = engine->table;
     limits.history       = engine->history;
     limits.history_count = engine->history_count;
     if (!engine->infinite) {
@@ -217,17 +222,52 @@ static void go(Engine* engine, const char* arguments) {
     send_line("bestmove %s", move);
 }
 
+// Handles "setoption name NAME [value VALUE]". Names are not case sensitive.
+static void set_option(Engine* engine, const char* arguments) {
+    char        name[64] = "";
+    const char* value    = strstr(arguments, " value ");
+    if (match_command(arguments, "name") == NULL) {
+        return;
+    }
+    arguments = match_command(arguments, "name");
+    size_t size
+        = value != NULL && value > arguments ? (size_t) (value - arguments) : strlen(arguments);
+    for (size_t i = 0; i < size && i < sizeof(name) - 1; i++) {
+        name[i] = (char) tolower((unsigned char) arguments[i]);
+    }
+    value = value != NULL ? value + strlen(" value ") : "";
+
+    if (strcmp(name, "hash") == 0) {
+        resize_table(&engine->table, strtol(value, NULL, 10));
+    } else if (strcmp(name, "clear hash") == 0) {
+        if (engine->table != NULL) {
+            table_clear(engine->table);
+        }
+    } else {
+        send_line("info string Unknown option: %s", name);
+    }
+}
+
 static void handle_line(Engine* engine, const char* line) {
     const char* arguments;
 
     if (match_command(line, "uci")) {
         send_line("id name desperado %s", DESPERADO_VERSION);
         send_line("id author Ben O'Neill");
+        send_line("option name Hash type spin default %d min 1 max %d",
+                  DEFAULT_TABLE_MB,
+                  MAX_TABLE_MB);
+        send_line("option name Clear Hash type button");
         send_line("uciok");
+    } else if ((arguments = match_command(line, "setoption")) != NULL) {
+        set_option(engine, arguments);
     } else if (match_command(line, "isready")) {
         send_line("readyok");
     } else if (match_command(line, "ucinewgame")) {
         set_position(engine, "startpos");
+        if (engine->table != NULL) {
+            table_clear(engine->table);
+        }
     } else if ((arguments = match_command(line, "position")) != NULL) {
         set_position(engine, arguments);
     } else if ((arguments = match_command(line, "go")) != NULL) {
@@ -241,9 +281,11 @@ static void handle_line(Engine* engine, const char* line) {
 void uci_run(void) {
     Engine engine = { 0 };
     position_from_fen(&engine.position, START_FEN);
+    resize_table(&engine.table, DEFAULT_TABLE_MB);
 
     char line[INPUT_LINE_SIZE];
     while (!engine.quit && input_read_line(line)) {
         handle_line(&engine, line);
     }
+    table_destroy(engine.table);
 }

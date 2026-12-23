@@ -122,6 +122,28 @@ static Move pick_move(Move* moves, int* priorities, int count, int index) {
     return move;
 }
 
+// Mate scores count from the root, but the same position may be reached at a different distance from
+// it. So in the table they count from the position itself.
+static int score_to_table(int score, int ply) {
+    if (score >= MATE_SCORE - MAX_PLY) {
+        return score + ply;
+    }
+    return score <= -(MATE_SCORE - MAX_PLY) ? score - ply : score;
+}
+
+static int score_from_table(int score, int ply) {
+    if (score >= MATE_SCORE - MAX_PLY) {
+        return score - ply;
+    }
+    return score <= -(MATE_SCORE - MAX_PLY) ? score + ply : score;
+}
+
+// Whether the score in `entry` settles a search with this window
+static bool is_cutoff(const TableEntry* entry, int score, int alpha, int beta) {
+    return entry->bound == BOUND_EXACT || (entry->bound == BOUND_LOWER && score >= beta)
+           || (entry->bound == BOUND_UPPER && score <= alpha);
+}
+
 // Whether `position` repeats one from the current line, or occurs for the third time in the game. The
 // first repetition in a line is enough, since what led to it once can be done again.
 static bool is_repetition(const Search* search, const Position* position, int ply) {
@@ -226,6 +248,21 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
         return 0;
     }
 
+    TranspositionTable* table      = search->limits->table;
+    Move                first_move = (ply == 0) ? search->first_move : 0;
+    TableEntry          entry;
+    if (table != NULL && table_probe(table, position->key, &entry)) {
+        if (first_move == 0) {
+            first_move = entry.move;
+        }
+        // The key leaves out the halfmove clock, so do not trust scores close to a fifty-move draw
+        int score = score_from_table(entry.score, ply);
+        if (ply > 0 && entry.depth >= depth && position->halfmove_clock < FIFTY_MOVE_PLIES - 20
+            && is_cutoff(&entry, score, alpha, beta)) {
+            return score;
+        }
+    }
+
     Move moves[MAX_MOVES];
     int  count = generate_legal_moves(position, moves);
     if (count == 0) {
@@ -237,15 +274,15 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
 
     int priorities[MAX_MOVES];
     prioritize_moves(position, moves, priorities, count);
-    if (ply == 0) {
-        for (int i = 0; i < count; i++) {
-            if (moves[i] == search->first_move) {
-                priorities[i] = INT_MAX;
-            }
+    for (int i = 0; i < count; i++) {
+        if (moves[i] == first_move) {
+            priorities[i] = INT_MAX;
         }
     }
 
-    int best_score = -SCORE_BOUND;
+    int  original_alpha = alpha;
+    int  best_score     = -SCORE_BOUND;
+    Move best_move      = 0;
     for (int i = 0; i < count; i++) {
         Move     move = pick_move(moves, priorities, count, i);
         Position next = *position;
@@ -262,12 +299,26 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
             }
         }
         if (score > alpha) {
-            alpha = score;
+            alpha     = score;
+            best_move = move;
             update_pv(search, ply, move);
         }
         if (alpha >= beta) {
             break; // The opponent has a better option earlier, and will not allow this position
         }
+    }
+
+    if (table != NULL) {
+        entry.move  = best_move;
+        entry.score = score_to_table(best_score, ply);
+        entry.depth = depth;
+        entry.bound = BOUND_EXACT;
+        if (best_score >= beta) {
+            entry.bound = BOUND_LOWER;
+        } else if (best_score <= original_alpha) {
+            entry.bound = BOUND_UPPER;
+        }
+        table_store(table, position->key, &entry);
     }
 
     return best_score;
@@ -292,7 +343,11 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
     }
     search.root_index = history_count;
 
-    int max_depth     = limits->depth;
+    if (limits->table != NULL) {
+        table_new_search(limits->table);
+    }
+
+    int max_depth = limits->depth;
     if (max_depth <= 0 || max_depth > MAX_PLY) {
         max_depth = MAX_PLY;
     }
