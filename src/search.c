@@ -1,5 +1,6 @@
 #include "search.h"
 
+#include "attacks.h"
 #include "clock.h"
 #include "evaluation.h"
 #include "movement.h"
@@ -430,6 +431,38 @@ static int restrict_moves(const SearchLimits* limits, Move* moves, int count) {
     return kept;
 }
 
+// Whether the side to move, which is not in check, has no legal move. Listing the moves is slow, so
+// first look for a pawn or knight that is not in line with its king, and so cannot be pinned.
+static bool is_stalemated(const Position* position) {
+    Color    to_move = SIDE_TO_MOVE(position);
+    uint64_t king    = BITBOARD(position, to_move, KING);
+    uint64_t own = 0, occupied = 0;
+    for (int i = 0; i < 12; i++) {
+        occupied |= position->bitboards[i];
+    }
+    for (Piece piece = PAWN; piece <= KING; piece++) {
+        own |= BITBOARD(position, to_move, piece);
+    }
+
+    if (king != 0) {
+        uint64_t square = (uint64_t) __builtin_ctzll(king);
+        uint64_t lines  = bishop_attacks(square, 0) | rook_attacks(square, 0);
+        uint64_t pawns  = BITBOARD(position, to_move, PAWN) & ~lines;
+        uint64_t pushes = (to_move == WHITE) ? pawns << 8 : pawns >> 8;
+        if ((pushes & ~occupied) != 0) {
+            return false;
+        }
+        uint64_t knights = BITBOARD(position, to_move, KNIGHT) & ~lines;
+        while (knights != 0) {
+            if ((knight_attacks((uint64_t) __builtin_ctzll(knights)) & ~own) != 0) {
+                return false;
+            }
+            knights &= knights - 1;
+        }
+    }
+    return is_stalemate(position, to_move);
+}
+
 // Returns the score of `position` from the side to move's perspective. It is exact if it is between
 // `alpha` and `beta`, and otherwise only a bound.
 static int negamax(Search*   search,
@@ -478,11 +511,13 @@ static int negamax(Search*   search,
         }
     }
 
-    if (!may_be_best_line && !in_check && !full_width && abs(beta) < MATE_SCORE - MAX_PLY) {
+    // The shortcuts would overlook a fifty-move draw that is close, so they are left out then
+    if (!may_be_best_line && !in_check && !full_width && abs(beta) < MATE_SCORE - MAX_PLY
+        && is_clock_safe(position, depth)) {
         int estimate = evaluate_position(search, position);
 
         // So far ahead that the opponent will not catch up in a few plies
-        if (depth <= 6 && estimate - 80 * depth >= beta) {
+        if (depth <= 6 && estimate - 80 * depth >= beta && !is_stalemated(position)) {
             return estimate;
         }
 
@@ -495,7 +530,7 @@ static int negamax(Search*   search,
             if (search->stopped) {
                 return 0;
             }
-            if (score >= beta) {
+            if (score >= beta && !is_stalemated(position)) {
                 return score < MATE_SCORE - MAX_PLY ? score : beta; // Not a proven mate
             }
         }
