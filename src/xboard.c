@@ -4,9 +4,9 @@
 #include "input.h"
 #include "movement.h"
 #include "notation.h"
+#include "protocol.h"
 #include "search.h"
 
-#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,9 +16,6 @@
 
 // Thinking time when the GUI has not set a time control
 #define DEFAULT_MOVE_MS 5000
-
-// Time set aside for the move to reach the GUI
-#define OVERHEAD_MS 50
 
 typedef struct {
     Position position;
@@ -38,16 +35,6 @@ typedef struct {
     bool     move_now; // Set by "?" during a search
     bool     abandoned; // The search's move is not wanted anymore
 } Engine;
-
-// Writes one line, and flushes it so that the GUI sees it at once
-static void send(const char* format, ...) {
-    va_list arguments;
-    va_start(arguments, format);
-    vprintf(format, arguments);
-    va_end(arguments);
-    putchar('\n');
-    fflush(stdout);
-}
 
 static void set_position(Engine* engine, const Position* position) {
     engine->position      = *position;
@@ -82,34 +69,31 @@ static void undo_move(Engine* engine) {
 static bool report_result(Engine* engine) {
     Color to_move = SIDE_TO_MOVE(&engine->position);
     if (is_checkmate(&engine->position, to_move)) {
-        send(to_move == WHITE ? "0-1 {Black mates}" : "1-0 {White mates}");
+        send_line(to_move == WHITE ? "0-1 {Black mates}" : "1-0 {White mates}");
         return true;
     }
     if (is_stalemate(&engine->position, to_move)) {
-        send("1/2-1/2 {Stalemate}");
+        send_line("1/2-1/2 {Stalemate}");
         return true;
     }
     return false;
 }
 
-// How long to think about the next move
-static uint64_t move_time_ms(const Engine* engine) {
-    long budget = DEFAULT_MOVE_MS;
+// How long to think about the next move, as limits to search
+static void set_time_limits(const Engine* engine, SearchLimits* limits) {
     if (engine->move_seconds > 0) {
-        budget = engine->move_seconds * 1000 - OVERHEAD_MS;
+        limits->time_ms = (uint64_t) (engine->move_seconds * 1000 - OVERHEAD_MS);
     } else if (engine->time_left_ms >= 0) {
-        long moves_left = 30; // A guess at how much longer the game will last
+        long moves_left = 0;
         if (engine->moves_per_session > 0) {
             long played = (engine->position.fullmove_number - 1) % engine->moves_per_session;
             moves_left  = engine->moves_per_session - played;
         }
-        budget      = engine->time_left_ms / moves_left + engine->increment_ms * 3 / 4;
-        long usable = engine->time_left_ms - OVERHEAD_MS;
-        if (budget > usable) {
-            budget = usable;
-        }
+        limits->time_ms = allot_time_ms(engine->time_left_ms, engine->increment_ms, moves_left);
+        limits->soft_time_ms = limits->time_ms / 2;
+    } else {
+        limits->time_ms = DEFAULT_MOVE_MS;
     }
-    return budget > 1 ? (uint64_t) budget : 1; // 0 would be no limit
 }
 
 // Reacts to the commands that cannot wait for the search to finish. The rest stay buffered.
@@ -145,14 +129,14 @@ static void report_depth(const SearchResult* result, uint64_t elapsed_ms, void* 
         score     = score > 0 ? 100000 + moves : -100000 - moves;
     }
 
-    char move[MOVE_TEXT_SIZE];
-    move_to_text(result->best_move, move);
-    send("%d %d %llu %llu %s",
-         result->depth,
-         score,
-         (unsigned long long) (elapsed_ms / 10),
-         (unsigned long long) result->nodes,
-         move);
+    char line[PV_TEXT_SIZE];
+    pv_to_text(result, line);
+    send_line("%d %d %llu %llu%s",
+              result->depth,
+              score,
+              (unsigned long long) (elapsed_ms / 10),
+              (unsigned long long) result->nodes,
+              line);
 }
 
 // Makes the engine's move if it is its turn
@@ -163,10 +147,10 @@ static void think(Engine* engine) {
 
     SearchLimits limits = { 0 };
     limits.depth        = engine->depth_limit;
-    limits.time_ms      = move_time_ms(engine);
     limits.should_stop  = should_stop;
     limits.on_depth     = report_depth;
     limits.context      = engine;
+    set_time_limits(engine, &limits);
 
     engine->move_now    = false;
     engine->abandoned   = false;
@@ -179,14 +163,14 @@ static void think(Engine* engine) {
     char move[MOVE_TEXT_SIZE];
     move_to_text(result.best_move, move);
     play_move(engine, result.best_move);
-    send("move %s", move);
+    send_line("move %s", move);
     report_result(engine);
 }
 
 static void user_move(Engine* engine, const char* text) {
     Move move = move_from_text(&engine->position, text);
     if (move == 0) {
-        send("Illegal move: %s", text);
+        send_line("Illegal move: %s", text);
         return;
     }
 
@@ -203,7 +187,7 @@ static void set_level(Engine* engine, const char* arguments) {
     char   base[32];
     double increment;
     if (sscanf(arguments, "%ld %31s %lf", &moves_per_session, base, &increment) != 3) {
-        send("Error (bad arguments): level %s", arguments);
+        send_line("Error (bad arguments): level %s", arguments);
         return;
     }
 
@@ -242,9 +226,10 @@ static void handle_line(Engine* engine, const char* line) {
     if (is_ignored(command)) {
         return;
     } else if (strcmp(command, "protover") == 0) {
-        send("feature myname=\"desperado %s\" variants=\"normal\"", DESPERADO_VERSION);
-        send("feature ping=1 setboard=1 playother=1 usermove=1 time=1 draw=0 sigint=0 sigterm=0 "
-             "san=0 colors=0 analyze=0 done=1");
+        send_line("feature myname=\"desperado %s\" variants=\"normal\"", DESPERADO_VERSION);
+        send_line(
+            "feature ping=1 setboard=1 playother=1 usermove=1 time=1 draw=0 sigint=0 sigterm=0 "
+            "san=0 colors=0 analyze=0 done=1");
     } else if (strcmp(command, "new") == 0) {
         new_game(engine);
     } else if (strcmp(command, "quit") == 0) {
@@ -259,13 +244,13 @@ static void handle_line(Engine* engine, const char* line) {
     } else if (strcmp(command, "usermove") == 0) {
         user_move(engine, arguments);
     } else if (strcmp(command, "ping") == 0) {
-        send("pong %s", arguments);
+        send_line("pong %s", arguments);
     } else if (strcmp(command, "setboard") == 0) {
         Position position;
         if (position_from_fen(&position, arguments)) {
             set_position(engine, &position);
         } else {
-            send("tellusererror Illegal position");
+            send_line("tellusererror Illegal position");
         }
     } else if (strcmp(command, "undo") == 0) {
         undo_move(engine);
@@ -287,7 +272,7 @@ static void handle_line(Engine* engine, const char* line) {
     } else if (move_from_text(&engine->position, command) != 0) {
         user_move(engine, command); // Protocol version 1 sends moves without "usermove"
     } else {
-        send("Error (unknown command): %s", command);
+        send_line("Error (unknown command): %s", command);
     }
 }
 

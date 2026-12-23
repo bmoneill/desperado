@@ -54,13 +54,13 @@ Croissant provide the board, so desperado does not need its own.
       protocol, including its time controls, thinking output and "move now".
 - [x] **Move notation**: convert between `Move` and UCI text such as `e2e4` and `e7e8q`, matching
       input against the legal moves.
-- [ ] **UCI loop**: `uci`, `isready`, `ucinewgame`, `position`, `go`, `stop` and `quit`. Flush output
+- [x] **UCI loop**: `uci`, `isready`, `ucinewgame`, `position`, `go`, `stop` and `quit`. Flush output
       after every reply.
-- [ ] **Time management**: support `go depth`, `movetime`, `wtime`/`btime`, `winc`/`binc` and
+- [x] **Time management**: support `go depth`, `movetime`, `wtime`/`btime`, `winc`/`binc` and
       `infinite`.
-- [ ] **Interruptible search**: respond to `stop` and `isready` while searching, on Linux, macOS and
+- [x] **Interruptible search**: respond to `stop` and `isready` while searching, on Linux, macOS and
       Windows.
-- [ ] **Search info**: report depth, score, nodes, time and best line with `info`.
+- [x] **Search info**: report depth, score, nodes, time and best line with `info`.
 
 ## 4. Finish games correctly
 

@@ -1,0 +1,238 @@
+#include "uci.h"
+
+#include "fen.h"
+#include "input.h"
+#include "movement.h"
+#include "notation.h"
+#include "protocol.h"
+#include "search.h"
+
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    Position position;
+    bool     infinite; // The current search may only end when told to
+    bool     stop; // Set by "stop" during a search
+    bool     quit;
+} Engine;
+
+// If `line` starts with the word `command`, returns what follows it, and otherwise NULL
+static const char* match_command(const char* line, const char* command) {
+    line += strspn(line, " \t");
+    size_t size = strlen(command);
+    if (strncmp(line, command, size) != 0 || strchr(" \t", line[size]) == NULL) {
+        return NULL; // strchr also finds the terminator
+    }
+    return line + size + strspn(line + size, " \t");
+}
+
+// Reacts to the commands that may arrive during a search. The rest stay buffered.
+static bool should_stop(void* context) {
+    Engine* engine = context;
+    char    line[INPUT_LINE_SIZE];
+
+    input_poll();
+    for (int i = 0; !engine->stop && input_peek_line(i, line); i++) {
+        if (match_command(line, "isready")) {
+            input_remove_line(i--);
+            send_line("readyok");
+        } else if (match_command(line, "stop")) {
+            input_remove_line(i--);
+            engine->stop = true;
+        } else if (match_command(line, "quit")) {
+            engine->stop = true;
+        } else if (match_command(line, "go")) {
+            break; // What follows is meant for that search
+        }
+    }
+
+    // Without more input, nothing could end an infinite search
+    return engine->stop || (engine->infinite && input_has_ended());
+}
+
+// Blocks until the GUI ends an infinite search that ran out of things to do
+static void wait_for_stop(Engine* engine) {
+    char line[INPUT_LINE_SIZE];
+    while (!should_stop(engine) && input_wait_for_line(line)) {
+        if (match_command(line, "go") || match_command(line, "position")) {
+            return; // The GUI has moved on without a "stop"
+        }
+        if (!match_command(line, "isready") && !match_command(line, "stop")
+            && !match_command(line, "quit")) {
+            input_remove_line(0); // Not something should_stop reacts to
+        }
+    }
+}
+
+static void report_depth(const SearchResult* result, uint64_t elapsed_ms, void* context) {
+    char score[32];
+    if (abs(result->score) >= MATE_SCORE - MAX_PLY) {
+        // In moves rather than plies, and negative if the engine is being mated
+        int moves = (MATE_SCORE - abs(result->score) + 1) / 2;
+        snprintf(score, sizeof(score), "mate %d", result->score > 0 ? moves : -moves);
+    } else {
+        snprintf(score, sizeof(score), "cp %d", result->score);
+    }
+
+    char line[PV_TEXT_SIZE];
+    pv_to_text(result, line);
+    send_line("info depth %d score %s nodes %llu nps %llu time %llu%s%s",
+              result->depth,
+              score,
+              (unsigned long long) result->nodes,
+              (unsigned long long) (result->nodes * 1000 / (elapsed_ms > 0 ? elapsed_ms : 1)),
+              (unsigned long long) elapsed_ms,
+              result->pv_length > 0 ? " pv" : "",
+              line);
+}
+
+// Handles "position [startpos | fen FEN] [moves MOVE...]"
+static void set_position(Engine* engine, const char* arguments) {
+    char copy[INPUT_LINE_SIZE];
+    snprintf(copy, sizeof(copy), "%s", arguments);
+
+    char* moves = strstr(copy, "moves");
+    if (moves != NULL) {
+        char* end = moves; // Of the part before the moves
+        while (end > copy && strchr(" \t", end[-1]) != NULL) {
+            end--;
+        }
+        *end = '\0';
+        moves += strlen("moves");
+    }
+
+    Position    position;
+    const char* fen = match_command(copy, "fen");
+    if (fen == NULL && match_command(copy, "startpos")) {
+        fen = START_FEN;
+    }
+    if (fen == NULL || !position_from_fen(&position, fen)) {
+        send_line("info string Invalid position: %s", copy);
+        return;
+    }
+
+    for (char* text = moves ? strtok(moves, " \t") : NULL; text != NULL;
+         text       = strtok(NULL, " \t")) {
+        Move move = move_from_text(&position, text);
+        if (move == 0) {
+            send_line("info string Illegal move: %s", text);
+            break;
+        }
+        execute_move(&position, move);
+    }
+    engine->position = position;
+}
+
+// Handles "go" and prints the best move. Unknown arguments are skipped.
+static void go(Engine* engine, const char* arguments) {
+    long  depth       = 0;
+    long  nodes       = 0;
+    long  move_time   = 0;
+    long  moves_to_go = 0;
+    long  time_left[2];
+    long  increment[2] = { 0, 0 };
+    bool  has_clock[2] = { false, false };
+    Color to_move      = SIDE_TO_MOVE(&engine->position);
+
+    engine->infinite   = false;
+    engine->stop       = false;
+
+    char copy[INPUT_LINE_SIZE];
+    snprintf(copy, sizeof(copy), "%s", arguments);
+    for (char* name = strtok(copy, " \t"); name != NULL; name = strtok(NULL, " \t")) {
+        if (strcmp(name, "infinite") == 0) {
+            engine->infinite = true;
+            continue;
+        }
+
+        long* target = NULL;
+        if (strcmp(name, "depth") == 0) {
+            target = &depth;
+        } else if (strcmp(name, "nodes") == 0) {
+            target = &nodes;
+        } else if (strcmp(name, "movetime") == 0) {
+            target = &move_time;
+        } else if (strcmp(name, "movestogo") == 0) {
+            target = &moves_to_go;
+        } else if (strcmp(name, "winc") == 0) {
+            target = &increment[WHITE];
+        } else if (strcmp(name, "binc") == 0) {
+            target = &increment[BLACK];
+        } else if (strcmp(name, "wtime") == 0) {
+            target           = &time_left[WHITE];
+            has_clock[WHITE] = true;
+        } else if (strcmp(name, "btime") == 0) {
+            target           = &time_left[BLACK];
+            has_clock[BLACK] = true;
+        } else {
+            continue;
+        }
+
+        char* value = strtok(NULL, " \t");
+        *target     = value != NULL ? strtol(value, NULL, 10) : 0;
+    }
+
+    SearchLimits limits = { 0 };
+    limits.should_stop  = should_stop;
+    limits.on_depth     = report_depth;
+    limits.context      = engine;
+    if (!engine->infinite) {
+        limits.depth = depth > 0 ? (int) (depth < MAX_PLY ? depth : MAX_PLY) : 0;
+        limits.nodes = nodes > 0 ? (uint64_t) nodes : 0;
+        if (move_time > 0) {
+            // Leave time for the move to reach the GUI, but use at least half of very short times
+            long overhead  = move_time / 2 < OVERHEAD_MS ? move_time / 2 : OVERHEAD_MS;
+            limits.time_ms = (uint64_t) (move_time - overhead);
+        } else if (has_clock[to_move]) {
+            limits.time_ms = allot_time_ms(time_left[to_move], increment[to_move], moves_to_go);
+            limits.soft_time_ms = limits.time_ms / 2;
+        }
+        // A plain "go" sets no limit, so it only ends at "stop"
+        engine->infinite = limits.depth == 0 && limits.nodes == 0 && limits.time_ms == 0;
+    }
+
+    SearchResult result = search_position(&engine->position, &limits);
+    if (engine->infinite) {
+        wait_for_stop(engine);
+    }
+
+    char move[MOVE_TEXT_SIZE] = "0000"; // There is no legal move
+    if (result.best_move != 0) {
+        move_to_text(result.best_move, move);
+    }
+    send_line("bestmove %s", move);
+}
+
+static void handle_line(Engine* engine, const char* line) {
+    const char* arguments;
+
+    if (match_command(line, "uci")) {
+        send_line("id name desperado %s", DESPERADO_VERSION);
+        send_line("id author Ben O'Neill");
+        send_line("uciok");
+    } else if (match_command(line, "isready")) {
+        send_line("readyok");
+    } else if (match_command(line, "ucinewgame")) {
+        position_from_fen(&engine->position, START_FEN);
+    } else if ((arguments = match_command(line, "position")) != NULL) {
+        set_position(engine, arguments);
+    } else if ((arguments = match_command(line, "go")) != NULL) {
+        go(engine, arguments);
+    } else if (match_command(line, "quit")) {
+        engine->quit = true;
+    }
+    // UCI asks engines to ignore everything else
+}
+
+void uci_run(void) {
+    Engine engine = { 0 };
+    position_from_fen(&engine.position, START_FEN);
+
+    char line[INPUT_LINE_SIZE];
+    while (!engine.quit && input_read_line(line)) {
+        handle_line(&engine, line);
+    }
+}

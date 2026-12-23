@@ -22,8 +22,10 @@ This is a Chess engine.
 ## Features
 
 - A chess engine library with legal move generation, evaluation and alpha-beta search
-- A command line engine for XBoard, WinBoard and other GUIs that speak the
-  [Chess Engine Communication Protocol](https://www.gnu.org/software/xboard/engine-intf.html)
+- A command line engine for chess GUIs that speak [UCI](https://www.chessprogramming.org/UCI), such
+  as Cute Chess, Arena and En Croissant, or the
+  [Chess Engine Communication Protocol](https://www.gnu.org/software/xboard/engine-intf.html), such
+  as XBoard and WinBoard
 
 ## Building
 
@@ -46,15 +48,15 @@ cmake --install build
 
 ### Playing
 
-The build writes the engine to `build/src/desperado`. It has no board of its own, so run it from a
-chess GUI:
+The build writes the engine to `build/src/desperado`. It has no board of its own, so add it to a
+chess GUI as a UCI engine, or run it with XBoard:
 
 ```shell
 xboard -fcp "$PWD/build/src/desperado"
 ```
 
 It does not yet detect draws by repetition, the fifty-move rule or insufficient material, so leave
-those to the GUI. UCI is not supported yet.
+those to the GUI.
 
 ### Testing
 

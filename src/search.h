@@ -20,16 +20,19 @@ typedef struct {
     int      score; // In centipawns from the side to move's perspective, or a mate score
     int      depth; // The last depth that was completed, which best_move and score are from
     uint64_t nodes; // Positions visited
+    Move     pv[MAX_PLY]; // The best line, starting with best_move
+    int      pv_length;
 } SearchResult;
 
 /**
- * When to stop searching. A limit of 0 is no limit, but at least one of depth, nodes, time_ms and
- * should_stop should be set. Depth 1 is always completed, whatever the other limits say.
+ * When to stop searching. A limit of 0 is no limit, but at least one of depth, nodes, time_ms,
+ * soft_time_ms and should_stop should be set. Depth 1 is always completed, whatever the other limits say.
  */
 typedef struct {
     int      depth; // Plies to search before only following captures, at most MAX_PLY
     uint64_t nodes; // Positions to visit
     uint64_t time_ms; // Milliseconds to search for
+    uint64_t soft_time_ms; // Milliseconds after which no further depth is started
 
     // Called every so often during the search, which stops if it returns true. May be NULL.
     bool (*should_stop)(void* context);
