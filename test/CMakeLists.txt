@@ -35,6 +35,7 @@ add_desperado_test(evaluation)
 add_desperado_test(search)
 add_desperado_test(notation)
 add_desperado_test(hash)
+add_desperado_test(attacks)
 
 # Runs the executable on the scripted session in ${name}_session.txt
 function(add_session_test name)
@@ -56,6 +57,6 @@ if(TARGET desperado_cli)
   # margin is generous since CI machines may be busy.
   add_test(NAME full_game
       COMMAND ruby ${CMAKE_SOURCE_DIR}/tools/match.rb --referee $<TARGET_FILE:referee>
-          --games 4 --concurrency 2 --time 2+0.02 --margin 1000 --verbose $<TARGET_FILE:desperado_cli>)
+          --games 4 --concurrency 2 --time 1+0.01 --margin 1000 --verbose $<TARGET_FILE:desperado_cli>)
   set_tests_properties(full_game PROPERTIES TIMEOUT 300)
 endif()
