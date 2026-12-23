@@ -287,6 +287,13 @@ static bool is_cutoff(const TableEntry* entry, int score, int alpha, int beta) {
            || (entry->bound == BOUND_UPPER && score <= alpha);
 }
 
+// The key leaves out the halfmove clock, so a score may only be shared through the table if the
+// search behind it is unlikely to reach a fifty-move draw. Extensions can at most about double `depth`.
+static bool is_clock_safe(const Position* position, int depth) {
+    return position->halfmove_clock < FIFTY_MOVE_PLIES - 20
+           && position->halfmove_clock + 2 * depth < FIFTY_MOVE_PLIES;
+}
+
 // Whether `position` repeats one from the current line, or occurs for the third time in the game. The
 // first repetition in a line is enough, since what led to it once can be done again.
 static bool is_repetition(const Search* search, const Position* position, int ply) {
@@ -302,6 +309,18 @@ static bool is_repetition(const Search* search, const Position* position, int pl
         }
     }
     return false;
+}
+
+// Whether the game is drawn in `position`. Checkmate takes precedence over the fifty-move rule.
+static bool is_draw(const Search* search, const Position* position, int ply, bool in_check) {
+    if (is_repetition(search, position, ply) || is_insufficient_material(position)) {
+        return true;
+    }
+    if (position->halfmove_clock < FIFTY_MOVE_PLIES) {
+        return false;
+    }
+    Move moves[MAX_MOVES];
+    return !in_check || generate_legal_moves(position, moves) > 0;
 }
 
 // Makes the best line at `ply` start with `move`, followed by the best line of the next ply
@@ -322,7 +341,9 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
         return 0;
     }
 
-    if (is_insufficient_material(position)) {
+    bool in_check                          = is_in_check(position, SIDE_TO_MOVE(position));
+    search->keys[search->root_index + ply] = position->key;
+    if (ply > 0 && is_draw(search, position, ply, in_check)) {
         return 0;
     }
 
@@ -333,7 +354,6 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
     Move moves[MAX_MOVES];
     int  count;
     int  best_score;
-    bool in_check = is_in_check(position, SIDE_TO_MOVE(position));
     if (in_check) {
         // No reply may be good, so there is no score to fall back on
         count      = generate_legal_moves(position, moves);
@@ -407,13 +427,13 @@ static int negamax(Search*   search,
                    bool      after_null_move) {
     search->pv_length[ply]                 = 0;
     search->keys[search->root_index + ply] = position->key;
-    if (ply > 0 && (is_repetition(search, position, ply) || is_insufficient_material(position))) {
+    bool in_check                          = is_in_check(position, SIDE_TO_MOVE(position));
+    if (ply > 0 && is_draw(search, position, ply, in_check)) {
         search->nodes++;
         return 0;
     }
 
     // Search a ply deeper in check. There are few replies, and it is too early to judge the position.
-    bool in_check   = is_in_check(position, SIDE_TO_MOVE(position));
     bool full_width = search->limits->full_width;
     if (in_check && !full_width && ply < 2 * search->root_depth) {
         depth++;
@@ -437,10 +457,8 @@ static int negamax(Search*   search,
         if (first_move == 0) {
             first_move = entry.move;
         }
-        // The key leaves out the halfmove clock, so do not trust scores close to a fifty-move draw
         int score = score_from_table(entry.score, ply);
-        if (!may_be_best_line && entry.depth >= depth
-            && position->halfmove_clock < FIFTY_MOVE_PLIES - 20
+        if (!may_be_best_line && entry.depth >= depth && is_clock_safe(position, entry.depth)
             && is_cutoff(&entry, score, alpha, beta)) {
             return score;
         }
@@ -473,9 +491,6 @@ static int negamax(Search*   search,
     int  count = generate_legal_moves(position, moves);
     if (count == 0) {
         return in_check ? -(MATE_SCORE - ply) : 0;
-    }
-    if (ply > 0 && position->halfmove_clock >= FIFTY_MOVE_PLIES) {
-        return 0; // Checkmate takes precedence
     }
 
     int priorities[MAX_MOVES];
@@ -541,7 +556,7 @@ static int negamax(Search*   search,
     if (table != NULL) {
         entry.move  = best_move;
         entry.score = score_to_table(best_score, ply);
-        entry.depth = depth;
+        entry.depth = is_clock_safe(position, depth) ? depth : 0; // 0 keeps only the move
         entry.bound = BOUND_EXACT;
         if (best_score >= beta) {
             entry.bound = BOUND_LOWER;
@@ -591,6 +606,11 @@ static SearchResult deepen(Search* search, Position* root, int first_depth, cons
         max_depth = MAX_PLY;
     }
 
+    // A drawn position still gets a best move, as the game may go on until a player claims the draw
+    search->keys[search->root_index] = root->key;
+    bool drawn = is_draw(search, root, 0, is_in_check(root, SIDE_TO_MOVE(root)));
+    int  score = 0; // Of the last depth, to aim the next one
+
     for (int depth = first_depth; depth <= max_depth; depth++) {
         // Without a limit for depth 1, there is always a move to return
         search->node_limit = (depth == 1) ? 0 : limits->nodes;
@@ -602,13 +622,13 @@ static SearchResult deepen(Search* search, Position* root, int first_depth, cons
                 || asked_to_stop(search))) {
             break;
         }
-        int score = search_root(search, root, depth, result.score);
+        score = search_root(search, root, depth, score);
         if (search->stopped) {
             break; // Not every move was searched, so keep the result of the previous depth
         }
 
         result.best_move = search->pv_length[0] > 0 ? search->pv[0][0] : 0;
-        result.score     = score;
+        result.score     = drawn && result.best_move != 0 ? 0 : score;
         result.depth     = depth;
         result.nodes     = search->nodes;
         if (shared != NULL) {
@@ -710,6 +730,8 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
     helper_limits.history       = limits->history;
     helper_limits.history_count = limits->history_count;
     helper_limits.full_width    = limits->full_width;
+    helper_limits.noise         = limits->noise;
+    helper_limits.noise_seed    = limits->noise_seed;
 
     Helper* helpers[MAX_THREADS];
     for (int i = 0; i < helper_count; i++) {

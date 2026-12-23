@@ -1,5 +1,7 @@
 #include "hash.h"
 
+#include "movement.h"
+
 // Offsets that keep the random numbers for different things apart. The pieces use 0 to 767.
 #define CASTLING_INDEX   768
 #define EN_PASSANT_INDEX 784
@@ -33,7 +35,23 @@ static bool can_capture_en_passant(const Position* position) {
     if (file < 7) {
         neighbors |= 1ULL << (rank * 8 + file + 1);
     }
-    return (BITBOARD(position, to_move, PAWN) & neighbors) != 0;
+
+    // Only count the capture if it would not leave the king in check. execute_move cannot be used to
+    // find out, as it calls back into hashing.
+    uint64_t target    = 1ULL << (((to_move == WHITE) ? 5 : 2) * 8 + file);
+    uint64_t pushed    = 1ULL << (rank * 8 + file);
+    Color    opponent  = (to_move == WHITE) ? BLACK : WHITE;
+    uint64_t capturers = BITBOARD(position, to_move, PAWN) & neighbors;
+    while (capturers != 0) {
+        Position next = *position;
+        BITBOARD((&next), to_move, PAWN) ^= (capturers & -capturers) | target;
+        BITBOARD((&next), opponent, PAWN) &= ~pushed;
+        if (!is_in_check(&next, to_move)) {
+            return true;
+        }
+        capturers &= capturers - 1;
+    }
+    return false;
 }
 
 uint64_t hash_state(const Position* position) {

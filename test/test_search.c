@@ -352,3 +352,13 @@ void test_reports_each_completed_depth(void) {
     search_position(&position, &limits);
     TEST_ASSERT_EQUAL_INT(3, reported);
 }
+
+void test_fifty_move_rule_at_shallow_depths(void) {
+    TEST_ASSERT_EQUAL_INT(0, search("7k/8/8/8/8/8/Q7/K7 w - - 99 80", 1).score);
+}
+
+void test_drawn_root_scores_zero_but_has_a_move(void) {
+    SearchResult result = search("7k/8/8/8/8/8/Q7/K7 w - - 100 80", 3);
+    TEST_ASSERT_EQUAL_INT(0, result.score);
+    TEST_ASSERT_NOT_EQUAL(0, result.best_move);
+}
