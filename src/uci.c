@@ -183,9 +183,27 @@ static void go(Engine* engine, const char* arguments) {
     engine->ponder_time_ms = 0;
     engine->stop           = false;
 
+    Move root_moves[MAX_MOVES]; // Given by "searchmoves"
+    int  root_move_count = 0;
+    bool in_search_moves = false;
+
     char copy[INPUT_LINE_SIZE];
     snprintf(copy, sizeof(copy), "%s", arguments);
     for (char* name = strtok(copy, " \t"); name != NULL; name = strtok(NULL, " \t")) {
+        if (strcmp(name, "searchmoves") == 0) {
+            in_search_moves = true;
+            continue;
+        }
+        if (in_search_moves) {
+            Move move = move_from_text(&engine->position, name);
+            if (move != 0) {
+                if (root_move_count < MAX_MOVES) {
+                    root_moves[root_move_count++] = move;
+                }
+                continue;
+            }
+            in_search_moves = false; // The list has ended
+        }
         if (strcmp(name, "infinite") == 0) {
             engine->infinite = true;
             continue;
@@ -222,14 +240,16 @@ static void go(Engine* engine, const char* arguments) {
         *target     = value != NULL ? strtol(value, NULL, 10) : 0;
     }
 
-    SearchLimits limits  = { 0 };
-    limits.should_stop   = should_stop;
-    limits.on_depth      = report_depth;
-    limits.context       = engine;
-    limits.table         = engine->table;
-    limits.threads       = engine->threads;
-    limits.history       = engine->history;
-    limits.history_count = engine->history_count;
+    SearchLimits limits    = { 0 };
+    limits.root_moves      = root_moves;
+    limits.root_move_count = root_move_count;
+    limits.should_stop     = should_stop;
+    limits.on_depth        = report_depth;
+    limits.context         = engine;
+    limits.table           = engine->table;
+    limits.threads         = engine->threads;
+    limits.history         = engine->history;
+    limits.history_count   = engine->history_count;
     if (!engine->infinite) {
         limits.depth = depth > 0 ? (int) (depth < MAX_PLY ? depth : MAX_PLY) : 0;
         limits.nodes = nodes > 0 ? (uint64_t) nodes : 0;
@@ -261,7 +281,11 @@ static void go(Engine* engine, const char* arguments) {
 
     if (engine->own_book && !engine->infinite && !engine->pondering) {
         Move book_move = find_book_move(&engine->position, engine->seed);
-        if (book_move != 0) {
+        bool allowed   = root_move_count == 0;
+        for (int i = 0; i < root_move_count; i++) {
+            allowed = allowed || root_moves[i] == book_move;
+        }
+        if (book_move != 0 && allowed) {
             char text[MOVE_TEXT_SIZE];
             move_to_text(book_move, text);
             send_line("bestmove %s", text);
@@ -295,18 +319,29 @@ static void clear_table(Engine* engine) {
 
 // Handles "setoption name NAME [value VALUE]". Names are not case sensitive.
 static void set_option(Engine* engine, const char* arguments) {
-    char        name[64] = "";
-    const char* value    = strstr(arguments, " value ");
-    if (match_command(arguments, "name") == NULL) {
+    char copy[INPUT_LINE_SIZE];
+    snprintf(copy, sizeof(copy), "%s", arguments);
+    char* word = strtok(copy, " \t");
+    if (word == NULL || strcmp(word, "name") != 0) {
         return;
     }
-    arguments = match_command(arguments, "name");
-    size_t size
-        = value != NULL && value > arguments ? (size_t) (value - arguments) : strlen(arguments);
-    for (size_t i = 0; i < size && i < sizeof(name) - 1; i++) {
-        name[i] = (char) tolower((unsigned char) arguments[i]);
+
+    // The words of the name, with one space between them
+    char   name[64] = "";
+    size_t length   = 0;
+    while ((word = strtok(NULL, " \t")) != NULL && strcmp(word, "value") != 0) {
+        if (length > 0 && length < sizeof(name) - 1) {
+            name[length++] = ' ';
+        }
+        for (; *word != '\0' && length < sizeof(name) - 1; word++) {
+            name[length++] = (char) tolower((unsigned char) *word);
+        }
+        name[length] = '\0';
     }
-    value = value != NULL ? value + strlen(" value ") : "";
+    const char* value = word != NULL ? strtok(NULL, " \t") : NULL;
+    if (value == NULL) {
+        value = "";
+    }
 
     if (strcmp(name, "hash") == 0) {
         resize_table(&engine->table, strtol(value, NULL, 10));

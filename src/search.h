@@ -49,6 +49,11 @@ typedef struct {
     int      noise;
     uint64_t noise_seed;
 
+    // Only consider these moves for the side to move, which must be legal. All moves are considered if
+    // root_move_count is 0.
+    const Move* root_moves;
+    int         root_move_count;
+
     // Search every line to the full depth, without the shortcuts that rarely miss something. This is
     // much slower, and only useful for testing.
     bool full_width;

@@ -416,6 +416,20 @@ static int late_move_reduction(int depth, int index) {
     return depth_log * index_log / 3;
 }
 
+// Removes the moves that the limits do not allow at the root, and returns how many are left
+static int restrict_moves(const SearchLimits* limits, Move* moves, int count) {
+    int kept = 0;
+    for (int i = 0; i < count; i++) {
+        for (int j = 0; j < limits->root_move_count; j++) {
+            if (moves[i] == limits->root_moves[j]) {
+                moves[kept++] = moves[i];
+                break;
+            }
+        }
+    }
+    return kept;
+}
+
 // Returns the score of `position` from the side to move's perspective. It is exact if it is between
 // `alpha` and `beta`, and otherwise only a bound.
 static int negamax(Search*   search,
@@ -492,6 +506,10 @@ static int negamax(Search*   search,
     if (count == 0) {
         return in_check ? -(MATE_SCORE - ply) : 0;
     }
+    bool restricted = ply == 0 && search->limits->root_move_count > 0;
+    if (restricted) {
+        count = restrict_moves(search->limits, moves, count);
+    }
 
     int priorities[MAX_MOVES];
     prioritize_moves(search, position, moves, priorities, count, ply, first_move);
@@ -553,7 +571,8 @@ static int negamax(Search*   search,
         }
     }
 
-    if (table != NULL) {
+    // The score of a restricted root is not the score of the position
+    if (table != NULL && !restricted) {
         entry.move  = best_move;
         entry.score = score_to_table(best_score, ply);
         entry.depth = is_clock_safe(position, depth) ? depth : 0; // 0 keeps only the move
@@ -722,16 +741,18 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
     }
 
     // Helpers go on until the main search is done, whatever its limits are
-    Shared       shared         = { 0 };
-    SearchLimits helper_limits  = { 0 };
-    helper_limits.should_stop   = should_helper_stop;
-    helper_limits.context       = &shared;
-    helper_limits.table         = limits->table;
-    helper_limits.history       = limits->history;
-    helper_limits.history_count = limits->history_count;
-    helper_limits.full_width    = limits->full_width;
-    helper_limits.noise         = limits->noise;
-    helper_limits.noise_seed    = limits->noise_seed;
+    Shared       shared           = { 0 };
+    SearchLimits helper_limits    = { 0 };
+    helper_limits.should_stop     = should_helper_stop;
+    helper_limits.context         = &shared;
+    helper_limits.table           = limits->table;
+    helper_limits.history         = limits->history;
+    helper_limits.history_count   = limits->history_count;
+    helper_limits.full_width      = limits->full_width;
+    helper_limits.root_moves      = limits->root_moves;
+    helper_limits.root_move_count = limits->root_move_count;
+    helper_limits.noise           = limits->noise;
+    helper_limits.noise_seed      = limits->noise_seed;
 
     Helper* helpers[MAX_THREADS];
     for (int i = 0; i < helper_count; i++) {

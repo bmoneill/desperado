@@ -1,6 +1,7 @@
 #include "unity.h"
 
 #include "transposition.h"
+#include <stdint.h>
 
 static TranspositionTable* table;
 
@@ -71,4 +72,8 @@ void test_shallow_and_old_entries_are_replaced_first(void) {
     store(6ULL << 60, make_entry(1, 0, 0, BOUND_EXACT));
     TEST_ASSERT_TRUE(table_probe(table, 5ULL << 60, &found));
     TEST_ASSERT_TRUE(table_probe(table, 6ULL << 60, &found));
+}
+
+void test_rejects_sizes_that_do_not_fit_in_size_t(void) {
+    TEST_ASSERT_NULL(table_create(SIZE_MAX / (1024 * 1024) + 1));
 }

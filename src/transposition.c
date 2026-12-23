@@ -1,5 +1,6 @@
 #include "transposition.h"
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -41,9 +42,14 @@ static Slot*   find_bucket(const TranspositionTable* table, uint64_t key) {
 }
 
 TranspositionTable* table_create(size_t megabytes) {
+    if (megabytes > SIZE_MAX / (1024 * 1024)) {
+        return NULL; // The number of bytes does not fit in size_t, as can happen on 32-bit systems
+    }
+
     size_t available    = (megabytes > 0 ? megabytes : 1) * 1024 * 1024;
     size_t bucket_count = 1;
-    while (bucket_count * 2 * BUCKET_SIZE * sizeof(Slot) <= available) {
+    // Divides rather than multiplies, which could overflow
+    while (bucket_count <= available / (2 * BUCKET_SIZE * sizeof(Slot))) {
         bucket_count *= 2;
     }
 

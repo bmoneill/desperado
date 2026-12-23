@@ -3,6 +3,7 @@
 #include "evaluation.h"
 #include "fen.h"
 #include "movement.h"
+#include "notation.h"
 #include "search.h"
 
 #define MATE_IN_TWO "kbK5/pp6/1P6/8/8/8/8/R7 w - - 0 1"
@@ -361,4 +362,14 @@ void test_drawn_root_scores_zero_but_has_a_move(void) {
     SearchResult result = search("7k/8/8/8/8/8/Q7/K7 w - - 100 80", 3);
     TEST_ASSERT_EQUAL_INT(0, result.score);
     TEST_ASSERT_NOT_EQUAL(0, result.best_move);
+}
+
+void test_only_searches_the_allowed_root_moves(void) {
+    TEST_ASSERT_TRUE(position_from_fen(&position, START_FEN));
+    Move         allowed   = move_from_text(&position, "a2a3");
+    SearchLimits limits    = { 0 };
+    limits.depth           = 3;
+    limits.root_moves      = &allowed;
+    limits.root_move_count = 1;
+    TEST_ASSERT_EQUAL_UINT32(allowed, search_position(&position, &limits).best_move);
 }
