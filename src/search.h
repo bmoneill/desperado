@@ -41,6 +41,11 @@ typedef struct {
     uint64_t time_ms; // Milliseconds to search for
     uint64_t soft_time_ms; // Milliseconds after which no further depth is started
 
+    // Play worse on purpose: every evaluation is off by up to this many centipawns. By how much
+    // depends on the position and `noise_seed`.
+    int      noise;
+    uint64_t noise_seed;
+
     // Search every line to the full depth, without the shortcuts that rarely miss something. This is
     // much slower, and only useful for testing.
     bool full_width;

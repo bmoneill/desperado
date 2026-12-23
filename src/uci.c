@@ -12,12 +12,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+
+#define DEFAULT_ELO 1500
 
 typedef struct {
     Position            position;
     uint64_t            history[MAX_KEY_HISTORY]; // Keys of the positions before it
     int                 history_count;
     TranspositionTable* table;
+    bool                limit_strength;
+    int                 elo;
+    uint64_t            seed; // Differs between games, so that they are not all alike
     bool                infinite; // The current search may only end when told to
     bool                stop; // Set by "stop" during a search
     bool                quit;
@@ -210,6 +216,10 @@ static void go(Engine* engine, const char* arguments) {
         engine->infinite = limits.depth == 0 && limits.nodes == 0 && limits.time_ms == 0;
     }
 
+    if (engine->limit_strength) {
+        limit_strength(&limits, engine->elo, engine->seed);
+    }
+
     SearchResult result = search_position(&engine->position, &limits);
     if (engine->infinite) {
         wait_for_stop(engine);
@@ -220,6 +230,12 @@ static void go(Engine* engine, const char* arguments) {
         move_to_text(result.best_move, move);
     }
     send_line("bestmove %s", move);
+}
+
+static void clear_table(Engine* engine) {
+    if (engine->table != NULL) {
+        table_clear(engine->table);
+    }
 }
 
 // Handles "setoption name NAME [value VALUE]". Names are not case sensitive.
@@ -240,9 +256,13 @@ static void set_option(Engine* engine, const char* arguments) {
     if (strcmp(name, "hash") == 0) {
         resize_table(&engine->table, strtol(value, NULL, 10));
     } else if (strcmp(name, "clear hash") == 0) {
-        if (engine->table != NULL) {
-            table_clear(engine->table);
-        }
+        clear_table(engine);
+    } else if (strcmp(name, "uci_limitstrength") == 0) {
+        engine->limit_strength = strcmp(value, "true") == 0;
+        clear_table(engine); // The scores in it are from a different level
+    } else if (strcmp(name, "uci_elo") == 0) {
+        engine->elo = (int) strtol(value, NULL, 10);
+        clear_table(engine);
     } else {
         send_line("info string Unknown option: %s", name);
     }
@@ -258,6 +278,11 @@ static void handle_line(Engine* engine, const char* line) {
                   DEFAULT_TABLE_MB,
                   MAX_TABLE_MB);
         send_line("option name Clear Hash type button");
+        send_line("option name UCI_LimitStrength type check default false");
+        send_line("option name UCI_Elo type spin default %d min %d max %d",
+                  DEFAULT_ELO,
+                  MIN_ELO,
+                  MAX_ELO);
         send_line("uciok");
     } else if ((arguments = match_command(line, "setoption")) != NULL) {
         set_option(engine, arguments);
@@ -265,9 +290,8 @@ static void handle_line(Engine* engine, const char* line) {
         send_line("readyok");
     } else if (match_command(line, "ucinewgame")) {
         set_position(engine, "startpos");
-        if (engine->table != NULL) {
-            table_clear(engine->table);
-        }
+        clear_table(engine);
+        engine->seed++;
     } else if ((arguments = match_command(line, "position")) != NULL) {
         set_position(engine, arguments);
     } else if ((arguments = match_command(line, "go")) != NULL) {
@@ -282,6 +306,8 @@ void uci_run(void) {
     Engine engine = { 0 };
     position_from_fen(&engine.position, START_FEN);
     resize_table(&engine.table, DEFAULT_TABLE_MB);
+    engine.elo  = DEFAULT_ELO;
+    engine.seed = (uint64_t) time(NULL) << 16;
 
     char line[INPUT_LINE_SIZE];
     while (!engine.quit && input_read_line(line)) {
