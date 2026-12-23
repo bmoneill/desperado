@@ -78,7 +78,7 @@ Croissant provide the board, so desperado does not need its own.
       pieces, and iterating over set bits rather than all 64 squares.
 - [x] **Search improvements**: principal variation search, check extensions, null-move pruning and
       late move reductions.
-- [ ] **Richer evaluation**: king safety, pawn structure, mobility and bishop pair.
+- [x] **Richer evaluation**: king safety, pawn structure, mobility and bishop pair.
 - [ ] **Strength testing**: matches between versions, to confirm each change is an improvement.
 - [ ] **Difficulty setting**: UCI `UCI_LimitStrength` and `UCI_Elo`, so that people can beat it.
 

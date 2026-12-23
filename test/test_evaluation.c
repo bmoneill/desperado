@@ -99,12 +99,41 @@ void test_king_hides_in_the_middlegame_and_centralizes_in_the_endgame(void) {
                                  score("6k1/5ppp/8/8/3K4/8/5PPP/8 w - - 0 1"));
 }
 
+void test_bishop_pair_is_worth_more_than_two_bishops(void) {
+    int both   = score("4k3/pppp4/8/8/8/8/PPPP4/2B1KB2 w - - 0 1");
+    int first  = score("4k3/pppp4/8/8/8/8/PPPP4/2B1K3 w - - 0 1");
+    int second = score("4k3/pppp4/8/8/8/8/PPPP4/4KB2 w - - 0 1");
+    TEST_ASSERT_GREATER_THAN_INT(first + second, both);
+}
+
+void test_pawn_structure(void) {
+    // Isolated and doubled on the a-file, instead of side by side
+    TEST_ASSERT_GREATER_THAN_INT(score("4k3/8/8/8/8/P7/P7/4K3 w - - 0 1"),
+                                 score("4k3/8/8/8/8/P7/1P6/4K3 w - - 0 1"));
+    // The black pawn only stops the white one if it is close enough
+    TEST_ASSERT_GREATER_THAN_INT(
+        score("4k3/6p1/8/5P2/8/8/8/4K3 w - - 0 1") - score("4k3/6p1/8/8/8/8/8/4K3 w - - 0 1"),
+        score("4k3/p7/8/5P2/8/8/8/4K3 w - - 0 1") - score("4k3/p7/8/8/8/8/8/4K3 w - - 0 1"));
+}
+
+void test_rook_prefers_an_open_file(void) {
+    TEST_ASSERT_GREATER_THAN_INT(score("4k3/pppp4/8/8/8/8/PPPP4/3RK3 w - - 0 1"),
+                                 score("4k3/pppp4/8/8/8/8/PPPP4/4KR2 w - - 0 1"));
+}
+
+void test_pawns_protect_the_king(void) {
+    // The same pawns, but too far up to be of use
+    TEST_ASSERT_GREATER_THAN_INT(score("rnbq1rk1/pppppppp/8/8/5PPP/8/PPPPP3/RNBQ1RK1 w - - 0 1"),
+                                 score("rnbq1rk1/pppppppp/8/8/8/8/PPPPPPPP/RNBQ1RK1 w - - 0 1"));
+}
+
 void test_extra_queens_do_not_exceed_the_middlegame(void) {
     // Six queens are already a full middlegame, so with a seventh a king move is worth the same
+    // (it stands where the king is not in its way, which would affect its mobility)
     int six_queens
         = score("7k/8/8/8/8/8/QQQQQQ2/6K1 b - - 0 1") - score("7k/8/8/8/8/8/QQQQQQ2/4K3 b - - 0 1");
-    int seven_queens = score("7k/8/8/8/8/8/QQQQQQQ1/6K1 b - - 0 1")
-                       - score("7k/8/8/8/8/8/QQQQQQQ1/4K3 b - - 0 1");
+    int seven_queens = score("7k/8/8/8/8/Q7/QQQQQQ2/6K1 b - - 0 1")
+                       - score("7k/8/8/8/8/Q7/QQQQQQ2/4K3 b - - 0 1");
     TEST_ASSERT_NOT_EQUAL(0, six_queens);
     TEST_ASSERT_EQUAL_INT(six_queens, seven_queens);
 }
