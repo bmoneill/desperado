@@ -7,8 +7,18 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
+#include <time.h>
+#endif
+
 // Higher than any score. INT_MAX would not work as well, since -INT_MIN overflows.
 #define SCORE_BOUND 32000
+
+// The clock and should_stop are checked once in this many nodes
+#define CHECK_INTERVAL 1024
 
 typedef struct {
     uint64_t nodes;
@@ -16,11 +26,38 @@ typedef struct {
     bool     stopped; // Once this is set, the scores are meaningless and the search has to unwind
     Move     first_move; // Searched first at the root
     Move     best_move; // At the root
+
+    const SearchLimits* limits;
+    uint64_t            start_ms;
+    bool                interruptible; // False during depth 1
 } Search;
+
+// Milliseconds from an arbitrary point, unaffected by changes to the system time
+static uint64_t now_ms(void) {
+#ifdef _WIN32
+    return (uint64_t) GetTickCount64();
+#else
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (uint64_t) now.tv_sec * 1000 + (uint64_t) now.tv_nsec / 1000000;
+#endif
+}
+
+static bool out_of_time(const Search* search) {
+    return search->limits->time_ms != 0 && now_ms() - search->start_ms >= search->limits->time_ms;
+}
+
+static bool asked_to_stop(const Search* search) {
+    return search->limits->should_stop != NULL
+           && search->limits->should_stop(search->limits->context);
+}
 
 // Counts a node, and returns whether to stop searching
 static bool visit_node(Search* search) {
     if (search->node_limit != 0 && search->nodes >= search->node_limit) {
+        search->stopped = true;
+    } else if (search->interruptible && search->nodes % CHECK_INTERVAL == 0
+               && (out_of_time(search) || asked_to_stop(search))) {
         search->stopped = true;
     } else {
         search->nodes++;
@@ -186,11 +223,14 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
 }
 
 SearchResult search_position(const Position* position, const SearchLimits* limits) {
-    Search       search    = { 0 };
-    SearchResult result    = { 0 };
-    Position     root      = *position;
+    Search       search = { 0 };
+    SearchResult result = { 0 };
+    Position     root   = *position;
 
-    int          max_depth = limits->depth;
+    search.limits       = limits;
+    search.start_ms     = now_ms();
+
+    int max_depth       = limits->depth;
     if (max_depth <= 0 || max_depth > MAX_PLY) {
         max_depth = MAX_PLY;
     }
@@ -199,7 +239,12 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
         // Without a limit for depth 1, there is always a move to return
         search.node_limit = (depth == 1) ? 0 : limits->nodes;
         search.first_move = result.best_move;
-        int score         = negamax(&search, &root, depth, 0, -SCORE_BOUND, SCORE_BOUND);
+        // A short search may never reach a check inside the tree, so also check between depths
+        search.interruptible = depth > 1;
+        if (search.interruptible && (out_of_time(&search) || asked_to_stop(&search))) {
+            break;
+        }
+        int score = negamax(&search, &root, depth, 0, -SCORE_BOUND, SCORE_BOUND);
         if (search.stopped) {
             break; // Not every move was searched, so keep the result of the previous depth
         }
@@ -207,6 +252,10 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
         result.best_move = search.best_move;
         result.score     = score;
         result.depth     = depth;
+        result.nodes     = search.nodes;
+        if (limits->on_depth != NULL) {
+            limits->on_depth(&result, now_ms() - search.start_ms, limits->context);
+        }
 
         if (result.best_move == 0) {
             break; // The game is over

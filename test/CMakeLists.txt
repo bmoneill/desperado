@@ -33,3 +33,14 @@ add_desperado_test(legal_moves)
 add_desperado_test(perft)
 add_desperado_test(evaluation)
 add_desperado_test(search)
+add_desperado_test(notation)
+
+# Runs the executable on a scripted XBoard session
+if(TARGET desperado_cli)
+  add_test(NAME xboard
+      COMMAND ${CMAKE_COMMAND}
+          -DENGINE=$<TARGET_FILE:desperado_cli>
+          -DINPUT=${CMAKE_CURRENT_SOURCE_DIR}/xboard_session.txt
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/xboard_session.cmake)
+  set_tests_properties(xboard PROPERTIES TIMEOUT 60)
+endif()

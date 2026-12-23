@@ -3,6 +3,7 @@
 
 #include "position.h"
 
+#include <stdbool.h>
 #include <stdint.h>
 
 /** No line is searched further than this many plies from the root */
@@ -14,18 +15,28 @@
  */
 #define MATE_SCORE 31000
 
-/** When to stop searching. A limit of 0 is no limit, but at least one of them should be set. */
-typedef struct {
-    int      depth; // Plies to search before only following captures, at most MAX_PLY
-    uint64_t nodes; // Positions to visit. Depth 1 is always completed, even if it takes more
-} SearchLimits;
-
 typedef struct {
     Move     best_move; // 0 if there are no legal moves
     int      score; // In centipawns from the side to move's perspective, or a mate score
     int      depth; // The last depth that was completed, which best_move and score are from
     uint64_t nodes; // Positions visited
 } SearchResult;
+
+/**
+ * When to stop searching. A limit of 0 is no limit, but at least one of depth, nodes, time_ms and
+ * should_stop should be set. Depth 1 is always completed, whatever the other limits say.
+ */
+typedef struct {
+    int      depth; // Plies to search before only following captures, at most MAX_PLY
+    uint64_t nodes; // Positions to visit
+    uint64_t time_ms; // Milliseconds to search for
+
+    // Called every so often during the search, which stops if it returns true. May be NULL.
+    bool (*should_stop)(void* context);
+    // Called after each completed depth. May be NULL.
+    void (*on_depth)(const SearchResult* result, uint64_t elapsed_ms, void* context);
+    void* context; // Passed to should_stop and on_depth
+} SearchLimits;
 
 /**
  * Finds the best move for the side to move, by searching one ply deeper at a time until a limit is

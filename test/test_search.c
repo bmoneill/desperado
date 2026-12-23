@@ -204,3 +204,39 @@ void test_pruning_does_not_change_the_score(void) {
         }
     }
 }
+
+static bool stop_at_once(void* context) { return true; }
+
+void        test_being_asked_to_stop_still_returns_a_move(void) {
+    TEST_ASSERT_TRUE(position_from_fen(&position, KIWIPETE));
+    SearchLimits limits = { 0 };
+    limits.should_stop  = stop_at_once;
+    SearchResult result = search_position(&position, &limits);
+    TEST_ASSERT_EQUAL_INT(1, result.depth);
+    TEST_ASSERT_NOT_EQUAL(0, result.best_move);
+}
+
+void test_stops_when_out_of_time(void) {
+    TEST_ASSERT_TRUE(position_from_fen(&position, KIWIPETE));
+    SearchLimits limits = { 0 };
+    limits.time_ms      = 100;
+    SearchResult result = search_position(&position, &limits); // Would not return without a limit
+    TEST_ASSERT_NOT_EQUAL(0, result.best_move);
+}
+
+static void record_depth(const SearchResult* result, uint64_t elapsed_ms, void* context) {
+    int* reported = context;
+    TEST_ASSERT_EQUAL_INT(*reported + 1, result->depth);
+    *reported = result->depth;
+}
+
+void test_reports_each_completed_depth(void) {
+    TEST_ASSERT_TRUE(position_from_fen(&position, START_FEN));
+    int          reported = 0;
+    SearchLimits limits   = { 0 };
+    limits.depth          = 3;
+    limits.on_depth       = record_depth;
+    limits.context        = &reported;
+    search_position(&position, &limits);
+    TEST_ASSERT_EQUAL_INT(3, reported);
+}
