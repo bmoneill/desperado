@@ -9,6 +9,12 @@
 /** No line is searched further than this many plies from the root */
 #define MAX_PLY 128
 
+/** No more than this many of the most recent positions in the game are checked for repetitions */
+#define MAX_KEY_HISTORY 256
+
+/** The halfmove clock at which the game is drawn by the fifty-move rule */
+#define FIFTY_MOVE_PLIES 100
+
 /**
  * The score for giving checkmate. A mate that is `n` plies away scores `MATE_SCORE - n`, so that
  * faster mates are better, and being mated in `n` plies scores `-(MATE_SCORE - n)`.
@@ -34,6 +40,11 @@ typedef struct {
     uint64_t time_ms; // Milliseconds to search for
     uint64_t soft_time_ms; // Milliseconds after which no further depth is started
 
+    // Keys of the positions that came before in the game, oldest first, to recognize repetitions.
+    // Only those since the last capture or pawn move matter. May be NULL if history_count is 0.
+    const uint64_t* history;
+    int             history_count;
+
     // Called every so often during the search, which stops if it returns true. May be NULL.
     bool (*should_stop)(void* context);
     // Called after each completed depth. May be NULL.
@@ -45,7 +56,8 @@ typedef struct {
  * Finds the best move for the side to move, by searching one ply deeper at a time until a limit is
  * reached or the fastest forced mate is found.
  *
- * Draws by repetition, the fifty-move rule and insufficient material are not detected.
+ * Draws by repetition, the fifty-move rule and insufficient material score 0. There is still a best
+ * move if `position` itself is such a draw, as the game may go on until a player claims it.
  */
 SearchResult search_position(const Position* position, const SearchLimits* limits);
 

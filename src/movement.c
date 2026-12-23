@@ -454,6 +454,26 @@ bool is_stalemate(Position* position, Color to_move) {
            && has_no_legal_moves(position);
 }
 
+bool is_insufficient_material(const Position* position) {
+    const uint64_t light_squares = 0x55AA55AA55AA55AAULL;
+
+    uint64_t       knights       = 0;
+    uint64_t       bishops       = 0;
+    for (Color color = WHITE; color < VACANT; color++) {
+        if (BITBOARD(position, color, PAWN) | BITBOARD(position, color, ROOK)
+            | BITBOARD(position, color, QUEEN)) {
+            return false;
+        }
+        knights |= BITBOARD(position, color, KNIGHT);
+        bishops |= BITBOARD(position, color, BISHOP);
+    }
+
+    if (knights != 0) {
+        return bishops == 0 && (knights & (knights - 1)) == 0;
+    }
+    return (bishops & light_squares) == 0 || (bishops & ~light_squares) == 0;
+}
+
 int is_square_attacked(Position* position, Color attacker, uint64_t square) {
     int count = 0;
 

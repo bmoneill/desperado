@@ -76,6 +76,23 @@ static bool report_result(Engine* engine) {
         send_line("1/2-1/2 {Stalemate}");
         return true;
     }
+    if (is_insufficient_material(&engine->position)) {
+        send_line("1/2-1/2 {Insufficient material}");
+        return true;
+    }
+    if (engine->position.halfmove_clock >= FIFTY_MOVE_PLIES) {
+        send_line("1/2-1/2 {Fifty-move rule}");
+        return true;
+    }
+
+    int occurrences = 1;
+    for (int i = 0; i < engine->history_count; i++) {
+        occurrences += engine->history[i].key == engine->position.key;
+    }
+    if (occurrences >= 3) {
+        send_line("1/2-1/2 {Draw by repetition}");
+        return true;
+    }
     return false;
 }
 
@@ -145,11 +162,18 @@ static void think(Engine* engine) {
         return;
     }
 
-    SearchLimits limits = { 0 };
-    limits.depth        = engine->depth_limit;
-    limits.should_stop  = should_stop;
-    limits.on_depth     = report_depth;
-    limits.context      = engine;
+    uint64_t keys[HISTORY_SIZE];
+    for (int i = 0; i < engine->history_count; i++) {
+        keys[i] = engine->history[i].key;
+    }
+
+    SearchLimits limits  = { 0 };
+    limits.history       = keys;
+    limits.history_count = engine->history_count;
+    limits.depth         = engine->depth_limit;
+    limits.should_stop   = should_stop;
+    limits.on_depth      = report_depth;
+    limits.context       = engine;
     set_time_limits(engine, &limits);
 
     engine->move_now    = false;

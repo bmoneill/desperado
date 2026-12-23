@@ -14,6 +14,8 @@
 
 typedef struct {
     Position position;
+    uint64_t history[MAX_KEY_HISTORY]; // Keys of the positions before it
+    int      history_count;
     bool     infinite; // The current search may only end when told to
     bool     stop; // Set by "stop" during a search
     bool     quit;
@@ -114,6 +116,7 @@ static void set_position(Engine* engine, const char* arguments) {
         return;
     }
 
+    engine->history_count = 0;
     for (char* text = moves ? strtok(moves, " \t") : NULL; text != NULL;
          text       = strtok(NULL, " \t")) {
         Move move = move_from_text(&position, text);
@@ -121,6 +124,12 @@ static void set_position(Engine* engine, const char* arguments) {
             send_line("info string Illegal move: %s", text);
             break;
         }
+
+        if (engine->history_count == MAX_KEY_HISTORY) {
+            memmove(engine->history, engine->history + 1, (MAX_KEY_HISTORY - 1) * sizeof(uint64_t));
+            engine->history_count--;
+        }
+        engine->history[engine->history_count++] = position.key;
         execute_move(&position, move);
     }
     engine->position = position;
@@ -175,10 +184,12 @@ static void go(Engine* engine, const char* arguments) {
         *target     = value != NULL ? strtol(value, NULL, 10) : 0;
     }
 
-    SearchLimits limits = { 0 };
-    limits.should_stop  = should_stop;
-    limits.on_depth     = report_depth;
-    limits.context      = engine;
+    SearchLimits limits  = { 0 };
+    limits.should_stop   = should_stop;
+    limits.on_depth      = report_depth;
+    limits.context       = engine;
+    limits.history       = engine->history;
+    limits.history_count = engine->history_count;
     if (!engine->infinite) {
         limits.depth = depth > 0 ? (int) (depth < MAX_PLY ? depth : MAX_PLY) : 0;
         limits.nodes = nodes > 0 ? (uint64_t) nodes : 0;
@@ -216,7 +227,7 @@ static void handle_line(Engine* engine, const char* line) {
     } else if (match_command(line, "isready")) {
         send_line("readyok");
     } else if (match_command(line, "ucinewgame")) {
-        position_from_fen(&engine->position, START_FEN);
+        set_position(engine, "startpos");
     } else if ((arguments = match_command(line, "position")) != NULL) {
         set_position(engine, arguments);
     } else if ((arguments = match_command(line, "go")) != NULL) {

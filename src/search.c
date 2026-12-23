@@ -29,8 +29,12 @@ typedef struct {
     Move     best_move; // At the root
 
     // The best line found from each ply on. Row `ply` is only valid up to pv_length[ply].
-    Move                pv[MAX_PLY + 1][MAX_PLY];
-    int                 pv_length[MAX_PLY + 1];
+    Move pv[MAX_PLY + 1][MAX_PLY];
+    int  pv_length[MAX_PLY + 1];
+
+    // Keys of the positions in the game, followed by those on the way to the current node
+    uint64_t            keys[MAX_KEY_HISTORY + MAX_PLY + 1];
+    int                 root_index; // Of the root's key
 
     const SearchLimits* limits;
     uint64_t            start_ms;
@@ -118,6 +122,23 @@ static Move pick_move(Move* moves, int* priorities, int count, int index) {
     return move;
 }
 
+// Whether `position` repeats one from the current line, or occurs for the third time in the game. The
+// first repetition in a line is enough, since what led to it once can be done again.
+static bool is_repetition(const Search* search, const Position* position, int ply) {
+    int current     = search->root_index + ply;
+    int oldest      = current - position->halfmove_clock;
+    int occurrences = 0;
+    for (int i = current - 4; i >= 0 && i >= oldest; i -= 2) {
+        if (search->keys[i] == position->key) {
+            occurrences++;
+            if (i >= search->root_index || occurrences == 2) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 // Makes the best line at `ply` start with `move`, followed by the best line of the next ply
 static void update_pv(Search* search, int ply, Move move) {
     int length = search->pv_length[ply + 1];
@@ -133,6 +154,10 @@ static void update_pv(Search* search, int ply, Move move) {
 // quiet enough to evaluate. Stalemate is not detected here.
 static int quiescence(Search* search, Position* position, int ply, int alpha, int beta) {
     if (visit_node(search)) {
+        return 0;
+    }
+
+    if (is_insufficient_material(position)) {
         return 0;
     }
 
@@ -187,7 +212,12 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
 // Returns the score of `position` from the side to move's perspective. It is exact if it is between
 // `alpha` and `beta`, and otherwise only a bound.
 static int negamax(Search* search, Position* position, int depth, int ply, int alpha, int beta) {
-    search->pv_length[ply] = 0;
+    search->pv_length[ply]                 = 0;
+    search->keys[search->root_index + ply] = position->key;
+    if (ply > 0 && (is_repetition(search, position, ply) || is_insufficient_material(position))) {
+        search->nodes++;
+        return 0;
+    }
     if (depth <= 0 || ply >= MAX_PLY) {
         return quiescence(search, position, ply, alpha, beta);
     }
@@ -200,6 +230,9 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
     int  count = generate_legal_moves(position, moves);
     if (count == 0) {
         return is_in_check(position, SIDE_TO_MOVE(position)) ? -(MATE_SCORE - ply) : 0;
+    }
+    if (ply > 0 && position->halfmove_clock >= FIFTY_MOVE_PLIES) {
+        return 0; // Checkmate takes precedence
     }
 
     int priorities[MAX_MOVES];
@@ -248,7 +281,18 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
     search.limits       = limits;
     search.start_ms     = now_ms();
 
-    int max_depth       = limits->depth;
+    int history_count   = limits->history_count;
+    if (history_count > MAX_KEY_HISTORY) {
+        history_count = MAX_KEY_HISTORY;
+    }
+    if (history_count > 0) {
+        memcpy(search.keys,
+               limits->history + limits->history_count - history_count,
+               (size_t) history_count * sizeof(uint64_t));
+    }
+    search.root_index = history_count;
+
+    int max_depth     = limits->depth;
     if (max_depth <= 0 || max_depth > MAX_PLY) {
         max_depth = MAX_PLY;
     }

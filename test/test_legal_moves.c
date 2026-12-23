@@ -127,6 +127,30 @@ void test_check_with_an_escape_is_neither(void) {
 
 void test_starting_position_is_neither(void) { check_game_end(START_FEN, false, false); }
 
+void test_insufficient_material(void) {
+    const char* insufficient[] = {
+        "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+        "4k3/8/8/8/8/8/8/4KN2 w - - 0 1",
+        "4kb2/8/8/8/8/8/8/4K3 w - - 0 1",
+        "4kb2/8/8/8/8/8/8/2B1K3 w - - 0 1", // Both on dark squares
+    };
+    for (size_t i = 0; i < sizeof(insufficient) / sizeof(insufficient[0]); i++) {
+        TEST_ASSERT_TRUE(position_from_fen(&position, insufficient[i]));
+        TEST_ASSERT_TRUE_MESSAGE(is_insufficient_material(&position), insufficient[i]);
+    }
+
+    const char* sufficient[] = {
+        "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",  "4k3/8/8/8/8/8/8/4KR2 w - - 0 1",
+        "4k3/8/8/8/8/8/8/4KNN1 w - - 0 1",  "4kn2/8/8/8/8/8/8/4KN2 w - - 0 1",
+        "4kb2/8/8/8/8/8/8/4KB2 w - - 0 1", // On different colors
+        "4k3/8/8/8/8/8/8/2B1KN2 w - - 0 1",
+    };
+    for (size_t i = 0; i < sizeof(sufficient) / sizeof(sufficient[0]); i++) {
+        TEST_ASSERT_TRUE(position_from_fen(&position, sufficient[i]));
+        TEST_ASSERT_FALSE_MESSAGE(is_insufficient_material(&position), sufficient[i]);
+    }
+}
+
 void test_side_not_to_move_is_neither(void) {
     TEST_ASSERT_TRUE(position_from_fen(&position, "R5k1/5ppp/8/8/8/8/8/4K3 b - - 0 1"));
     TEST_ASSERT_FALSE(is_checkmate(&position, WHITE));

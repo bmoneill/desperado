@@ -65,8 +65,8 @@ Croissant provide the board, so desperado does not need its own.
 ## 4. Finish games correctly
 
 - [x] **Position hashing**: Zobrist keys, updated as moves are made.
-- [ ] **Draw by repetition**: keep the history of positions from the game and the current search line.
-- [ ] **Other draws**: fifty-move rule and insufficient material.
+- [x] **Draw by repetition**: keep the history of positions from the game and the current search line.
+- [x] **Other draws**: fifty-move rule and insufficient material.
 - [ ] **Full-game test**: play desperado against itself in CI and check for illegal moves, crashes
       and losses on time.
 

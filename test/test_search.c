@@ -88,6 +88,42 @@ void test_wins_a_hanging_queen(void) {
     }
 }
 
+void test_draws_by_insufficient_material(void) {
+    // The only move leaves two lone kings
+    SearchResult result = search("7k/8/8/8/8/8/1q6/K7 w - - 0 1", 3);
+    TEST_ASSERT_EQUAL_INT(0, result.score);
+    TEST_ASSERT_NOT_EQUAL(0, result.best_move);
+}
+
+void test_fifty_move_rule(void) {
+    // White is a queen up, but there is no time left to use it, unless the last move is mate
+    TEST_ASSERT_EQUAL_INT(0, search("7k/8/8/8/8/8/Q7/K7 w - - 99 80", 3).score);
+    TEST_ASSERT_GREATER_THAN_INT(500, search("7k/8/8/8/8/8/Q7/K7 w - - 10 80", 3).score);
+    TEST_ASSERT_EQUAL_INT(MATE_SCORE - 1, search("7k/8/6K1/8/8/8/8/5Q2 w - - 99 80", 3).score);
+}
+
+void test_goes_for_perpetual_check(void) {
+    // White is far behind, but the queen can check on e8 and h5 forever
+    SearchResult result = search("6k1/6p1/8/7Q/8/8/1qrr2PP/7K w - - 0 1", 5);
+    TEST_ASSERT_EQUAL_INT(0, result.score);
+}
+
+void test_third_occurrence_in_the_game_is_a_draw(void) {
+    // Kb1 would bring about a position that has already occurred twice
+    TEST_ASSERT_TRUE(position_from_fen(&position, "7k/8/8/8/8/8/Q7/1K6 b - - 20 80"));
+    uint64_t repeated = position.key;
+    TEST_ASSERT_TRUE(position_from_fen(&position, "7k/8/8/8/8/8/Q7/K7 w - - 19 80"));
+
+    uint64_t     history[8] = { 0, repeated, 0, 0, 0, repeated, 0, 0 };
+    SearchLimits limits     = { 0 };
+    limits.depth            = 1;
+    limits.history          = history;
+    limits.history_count    = 8;
+    SearchResult result     = search_position(&position, &limits);
+    TEST_ASSERT_GREATER_THAN_INT(500, result.score);
+    TEST_ASSERT_NOT_EQUAL(SQUARE('b', 1), (result.best_move >> 6) & 0x3F);
+}
+
 void test_position_is_left_unchanged(void) {
     char fen[FEN_BUFFER_SIZE];
     search(KIWIPETE, 2);

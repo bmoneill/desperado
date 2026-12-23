@@ -66,8 +66,13 @@ bool can_castle(Position* position, Color to_move, bool kingside);
 int  is_square_attacked(Position* position, Color attacker, uint64_t square);
 bool is_in_check(Position* position, Color to_move);
 // Both are false unless it is `to_move`'s turn
-bool  is_checkmate(Position* position, Color to_move);
-bool  is_stalemate(Position* position, Color to_move);
+bool is_checkmate(Position* position, Color to_move);
+bool is_stalemate(Position* position, Color to_move);
+/**
+ * Whether neither side has enough pieces to ever give checkmate: no more than a single knight or
+ * bishop, or only bishops that all stand on squares of the same color.
+ */
+bool  is_insufficient_material(const Position* position);
 bool  is_square_empty(Position* position, uint64_t square);
 
 Color square_occupied_by(Position* position, uint64_t square);

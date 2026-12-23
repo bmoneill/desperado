@@ -55,9 +55,6 @@ chess GUI as a UCI engine, or run it with XBoard:
 xboard -fcp "$PWD/build/src/desperado"
 ```
 
-It does not yet detect draws by repetition, the fifty-move rule or insufficient material, so leave
-those to the GUI.
-
 ### Testing
 
 ```shell
