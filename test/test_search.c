@@ -112,6 +112,38 @@ void test_captures_do_not_explode(void) {
     TEST_ASSERT_LESS_THAN_UINT64(50000, search(KIWIPETE, 1).nodes);
 }
 
+void test_stops_at_the_node_limit(void) {
+    TEST_ASSERT_TRUE(position_from_fen(&position, START_FEN));
+    for (uint64_t nodes = 100; nodes <= 100000; nodes *= 10) {
+        SearchLimits limits = { 0 };
+        limits.nodes        = nodes;
+        SearchResult result = search_position(&position, &limits);
+        TEST_ASSERT_LESS_OR_EQUAL_UINT64(nodes, result.nodes);
+        TEST_ASSERT_GREATER_THAN_INT(0, result.depth);
+
+        // The unfinished depth must not have affected the result
+        SearchResult completed = search(START_FEN, result.depth);
+        TEST_ASSERT_EQUAL_INT(result.depth, completed.depth);
+        TEST_ASSERT_EQUAL_HEX32(completed.best_move, result.best_move);
+        TEST_ASSERT_EQUAL_INT(completed.score, result.score);
+    }
+}
+
+void test_has_a_move_even_with_a_tiny_node_limit(void) {
+    TEST_ASSERT_TRUE(position_from_fen(&position, KIWIPETE));
+    SearchLimits limits = { 0 };
+    limits.nodes        = 1;
+    SearchResult result = search_position(&position, &limits);
+    TEST_ASSERT_EQUAL_INT(1, result.depth);
+    TEST_ASSERT_NOT_EQUAL(0, result.best_move);
+}
+
+void test_stops_once_the_fastest_mate_is_found(void) {
+    SearchResult result = search(MATE_IN_TWO, 0); // No limit
+    TEST_ASSERT_EQUAL_INT(MATE_SCORE - 3, result.score);
+    TEST_ASSERT_EQUAL_INT(3, result.depth);
+}
+
 static int reference_quiescence(Position* node, int ply) {
     Move moves[MAX_MOVES];
     int  count;

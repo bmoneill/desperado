@@ -3,15 +3,30 @@
 #include "evaluation.h"
 #include "movement.h"
 
+#include <limits.h>
 #include <stdbool.h>
+#include <stdlib.h>
 
 // Higher than any score. INT_MAX would not work as well, since -INT_MIN overflows.
 #define SCORE_BOUND 32000
 
 typedef struct {
     uint64_t nodes;
+    uint64_t node_limit; // 0 if there is none
+    bool     stopped; // Once this is set, the scores are meaningless and the search has to unwind
+    Move     first_move; // Searched first at the root
     Move     best_move; // At the root
 } Search;
+
+// Counts a node, and returns whether to stop searching
+static bool visit_node(Search* search) {
+    if (search->node_limit != 0 && search->nodes >= search->node_limit) {
+        search->stopped = true;
+    } else {
+        search->nodes++;
+    }
+    return search->stopped;
+}
 
 // Guesses how good `move` is, to decide which moves to search first
 static int move_priority(Position* position, Move move) {
@@ -64,7 +79,9 @@ static Move pick_move(Move* moves, int* priorities, int count, int index) {
 // Like negamax, but only follows captures, promotions and replies to check, until the position is
 // quiet enough to evaluate. Stalemate is not detected here.
 static int quiescence(Search* search, Position* position, int ply, int alpha, int beta) {
-    search->nodes++;
+    if (visit_node(search)) {
+        return 0;
+    }
 
     if (ply >= MAX_PLY) {
         return evaluate(position);
@@ -96,6 +113,9 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
         Position next = *position;
         execute_move(&next, pick_move(moves, priorities, count, i));
         int score = -quiescence(search, &next, ply + 1, -beta, -alpha);
+        if (search->stopped) {
+            return 0;
+        }
 
         if (score > best_score) {
             best_score = score;
@@ -118,7 +138,9 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
         return quiescence(search, position, ply, alpha, beta);
     }
 
-    search->nodes++;
+    if (visit_node(search)) {
+        return 0;
+    }
 
     Move moves[MAX_MOVES];
     int  count = generate_legal_moves(position, moves);
@@ -128,6 +150,13 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
 
     int priorities[MAX_MOVES];
     prioritize_moves(position, moves, priorities, count);
+    if (ply == 0) {
+        for (int i = 0; i < count; i++) {
+            if (moves[i] == search->first_move) {
+                priorities[i] = INT_MAX;
+            }
+        }
+    }
 
     int best_score = -SCORE_BOUND;
     for (int i = 0; i < count; i++) {
@@ -135,6 +164,9 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
         Position next = *position;
         execute_move(&next, move);
         int score = -negamax(search, &next, depth - 1, ply + 1, -beta, -alpha);
+        if (search->stopped) {
+            return 0;
+        }
 
         if (score > best_score) {
             best_score = score;
@@ -154,12 +186,37 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
 }
 
 SearchResult search_position(const Position* position, const SearchLimits* limits) {
-    Search       search = { 0 };
-    Position     root   = *position;
+    Search       search    = { 0 };
+    SearchResult result    = { 0 };
+    Position     root      = *position;
 
-    SearchResult result = { 0 };
-    result.score        = negamax(&search, &root, limits->depth, 0, -SCORE_BOUND, SCORE_BOUND);
-    result.best_move    = search.best_move;
-    result.nodes        = search.nodes;
+    int          max_depth = limits->depth;
+    if (max_depth <= 0 || max_depth > MAX_PLY) {
+        max_depth = MAX_PLY;
+    }
+
+    for (int depth = 1; depth <= max_depth; depth++) {
+        // Without a limit for depth 1, there is always a move to return
+        search.node_limit = (depth == 1) ? 0 : limits->nodes;
+        search.first_move = result.best_move;
+        int score         = negamax(&search, &root, depth, 0, -SCORE_BOUND, SCORE_BOUND);
+        if (search.stopped) {
+            break; // Not every move was searched, so keep the result of the previous depth
+        }
+
+        result.best_move = search.best_move;
+        result.score     = score;
+        result.depth     = depth;
+
+        if (result.best_move == 0) {
+            break; // The game is over
+        }
+        // Every line was searched this far, so a mate within `depth` plies is the fastest one
+        if (abs(score) >= MATE_SCORE - depth) {
+            break;
+        }
+    }
+
+    result.nodes = search.nodes;
     return result;
 }
