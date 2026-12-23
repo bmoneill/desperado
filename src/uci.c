@@ -1,5 +1,6 @@
 #include "uci.h"
 
+#include "clock.h"
 #include "fen.h"
 #include "input.h"
 #include "movement.h"
@@ -24,6 +25,9 @@ typedef struct {
     bool                limit_strength;
     int                 elo;
     uint64_t            seed; // Differs between games, so that they are not all alike
+    bool                pondering; // Thinking on the opponent's time, until "ponderhit" or "stop"
+    uint64_t            ponder_time_ms; // How long to go on after "ponderhit", or 0 for no limit
+    uint64_t            deadline_ms; // On the clock of clock_ms, or 0. Set by "ponderhit".
     bool                infinite; // The current search may only end when told to
     bool                stop; // Set by "stop" during a search
     bool                quit;
@@ -52,6 +56,14 @@ static bool should_stop(void* context) {
         } else if (match_command(line, "stop")) {
             input_remove_line(i--);
             engine->stop = true;
+        } else if (match_command(line, "ponderhit")) {
+            input_remove_line(i--);
+            if (engine->pondering) {
+                engine->pondering = false;
+                if (engine->ponder_time_ms != 0) {
+                    engine->deadline_ms = clock_ms() + engine->ponder_time_ms;
+                }
+            }
         } else if (match_command(line, "quit")) {
             engine->stop = true;
         } else if (match_command(line, "go")) {
@@ -59,19 +71,24 @@ static bool should_stop(void* context) {
         }
     }
 
+    if (engine->deadline_ms != 0 && clock_ms() >= engine->deadline_ms) {
+        return true;
+    }
+
     // Without more input, nothing could end an infinite search
-    return engine->stop || (engine->infinite && input_has_ended());
+    return engine->stop || ((engine->infinite || engine->pondering) && input_has_ended());
 }
 
-// Blocks until the GUI ends an infinite search that ran out of things to do
+// Blocks until the GUI allows a move after an infinite search or pondering that ran out of things to do
 static void wait_for_stop(Engine* engine) {
     char line[INPUT_LINE_SIZE];
-    while (!should_stop(engine) && input_wait_for_line(line)) {
+    while (!should_stop(engine) && (engine->infinite || engine->pondering)
+           && input_wait_for_line(line)) {
         if (match_command(line, "go") || match_command(line, "position")) {
             return; // The GUI has moved on without a "stop"
         }
         if (!match_command(line, "isready") && !match_command(line, "stop")
-            && !match_command(line, "quit")) {
+            && !match_command(line, "ponderhit") && !match_command(line, "quit")) {
             input_remove_line(0); // Not something should_stop reacts to
         }
     }
@@ -152,18 +169,27 @@ static void go(Engine* engine, const char* arguments) {
     long  move_time   = 0;
     long  moves_to_go = 0;
     long  time_left[2];
-    long  increment[2] = { 0, 0 };
-    bool  has_clock[2] = { false, false };
-    Color to_move      = SIDE_TO_MOVE(&engine->position);
+    long  increment[2]     = { 0, 0 };
+    bool  has_clock[2]     = { false, false };
+    Color to_move          = SIDE_TO_MOVE(&engine->position);
 
-    engine->infinite   = false;
-    engine->stop       = false;
+    bool  ponder           = false;
+
+    engine->infinite       = false;
+    engine->pondering      = false;
+    engine->deadline_ms    = 0;
+    engine->ponder_time_ms = 0;
+    engine->stop           = false;
 
     char copy[INPUT_LINE_SIZE];
     snprintf(copy, sizeof(copy), "%s", arguments);
     for (char* name = strtok(copy, " \t"); name != NULL; name = strtok(NULL, " \t")) {
         if (strcmp(name, "infinite") == 0) {
             engine->infinite = true;
+            continue;
+        }
+        if (strcmp(name, "ponder") == 0) {
+            ponder = true;
             continue;
         }
 
@@ -214,6 +240,16 @@ static void go(Engine* engine, const char* arguments) {
         }
         // A plain "go" sets no limit, so it only ends at "stop"
         engine->infinite = limits.depth == 0 && limits.nodes == 0 && limits.time_ms == 0;
+
+        if (ponder && limits.time_ms != 0) {
+            // The clock only starts at "ponderhit". By then the search has a head start, so the time
+            // after which it would not start another depth is enough.
+            engine->ponder_time_ms
+                = limits.soft_time_ms != 0 ? limits.soft_time_ms : limits.time_ms;
+            limits.time_ms      = 0;
+            limits.soft_time_ms = 0;
+        }
+        engine->pondering = ponder && !engine->infinite;
     }
 
     if (engine->limit_strength) {
@@ -221,7 +257,7 @@ static void go(Engine* engine, const char* arguments) {
     }
 
     SearchResult result = search_position(&engine->position, &limits);
-    if (engine->infinite) {
+    if (engine->infinite || engine->pondering) {
         wait_for_stop(engine);
     }
 
@@ -229,7 +265,13 @@ static void go(Engine* engine, const char* arguments) {
     if (result.best_move != 0) {
         move_to_text(result.best_move, move);
     }
-    send_line("bestmove %s", move);
+    if (result.pv_length > 1) {
+        char reply[MOVE_TEXT_SIZE]; // What the GUI may have the engine ponder on
+        move_to_text(result.pv[1], reply);
+        send_line("bestmove %s ponder %s", move, reply);
+    } else {
+        send_line("bestmove %s", move);
+    }
 }
 
 static void clear_table(Engine* engine) {
@@ -257,6 +299,8 @@ static void set_option(Engine* engine, const char* arguments) {
         resize_table(&engine->table, strtol(value, NULL, 10));
     } else if (strcmp(name, "clear hash") == 0) {
         clear_table(engine);
+    } else if (strcmp(name, "ponder") == 0) {
+        // Only tells whether the GUI may send "go ponder", which always works
     } else if (strcmp(name, "uci_limitstrength") == 0) {
         engine->limit_strength = strcmp(value, "true") == 0;
         clear_table(engine); // The scores in it are from a different level
@@ -278,6 +322,7 @@ static void handle_line(Engine* engine, const char* line) {
                   DEFAULT_TABLE_MB,
                   MAX_TABLE_MB);
         send_line("option name Clear Hash type button");
+        send_line("option name Ponder type check default false");
         send_line("option name UCI_LimitStrength type check default false");
         send_line("option name UCI_Elo type spin default %d min %d max %d",
                   DEFAULT_ELO,

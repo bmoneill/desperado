@@ -20,4 +20,7 @@ go infinite
 isready
 stop
 go nodes 5000
+go ponder movetime 100
+isready
+ponderhit
 go infinite
