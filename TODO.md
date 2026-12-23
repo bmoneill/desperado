@@ -88,5 +88,5 @@ Croissant provide the board, so desperado does not need its own.
 - [ ] Opening book
 - [ ] Endgame tablebases (Syzygy)
 - [x] Pondering (thinking on the opponent's time)
-- [ ] Multi-threaded search
+- [x] Multi-threaded search
 - [ ] Lichess bot

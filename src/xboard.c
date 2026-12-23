@@ -23,6 +23,7 @@ typedef struct {
     int                 history_count;
 
     TranspositionTable* table;
+    int                 threads; // From "cores"
 
     Color               engine_color; // VACANT in force mode, when the engine plays neither side
     bool                post; // Whether to report thinking
@@ -174,6 +175,7 @@ static void think(Engine* engine) {
 
     SearchLimits limits  = { 0 };
     limits.table         = engine->table;
+    limits.threads       = engine->threads;
     limits.history       = keys;
     limits.history_count = engine->history_count;
     limits.depth         = engine->depth_limit;
@@ -259,7 +261,7 @@ static void handle_line(Engine* engine, const char* line) {
         send_line("feature myname=\"desperado %s\" variants=\"normal\"", DESPERADO_VERSION);
         send_line(
             "feature ping=1 setboard=1 playother=1 usermove=1 time=1 draw=0 sigint=0 sigterm=0 "
-            "san=0 colors=0 analyze=0 memory=1 done=1");
+            "san=0 colors=0 analyze=0 memory=1 smp=1 done=1");
     } else if (strcmp(command, "new") == 0) {
         new_game(engine);
     } else if (strcmp(command, "quit") == 0) {
@@ -297,6 +299,8 @@ static void handle_line(Engine* engine, const char* line) {
         engine->time_left_ms = strtol(arguments, NULL, 10) * 10; // Sent in centiseconds
     } else if (strcmp(command, "memory") == 0) {
         resize_table(&engine->table, strtol(arguments, NULL, 10));
+    } else if (strcmp(command, "cores") == 0) {
+        engine->threads = (int) strtol(arguments, NULL, 10);
     } else if (strcmp(command, "post") == 0) {
         engine->post = true;
     } else if (strcmp(command, "nopost") == 0) {

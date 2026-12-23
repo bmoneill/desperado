@@ -5,6 +5,7 @@
 #include "movement.h"
 
 #include <limits.h>
+#include <pthread.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,6 +15,8 @@
 
 // The clock and should_stop are checked once in this many nodes
 #define CHECK_INTERVAL 1024
+
+#define HELPER_STACK_SIZE (8 * 1024 * 1024)
 
 // Priorities for move ordering, from first to last: the best move from an earlier search, captures and
 // promotions, killer moves, and the rest by their history
@@ -52,6 +55,20 @@ typedef struct {
     uint64_t            start_ms;
     bool                interruptible; // False during depth 1
 } Search;
+
+// What the main search and its helpers tell each other, other than through the table
+typedef struct {
+    bool     stop;
+    uint64_t nodes; // About how many the helpers have visited
+} Shared;
+
+// A search on another thread. Only what it leaves in the table matters.
+typedef struct {
+    pthread_t thread;
+    int       index;
+    Position  root;
+    Search    search;
+} Helper;
 
 static bool has_passed(const Search* search, uint64_t limit_ms) {
     return limit_ms != 0 && clock_ms() - search->start_ms >= limit_ms;
@@ -565,58 +582,42 @@ static int search_root(Search* search, Position* root, int depth, int previous_s
     }
 }
 
-SearchResult search_position(const Position* position, const SearchLimits* limits) {
-    Search       search = { 0 };
-    SearchResult result = { 0 };
-    Position     root   = *position;
-
-    search.limits       = limits;
-    search.start_ms     = clock_ms();
-
-    int history_count   = limits->history_count;
-    if (history_count > MAX_KEY_HISTORY) {
-        history_count = MAX_KEY_HISTORY;
-    }
-    if (history_count > 0) {
-        memcpy(search.keys,
-               limits->history + limits->history_count - history_count,
-               (size_t) history_count * sizeof(uint64_t));
-    }
-    search.root_index = history_count;
-
-    if (limits->table != NULL) {
-        table_new_search(limits->table);
-    }
-
-    int max_depth = limits->depth;
+// Searches one ply deeper at a time from `first_depth` on. `shared` is NULL for helpers.
+static SearchResult deepen(Search* search, Position* root, int first_depth, const Shared* shared) {
+    const SearchLimits* limits    = search->limits;
+    SearchResult        result    = { 0 };
+    int                 max_depth = limits->depth;
     if (max_depth <= 0 || max_depth > MAX_PLY) {
         max_depth = MAX_PLY;
     }
 
-    for (int depth = 1; depth <= max_depth; depth++) {
+    for (int depth = first_depth; depth <= max_depth; depth++) {
         // Without a limit for depth 1, there is always a move to return
-        search.node_limit = (depth == 1) ? 0 : limits->nodes;
-        search.first_move = result.best_move;
+        search->node_limit = (depth == 1) ? 0 : limits->nodes;
+        search->first_move = result.best_move;
         // A short search may never reach a check inside the tree, so also check between depths
-        search.interruptible = depth > 1;
-        if (search.interruptible
-            && (has_passed(&search, limits->time_ms) || has_passed(&search, limits->soft_time_ms)
-                || asked_to_stop(&search))) {
+        search->interruptible = depth > 1;
+        if (search->interruptible
+            && (has_passed(search, limits->time_ms) || has_passed(search, limits->soft_time_ms)
+                || asked_to_stop(search))) {
             break;
         }
-        int score = search_root(&search, &root, depth, result.score);
-        if (search.stopped) {
+        int score = search_root(search, root, depth, result.score);
+        if (search->stopped) {
             break; // Not every move was searched, so keep the result of the previous depth
         }
 
-        result.best_move = search.pv_length[0] > 0 ? search.pv[0][0] : 0;
+        result.best_move = search->pv_length[0] > 0 ? search->pv[0][0] : 0;
         result.score     = score;
         result.depth     = depth;
-        result.nodes     = search.nodes;
-        result.pv_length = search.pv_length[0];
-        memcpy(result.pv, search.pv[0], sizeof(result.pv));
+        result.nodes     = search->nodes;
+        if (shared != NULL) {
+            result.nodes += __atomic_load_n(&shared->nodes, __ATOMIC_RELAXED);
+        }
+        result.pv_length = search->pv_length[0];
+        memcpy(result.pv, search->pv[0], sizeof(result.pv));
         if (limits->on_depth != NULL) {
-            limits->on_depth(&result, clock_ms() - search.start_ms, limits->context);
+            limits->on_depth(&result, clock_ms() - search->start_ms, limits->context);
         }
 
         if (result.best_move == 0) {
@@ -628,6 +629,102 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
         }
     }
 
-    result.nodes = search.nodes;
+    result.nodes = search->nodes;
+    return result;
+}
+
+static void prepare(Search* search, const SearchLimits* limits) {
+    search->limits    = limits;
+    search->start_ms  = clock_ms();
+
+    int history_count = limits->history_count;
+    if (history_count > MAX_KEY_HISTORY) {
+        history_count = MAX_KEY_HISTORY;
+    }
+    if (history_count > 0) {
+        memcpy(search->keys,
+               limits->history + limits->history_count - history_count,
+               (size_t) history_count * sizeof(uint64_t));
+    }
+    search->root_index = history_count;
+}
+
+// The should_stop of helpers, which is called once in CHECK_INTERVAL nodes
+static bool should_helper_stop(void* context) {
+    Shared* shared = context;
+    __atomic_fetch_add(&shared->nodes, CHECK_INTERVAL, __ATOMIC_RELAXED);
+    return __atomic_load_n(&shared->stop, __ATOMIC_RELAXED);
+}
+
+static void* run_helper(void* argument) {
+    Helper* helper = argument;
+    // Half of the helpers are a ply ahead, so that they do not all do the same
+    deepen(&helper->search, &helper->root, 1 + helper->index % 2, NULL);
+    return NULL;
+}
+
+// Returns NULL if the thread could not be started, which is not a problem for the others
+static Helper* start_helper(const Position* root, const SearchLimits* limits, int index) {
+    Helper* helper = calloc(1, sizeof(Helper));
+    if (helper == NULL) {
+        return NULL;
+    }
+    helper->root  = *root;
+    helper->index = index;
+    prepare(&helper->search, limits);
+
+    // The default size is too small for a deep search on some systems
+    pthread_attr_t attributes;
+    pthread_attr_init(&attributes);
+    pthread_attr_setstacksize(&attributes, HELPER_STACK_SIZE);
+    int error = pthread_create(&helper->thread, &attributes, run_helper, helper);
+    pthread_attr_destroy(&attributes);
+    if (error != 0) {
+        free(helper);
+        return NULL;
+    }
+    return helper;
+}
+
+SearchResult search_position(const Position* position, const SearchLimits* limits) {
+    Search   search = { 0 };
+    Position root   = *position;
+    prepare(&search, limits);
+    if (limits->table != NULL) {
+        table_new_search(limits->table);
+    }
+
+    int helper_count = limits->threads - 1;
+    if (limits->table == NULL || limits->nodes != 0 || helper_count < 0) {
+        helper_count = 0;
+    } else if (helper_count > MAX_THREADS - 1) {
+        helper_count = MAX_THREADS - 1;
+    }
+
+    // Helpers go on until the main search is done, whatever its limits are
+    Shared       shared         = { 0 };
+    SearchLimits helper_limits  = { 0 };
+    helper_limits.should_stop   = should_helper_stop;
+    helper_limits.context       = &shared;
+    helper_limits.table         = limits->table;
+    helper_limits.history       = limits->history;
+    helper_limits.history_count = limits->history_count;
+    helper_limits.full_width    = limits->full_width;
+
+    Helper* helpers[MAX_THREADS];
+    for (int i = 0; i < helper_count; i++) {
+        helpers[i] = start_helper(&root, &helper_limits, i + 1);
+    }
+
+    SearchResult result = deepen(&search, &root, 1, &shared);
+
+    __atomic_store_n(&shared.stop, true, __ATOMIC_RELAXED);
+    for (int i = 0; i < helper_count; i++) {
+        if (helpers[i] != NULL) {
+            pthread_join(helpers[i]->thread, NULL);
+            result.nodes += helpers[i]->search.nodes;
+            free(helpers[i]);
+        }
+    }
     return result;
 }

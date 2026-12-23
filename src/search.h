@@ -13,6 +13,9 @@
 /** No more than this many of the most recent positions in the game are checked for repetitions */
 #define MAX_KEY_HISTORY 256
 
+/** The most threads that a search uses */
+#define MAX_THREADS 256
+
 /** The halfmove clock at which the game is drawn by the fifty-move rule */
 #define FIFTY_MOVE_PLIES 100
 
@@ -54,6 +57,10 @@ typedef struct {
     // Only those since the last capture or pawn move matter. May be NULL if history_count is 0.
     const uint64_t* history;
     int             history_count;
+
+    // Search on this many threads, which share what they find through the table. 0 is the same as 1.
+    // Without a table or with a limit on nodes, only one is used.
+    int threads;
 
     // Speeds up the search, and the next ones if it is reused. May be NULL.
     TranspositionTable* table;

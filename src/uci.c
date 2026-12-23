@@ -22,6 +22,7 @@ typedef struct {
     uint64_t            history[MAX_KEY_HISTORY]; // Keys of the positions before it
     int                 history_count;
     TranspositionTable* table;
+    int                 threads;
     bool                limit_strength;
     int                 elo;
     uint64_t            seed; // Differs between games, so that they are not all alike
@@ -225,6 +226,7 @@ static void go(Engine* engine, const char* arguments) {
     limits.on_depth      = report_depth;
     limits.context       = engine;
     limits.table         = engine->table;
+    limits.threads       = engine->threads;
     limits.history       = engine->history;
     limits.history_count = engine->history_count;
     if (!engine->infinite) {
@@ -299,6 +301,8 @@ static void set_option(Engine* engine, const char* arguments) {
         resize_table(&engine->table, strtol(value, NULL, 10));
     } else if (strcmp(name, "clear hash") == 0) {
         clear_table(engine);
+    } else if (strcmp(name, "threads") == 0) {
+        engine->threads = (int) strtol(value, NULL, 10);
     } else if (strcmp(name, "ponder") == 0) {
         // Only tells whether the GUI may send "go ponder", which always works
     } else if (strcmp(name, "uci_limitstrength") == 0) {
@@ -322,6 +326,7 @@ static void handle_line(Engine* engine, const char* line) {
                   DEFAULT_TABLE_MB,
                   MAX_TABLE_MB);
         send_line("option name Clear Hash type button");
+        send_line("option name Threads type spin default 1 min 1 max %d", MAX_THREADS);
         send_line("option name Ponder type check default false");
         send_line("option name UCI_LimitStrength type check default false");
         send_line("option name UCI_Elo type spin default %d min %d max %d",

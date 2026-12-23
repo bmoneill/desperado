@@ -299,6 +299,24 @@ void test_noise_depends_on_the_seed(void) {
     TEST_ASSERT_EQUAL_INT(MATE_SCORE - 1, search_position(&position, &limits).score);
 }
 
+void test_several_threads_find_the_same_mate(void) {
+    TranspositionTable* table = table_create(1);
+    TEST_ASSERT_NOT_NULL(table);
+    TEST_ASSERT_TRUE(position_from_fen(&position, MATE_IN_TWO));
+
+    SearchLimits limits = { 0 };
+    limits.depth        = 6;
+    limits.table        = table;
+    limits.threads      = 4;
+    for (int i = 0; i < 20; i++) {
+        table_clear(table);
+        SearchResult result = search_position(&position, &limits);
+        check_move(SQUARE('a', 1), SQUARE('a', 6), result.best_move);
+        TEST_ASSERT_EQUAL_INT(MATE_SCORE - 3, result.score);
+    }
+    table_destroy(table);
+}
+
 static bool stop_at_once(void* context) { return true; }
 
 void        test_being_asked_to_stop_still_returns_a_move(void) {
