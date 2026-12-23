@@ -56,6 +56,11 @@ add_library (
  ${LIBRARY_NAME}_static STATIC ${LIBRARY_PUBLIC_SRC}
 )
 
+# Search runs on several threads
+find_package(Threads REQUIRED)
+target_link_libraries(${LIBRARY_NAME} PUBLIC Threads::Threads)
+target_link_libraries(${LIBRARY_NAME}_static PUBLIC Threads::Threads)
+
 # Compiler definitions
 if(TEST)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DTEST")
