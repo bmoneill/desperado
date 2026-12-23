@@ -28,7 +28,10 @@ static uint32_t lost_castling_rights(uint64_t square) {
 // Primary functions
 // ===============================
 
-int generate_legal_moves(const Position* position, Move moves[MAX_MOVES]) {
+// Writes the legal moves that have at least one of the flags in `required_flags`, or all legal moves
+// if it is 0
+static int
+generate_moves(const Position* position, Move moves[MAX_MOVES], uint32_t required_flags) {
     // Indexed by Piece
     static void (*const GENERATORS[])(Position*, Color, uint64_t, Move*, int*)
         = { pawn_moves, knight_moves, bishop_moves, rook_moves, queen_moves, king_moves };
@@ -48,6 +51,10 @@ int generate_legal_moves(const Position* position, Move moves[MAX_MOVES]) {
     // Keep only the moves that do not leave the mover's king in check
     int legal = 0;
     for (int i = 0; i < count; i++) {
+        if (required_flags != 0 && !(moves[i] & required_flags)) {
+            continue; // Skip the legality check, which is the slow part
+        }
+
         Position next = *position;
         execute_move(&next, moves[i]);
         if (!is_in_check(&next, to_move)) {
@@ -56,6 +63,14 @@ int generate_legal_moves(const Position* position, Move moves[MAX_MOVES]) {
     }
 
     return legal;
+}
+
+int generate_legal_moves(const Position* position, Move moves[MAX_MOVES]) {
+    return generate_moves(position, moves, 0);
+}
+
+int generate_legal_captures(const Position* position, Move moves[MAX_MOVES]) {
+    return generate_moves(position, moves, CAPTURE_FLAG | PROMOTION_FLAG);
 }
 
 void execute_move(Position* position, Move move) {
