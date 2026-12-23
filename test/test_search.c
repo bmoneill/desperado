@@ -1,0 +1,129 @@
+#include "unity.h"
+
+#include "evaluation.h"
+#include "fen.h"
+#include "movement.h"
+#include "search.h"
+
+#define MATE_IN_TWO "kbK5/pp6/1P6/8/8/8/8/R7 w - - 0 1"
+#define KIWIPETE    "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"
+#define ENDGAME     "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1"
+
+static Position     position;
+
+void                setUp(void) {}
+
+void                tearDown(void) {}
+
+static SearchResult search(const char* fen, int depth) {
+    TEST_ASSERT_TRUE_MESSAGE(position_from_fen(&position, fen), fen);
+    SearchLimits limits = { 0 };
+    limits.depth        = depth;
+    return search_position(&position, &limits);
+}
+
+static void check_move(uint64_t from, uint64_t to, Move move) {
+    TEST_ASSERT_EQUAL_INT(from, move & 0x3F);
+    TEST_ASSERT_EQUAL_INT(to, (move >> 6) & 0x3F);
+}
+
+void test_finds_mate_in_one(void) {
+    for (int depth = 1; depth <= 3; depth++) {
+        SearchResult result = search("6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1", depth);
+        check_move(SQUARE('a', 1), SQUARE('a', 8), result.best_move);
+        TEST_ASSERT_EQUAL_INT(MATE_SCORE - 1, result.score);
+    }
+}
+
+void test_finds_mate_in_one_as_black(void) {
+    SearchResult result = search("r3k3/8/8/8/8/8/5PPP/6K1 b - - 0 1", 2);
+    check_move(SQUARE('a', 8), SQUARE('a', 1), result.best_move);
+    TEST_ASSERT_EQUAL_INT(MATE_SCORE - 1, result.score);
+}
+
+void test_finds_mate_in_two(void) {
+    SearchResult result = search(MATE_IN_TWO, 3);
+    check_move(SQUARE('a', 1), SQUARE('a', 6), result.best_move);
+    TEST_ASSERT_EQUAL_INT(MATE_SCORE - 3, result.score);
+}
+
+void test_being_mated_is_a_negative_mate_score(void) {
+    // The mate in two after its first move
+    SearchResult result = search("kbK5/pp6/RP6/8/8/8/8/8 b - - 1 1", 3);
+    TEST_ASSERT_EQUAL_INT(-(MATE_SCORE - 2), result.score);
+    TEST_ASSERT_NOT_EQUAL(0, result.best_move);
+}
+
+void test_checkmated_side_has_no_move(void) {
+    SearchResult result = search("R5k1/5ppp/8/8/8/8/8/4K3 b - - 0 1", 3);
+    TEST_ASSERT_EQUAL_HEX32(0, result.best_move);
+    TEST_ASSERT_EQUAL_INT(-MATE_SCORE, result.score);
+}
+
+void test_stalemated_side_has_no_move(void) {
+    SearchResult result = search("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", 3);
+    TEST_ASSERT_EQUAL_HEX32(0, result.best_move);
+    TEST_ASSERT_EQUAL_INT(0, result.score);
+}
+
+void test_avoids_stalemating_when_winning(void) {
+    // Qf7 is stalemate, and Qf8 is mate
+    SearchResult result = search("7k/8/6K1/8/8/8/8/5Q2 w - - 0 1", 2);
+    check_move(SQUARE('f', 1), SQUARE('f', 8), result.best_move);
+    TEST_ASSERT_EQUAL_INT(MATE_SCORE - 1, result.score);
+}
+
+void test_losing_side_goes_for_stalemate(void) {
+    // White is behind, and taking the queen saves the game even though it ends it at once
+    SearchResult result = search("7k/7P/6K1/8/8/8/8/5q1R w - - 0 1", 2);
+    check_move(SQUARE('h', 1), SQUARE('f', 1), result.best_move);
+    TEST_ASSERT_EQUAL_INT(0, result.score);
+}
+
+void test_wins_a_hanging_queen(void) {
+    for (int depth = 1; depth <= 3; depth++) {
+        SearchResult result = search("4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1", depth);
+        check_move(SQUARE('d', 1), SQUARE('d', 5), result.best_move);
+        TEST_ASSERT_GREATER_THAN_INT(300, result.score);
+    }
+}
+
+void test_position_is_left_unchanged(void) {
+    char fen[FEN_BUFFER_SIZE];
+    search(KIWIPETE, 2);
+    TEST_ASSERT_TRUE(position_to_fen(&position, fen, sizeof(fen)));
+    TEST_ASSERT_EQUAL_STRING(KIWIPETE, fen);
+}
+
+// The same search, but without skipping any moves
+static int reference(Position* node, int depth, int ply) {
+    Move moves[MAX_MOVES];
+    int  count = generate_legal_moves(node, moves);
+    if (count == 0) {
+        return is_in_check(node, SIDE_TO_MOVE(node)) ? -(MATE_SCORE - ply) : 0;
+    }
+    if (depth == 0) {
+        return evaluate(node);
+    }
+
+    int best_score = -MATE_SCORE;
+    for (int i = 0; i < count; i++) {
+        Position next = *node;
+        execute_move(&next, moves[i]);
+        int score = -reference(&next, depth - 1, ply + 1);
+        if (score > best_score) {
+            best_score = score;
+        }
+    }
+    return best_score;
+}
+
+void test_pruning_does_not_change_the_score(void) {
+    const char* fens[] = { START_FEN, ENDGAME, MATE_IN_TWO };
+    for (size_t i = 0; i < sizeof(fens) / sizeof(fens[0]); i++) {
+        for (int depth = 1; depth <= 3; depth++) {
+            int score = search(fens[i], depth).score;
+            TEST_ASSERT_EQUAL_INT_MESSAGE(reference(&position, depth, 0), score, fens[i]);
+        }
+    }
+}
