@@ -16,6 +16,9 @@ position fen 7k/5Q2/6K1/8/8/8/8/8 b - - 0 1
 go depth 2
 ucinewgame
 position startpos
+setoption name OwnBook value true
+go depth 30
+setoption name OwnBook value false
 go infinite
 isready
 stop

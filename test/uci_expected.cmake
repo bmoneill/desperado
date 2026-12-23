@@ -14,6 +14,7 @@ set(expected
     "score mate -[0-9]+ "
     "bestmove g8[f-h]8"
     "bestmove 0000"
+    "bestmove [a-h][1-8][a-h][1-8]\n"
     "readyok"
     "bestmove [a-h][1-8][a-h][1-8]"
     "bestmove [a-h][1-8][a-h][1-8] ponder [a-h][1-8][a-h][1-8]"

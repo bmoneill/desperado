@@ -31,6 +31,9 @@ void resize_table(TranspositionTable** table, long megabytes);
  */
 void limit_strength(SearchLimits* limits, int elo, uint64_t seed);
 
+/** A number that differs each time that the program starts */
+uint64_t make_seed(void);
+
 /**
  * Writes one line to standard output, and flushes it so that the GUI sees it at once.
  */
