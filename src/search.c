@@ -476,7 +476,7 @@ static int negamax(Search*   search,
     search->keys[search->root_index + ply] = position->key;
     bool in_check                          = is_in_check(position, SIDE_TO_MOVE(position));
     if (ply > 0 && is_draw(search, position, ply, in_check)) {
-        search->nodes++;
+        visit_node(search); // Counts it, within the node limit
         return 0;
     }
 

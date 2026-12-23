@@ -9,6 +9,8 @@ setoption name Nonsense value 1
 position startpos moves e2e4 e2e4
 position startpos
 go searchmoves a2a3 depth 1
+position fen  6k1/5ppp/8/8/8/8/8/R5K1 	w - -  0 1 
+go depth 3
 position fen nonsense
 position fen 6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1
 go movetime 1000

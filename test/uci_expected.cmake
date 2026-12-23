@@ -9,6 +9,8 @@ set(expected
     "info string Unknown option: nonsense"
     "info string Illegal move: e2e4"
     "bestmove a2a3"
+    "score mate 1 [^\n]* pv a1a8"
+    "bestmove a1a8"
     "info string Invalid position"
     "score mate 1 [^\n]* pv a1a8"
     "bestmove a1a8"
