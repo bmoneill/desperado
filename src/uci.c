@@ -122,10 +122,22 @@ static void report_depth(const SearchResult* result, uint64_t elapsed_ms, void* 
 
 // Handles "position [startpos | fen FEN] [moves MOVE...]"
 static void set_position(Engine* engine, const char* arguments) {
-    char copy[INPUT_LINE_SIZE];
-    snprintf(copy, sizeof(copy), "%s", arguments);
+    // Any run of spaces and tabs separates words, but a FEN string is parsed with single spaces
+    char   copy[INPUT_LINE_SIZE];
+    size_t length = 0;
+    for (const char* word = arguments + strspn(arguments, " \t"); *word != '\0';
+         word += strspn(word, " \t")) {
+        size_t size = strcspn(word, " \t");
+        if (length > 0) {
+            copy[length++] = ' ';
+        }
+        memcpy(copy + length, word, size);
+        length += size;
+        word += size;
+    }
+    copy[length] = '\0';
 
-    char* moves = strstr(copy, "moves");
+    char* moves  = strstr(copy, "moves");
     if (moves != NULL) {
         char* end = moves; // Of the part before the moves
         while (end > copy && strchr(" \t", end[-1]) != NULL) {

@@ -373,3 +373,15 @@ void test_only_searches_the_allowed_root_moves(void) {
     limits.root_move_count = 1;
     TEST_ASSERT_EQUAL_UINT32(allowed, search_position(&position, &limits).best_move);
 }
+
+void test_draws_do_not_exceed_the_node_limit(void) {
+    // Every move reaches the fifty-move rule, so the tree below the root is only drawn leaves
+    TEST_ASSERT_TRUE(position_from_fen(&position, "7k/8/8/8/8/8/Q7/K7 w - - 99 80"));
+    SearchLimits limits = { 0 };
+    limits.depth        = 1;
+    uint64_t first      = search_position(&position, &limits).nodes;
+
+    limits.depth        = 4;
+    limits.nodes        = first + 3;
+    TEST_ASSERT_EQUAL_UINT64(limits.nodes, search_position(&position, &limits).nodes);
+}
