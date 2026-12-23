@@ -31,6 +31,7 @@ set(LIBRARY_PUBLIC_SRC
  "${LIBRARY_BASE_PATH}/movement.c"
  "${LIBRARY_BASE_PATH}/notation.c"
  "${LIBRARY_BASE_PATH}/search.c"
+ "${LIBRARY_BASE_PATH}/transposition.c"
 )
 
 set(LIBRARY_PUBLIC_HEADERS
@@ -42,6 +43,7 @@ set(LIBRARY_PUBLIC_HEADERS
  "${LIBRARY_BASE_PATH}/notation.h"
  "${LIBRARY_BASE_PATH}/position.h"
  "${LIBRARY_BASE_PATH}/search.h"
+ "${LIBRARY_BASE_PATH}/transposition.h"
 )
 
 add_library (

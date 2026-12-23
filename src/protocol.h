@@ -11,6 +11,16 @@
 /** Time set aside for a move to reach the GUI */
 #define OVERHEAD_MS 50
 
+/** Megabytes for the transposition table */
+#define DEFAULT_TABLE_MB 16
+#define MAX_TABLE_MB     65536
+
+/**
+ * Replaces `*table` with an empty one of `megabytes`. If there is not enough memory, a smaller one is
+ * made instead, or `*table` is set to NULL, which search accepts.
+ */
+void resize_table(TranspositionTable** table, long megabytes);
+
 /**
  * Writes one line to standard output, and flushes it so that the GUI sees it at once.
  */

@@ -72,7 +72,7 @@ Croissant provide the board, so desperado does not need its own.
 
 ## 5. Play better
 
-- [ ] **Transposition table**, with a UCI `Hash` option for its size.
+- [x] **Transposition table**, with a UCI `Hash` option for its size.
 - [ ] **Better move ordering**: transposition table move, killer moves and history heuristic.
 - [x] **Faster move generation**: precomputed knight and king attacks, magic bitboards for sliding
       pieces, and iterating over set bits rather than all 64 squares.

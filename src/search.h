@@ -2,6 +2,7 @@
 #define DESPERADO_SEARCH_H
 
 #include "position.h"
+#include "transposition.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -44,6 +45,9 @@ typedef struct {
     // Only those since the last capture or pawn move matter. May be NULL if history_count is 0.
     const uint64_t* history;
     int             history_count;
+
+    // Speeds up the search, and the next ones if it is reused. May be NULL.
+    TranspositionTable* table;
 
     // Called every so often during the search, which stops if it returns true. May be NULL.
     bool (*should_stop)(void* context);

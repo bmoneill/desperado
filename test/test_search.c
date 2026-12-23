@@ -241,6 +241,30 @@ void test_pruning_does_not_change_the_score(void) {
     }
 }
 
+void test_table_does_not_change_mates_and_saves_nodes(void) {
+    TranspositionTable* table = table_create(1);
+    TEST_ASSERT_NOT_NULL(table);
+
+    TEST_ASSERT_TRUE(position_from_fen(&position, MATE_IN_TWO));
+    SearchLimits limits = { 0 };
+    limits.depth        = 5;
+    limits.table        = table;
+    for (int i = 0; i < 2; i++) { // The second time with what is left from the first
+        SearchResult result = search_position(&position, &limits);
+        check_move(SQUARE('a', 1), SQUARE('a', 6), result.best_move);
+        TEST_ASSERT_EQUAL_INT(MATE_SCORE - 3, result.score);
+    }
+
+    // This endgame is full of transpositions
+    SearchResult without = search("8/k7/3p4/p2P1p2/P2P1P2/8/8/K7 w - - 0 1", 9);
+    limits.depth         = 9;
+    SearchResult with    = search_position(&position, &limits);
+    TEST_ASSERT_EQUAL_INT(9, with.depth);
+    TEST_ASSERT_LESS_THAN_UINT64(without.nodes / 2, with.nodes);
+
+    table_destroy(table);
+}
+
 static bool stop_at_once(void* context) { return true; }
 
 void        test_being_asked_to_stop_still_returns_a_move(void) {

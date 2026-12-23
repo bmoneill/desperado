@@ -2,7 +2,10 @@ uci
 isready
 unknown command
 position startpos moves e2e4 e7e5 e1e2
+setoption name hash value 2
 go depth 3
+setoption name Clear Hash
+setoption name Nonsense value 1
 position startpos moves e2e4 e2e4
 position fen nonsense
 position fen 6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1
