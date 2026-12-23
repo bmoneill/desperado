@@ -95,17 +95,57 @@ void test_position_is_left_unchanged(void) {
     TEST_ASSERT_EQUAL_STRING(KIWIPETE, fen);
 }
 
+void test_does_not_take_a_defended_pawn_with_the_queen(void) {
+    // Stopping right after the capture would look like winning a pawn
+    SearchResult result = search("4k3/8/2p5/3p4/8/8/8/3QK3 w - - 0 1", 1);
+    TEST_ASSERT_NOT_EQUAL(SQUARE('d', 5), (result.best_move >> 6) & 0x3F);
+}
+
+void test_takes_with_the_promoting_pawn(void) {
+    SearchResult result = search("1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1", 1);
+    check_move(SQUARE('a', 7), SQUARE('b', 8), result.best_move);
+    TEST_ASSERT_EQUAL_INT(QUEEN, ((result.best_move >> 12) & 0x03) + KNIGHT);
+}
+
+void test_captures_do_not_explode(void) {
+    // Without move ordering, this takes millions of nodes
+    TEST_ASSERT_LESS_THAN_UINT64(50000, search(KIWIPETE, 1).nodes);
+}
+
+static int reference_quiescence(Position* node, int ply) {
+    Move moves[MAX_MOVES];
+    int  count;
+    int  best_score;
+    if (is_in_check(node, SIDE_TO_MOVE(node))) {
+        count      = generate_legal_moves(node, moves);
+        best_score = -(MATE_SCORE - ply);
+    } else {
+        count      = generate_legal_captures(node, moves);
+        best_score = evaluate(node);
+    }
+
+    for (int i = 0; i < count; i++) {
+        Position next = *node;
+        execute_move(&next, moves[i]);
+        int score = -reference_quiescence(&next, ply + 1);
+        if (score > best_score) {
+            best_score = score;
+        }
+    }
+    return best_score;
+}
+
 // The same search, but without skipping any moves
 static int reference(Position* node, int depth, int ply) {
+    if (depth == 0) {
+        return reference_quiescence(node, ply);
+    }
+
     Move moves[MAX_MOVES];
     int  count = generate_legal_moves(node, moves);
     if (count == 0) {
         return is_in_check(node, SIDE_TO_MOVE(node)) ? -(MATE_SCORE - ply) : 0;
     }
-    if (depth == 0) {
-        return evaluate(node);
-    }
-
     int best_score = -MATE_SCORE;
     for (int i = 0; i < count; i++) {
         Position next = *node;
@@ -119,11 +159,16 @@ static int reference(Position* node, int depth, int ply) {
 }
 
 void test_pruning_does_not_change_the_score(void) {
-    const char* fens[] = { START_FEN, ENDGAME, MATE_IN_TWO };
-    for (size_t i = 0; i < sizeof(fens) / sizeof(fens[0]); i++) {
-        for (int depth = 1; depth <= 3; depth++) {
-            int score = search(fens[i], depth).score;
-            TEST_ASSERT_EQUAL_INT_MESSAGE(reference(&position, depth, 0), score, fens[i]);
+    // Without pruning, the captures from the starting position explode at depth 3
+    const struct {
+        const char* fen;
+        int         max_depth;
+    } cases[] = { { START_FEN, 2 }, { ENDGAME, 3 }, { MATE_IN_TWO, 3 } };
+
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        for (int depth = 1; depth <= cases[i].max_depth; depth++) {
+            int score = search(cases[i].fen, depth).score;
+            TEST_ASSERT_EQUAL_INT_MESSAGE(reference(&position, depth, 0), score, cases[i].fen);
         }
     }
 }
