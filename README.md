@@ -48,8 +48,13 @@ cmake --install build
 
 ### Playing
 
-The build writes the engine to `build/src/desperado`. It has no board of its own, so add it to a
-chess GUI as a UCI engine, or run it with XBoard:
+The build writes the engine to `build/src/desperado`. Play against it in the terminal with:
+
+```shell
+build/src/desperado play
+```
+
+Or add it to a chess GUI as a UCI engine, or run it with XBoard:
 
 ```shell
 xboard -fcp "$PWD/build/src/desperado"

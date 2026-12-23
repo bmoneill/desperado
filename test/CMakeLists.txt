@@ -43,6 +43,7 @@ function(add_session_test name)
   add_test(NAME ${name}
       COMMAND ${CMAKE_COMMAND}
           -DENGINE=$<TARGET_FILE:desperado_cli>
+          -DARGUMENTS=${ARGN}
           -DINPUT=${CMAKE_CURRENT_SOURCE_DIR}/${name}_session.txt
           -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/${name}_expected.cmake
           -P ${CMAKE_CURRENT_SOURCE_DIR}/run_session.cmake)
@@ -53,6 +54,7 @@ if(TARGET desperado_cli)
   add_session_test(xboard)
   add_session_test(xboard_draws)
   add_session_test(uci)
+  add_session_test(terminal play)
 
   # Plays full games against itself, checking for illegal moves, crashes and losses on time. The
   # margin is generous since CI machines may be busy.
