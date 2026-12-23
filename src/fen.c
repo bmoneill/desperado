@@ -1,5 +1,7 @@
 #include "fen.h"
 
+#include "hash.h"
+
 #include "movement.h"
 
 #include <stdio.h>
@@ -232,7 +234,8 @@ bool position_from_fen(Position* position, const char* fen) {
         return false;
     }
 
-    *position = parsed;
+    parsed.key = hash_position(&parsed);
+    *position  = parsed;
     return true;
 }
 
