@@ -1,5 +1,7 @@
 #include "evaluation.h"
 
+#include "attacks.h"
+
 // The material values and piece-square tables are those of PeSTO, by Ronald Friederich:
 // https://www.chessprogramming.org/PeSTO%27s_Evaluation_Function
 
@@ -143,6 +145,159 @@ static const int ENDGAME_BONUSES[6][64] = {
 };
 // clang-format on
 
+// Everything below is on top of the tables, in centipawns. Unlike those, the values are guesses that
+// were only tested as a whole.
+
+// A score for the middlegame and one for the endgame
+typedef struct {
+    int middlegame;
+    int endgame;
+} Score;
+
+static const Score BISHOP_PAIR    = { 25, 45 };
+static const Score ISOLATED_PAWN  = { -8, -10 };
+static const Score DOUBLED_PAWN   = { -5, -15 };
+static const Score OPEN_FILE_ROOK = { 20, 8 }; // No pawns on the file
+static const Score HALF_OPEN_ROOK = { 10, 5 }; // No pawns of its own color
+static const Score SHIELDING_PAWN = { 10, 0 }; // Right in front of the king
+static const Score FAR_SHIELDING  = { 5, 0 }; // One square further
+
+// Indexed by how many ranks the pawn has advanced from its own back rank
+static const Score PASSED_PAWN[8]
+    = { { 0, 0 }, { 0, 5 }, { 0, 8 }, { 5, 18 }, { 12, 35 }, { 25, 55 }, { 40, 60 }, { 0, 0 } };
+
+// For each square a piece can safely go to, more or less than the usual number. Indexed by Piece.
+static const Score MOBILITY[6] = { { 0, 0 }, { 4, 4 }, { 4, 4 }, { 2, 4 }, { 1, 2 }, { 0, 0 } };
+static const int   USUAL_MOBILITY[6] = { 0, 4, 6, 7, 13, 0 };
+
+// How dangerous it is when a piece attacks a square next to the king. Indexed by Piece.
+static const int KING_ATTACK_WEIGHTS[6] = { 0, 2, 2, 3, 5, 0 };
+#define MAX_KING_DANGER 300
+
+#define A_FILE 0x0101010101010101ULL
+#define H_FILE 0x8080808080808080ULL
+
+static void add_score(Score* total, Score score, int count) {
+    total->middlegame += score.middlegame * count;
+    total->endgame += score.endgame * count;
+}
+
+// The files next to that of every square in `squares`, on the same rank
+static uint64_t neighbors(uint64_t squares) {
+    return ((squares & ~A_FILE) >> 1) | ((squares & ~H_FILE) << 1);
+}
+
+// The squares in front of those in `squares`, as `color` sees it
+static uint64_t in_front(Color color, uint64_t squares) {
+    return color == WHITE ? squares << 8 : squares >> 8;
+}
+
+// The squares in front of those in `squares`, up to the end of the board
+static uint64_t all_in_front(Color color, uint64_t squares) {
+    uint64_t filled = in_front(color, squares);
+    for (int i = 0; i < 6; i++) {
+        filled |= in_front(color, filled);
+    }
+    return filled;
+}
+
+static Score evaluate_pawns(const Position* position, Color color) {
+    Score    total     = { 0, 0 };
+    Color    opponent  = (color == WHITE) ? BLACK : WHITE;
+    uint64_t pawns     = BITBOARD(position, color, PAWN);
+    uint64_t enemies   = BITBOARD(position, opponent, PAWN);
+    uint64_t remaining = pawns;
+
+    while (remaining != 0) {
+        int      square = __builtin_ctzll(remaining);
+        uint64_t pawn   = 1ULL << square;
+        uint64_t file   = A_FILE << (square % 8);
+        uint64_t path   = all_in_front(color, pawn);
+        remaining &= remaining - 1;
+
+        if ((pawns & neighbors(file)) == 0) {
+            add_score(&total, ISOLATED_PAWN, 1);
+        }
+        if (pawns & path) {
+            add_score(&total, DOUBLED_PAWN, 1);
+        } else if ((enemies & (path | neighbors(path))) == 0) {
+            int rank = color == WHITE ? square / 8 : 7 - square / 8;
+            add_score(&total, PASSED_PAWN[rank], 1);
+        }
+    }
+    return total;
+}
+
+// Mobility, attacks on the enemy king, and what is specific to each piece except pawns
+static Score evaluate_pieces(const Position* position, Color color) {
+    Score    total    = { 0, 0 };
+    Color    opponent = (color == WHITE) ? BLACK : WHITE;
+    uint64_t own      = 0;
+    uint64_t enemies  = 0;
+    for (Piece piece = PAWN; piece <= KING; piece++) {
+        own |= BITBOARD(position, color, piece);
+        enemies |= BITBOARD(position, opponent, piece);
+    }
+
+    uint64_t own_pawns   = BITBOARD(position, color, PAWN);
+    uint64_t enemy_pawns = BITBOARD(position, opponent, PAWN);
+    uint64_t occupied    = own | enemies;
+    uint64_t safe        = ~(own | in_front(opponent, neighbors(enemy_pawns)));
+
+    uint64_t enemy_king  = BITBOARD(position, opponent, KING);
+    uint64_t king_zone   = 0;
+    if (enemy_king != 0) {
+        king_zone = king_attacks((uint64_t) __builtin_ctzll(enemy_king)) | enemy_king;
+    }
+    int attackers = 0;
+    int danger    = 0;
+
+    for (Piece piece = KNIGHT; piece <= QUEEN; piece++) {
+        uint64_t remaining = BITBOARD(position, color, piece);
+        while (remaining != 0) {
+            uint64_t square  = (uint64_t) __builtin_ctzll(remaining);
+            uint64_t attacks = 0;
+            remaining &= remaining - 1;
+
+            if (piece == KNIGHT) {
+                attacks = knight_attacks(square);
+            }
+            if (piece == BISHOP || piece == QUEEN) {
+                attacks |= bishop_attacks(square, occupied);
+            }
+            if (piece == ROOK || piece == QUEEN) {
+                attacks |= rook_attacks(square, occupied);
+            }
+
+            add_score(&total,
+                      MOBILITY[piece],
+                      __builtin_popcountll(attacks & safe) - USUAL_MOBILITY[piece]);
+            if (attacks & king_zone) {
+                attackers++;
+                danger += KING_ATTACK_WEIGHTS[piece] * __builtin_popcountll(attacks & king_zone);
+            }
+            if (piece == ROOK && (own_pawns & (A_FILE << (square % 8))) == 0) {
+                bool open = (enemy_pawns & (A_FILE << (square % 8))) == 0;
+                add_score(&total, open ? OPEN_FILE_ROOK : HALF_OPEN_ROOK, 1);
+            }
+        }
+    }
+
+    if (attackers >= 2) { // One piece does not get far alone
+        danger = danger * danger / 4;
+        total.middlegame += danger < MAX_KING_DANGER ? danger : MAX_KING_DANGER;
+    }
+    if (__builtin_popcountll(BITBOARD(position, color, BISHOP)) >= 2) {
+        add_score(&total, BISHOP_PAIR, 1);
+    }
+
+    uint64_t shield = in_front(color, BITBOARD(position, color, KING));
+    shield |= neighbors(shield);
+    add_score(&total, SHIELDING_PAWN, __builtin_popcountll(own_pawns & shield));
+    add_score(&total, FAR_SHIELDING, __builtin_popcountll(own_pawns & in_front(color, shield)));
+    return total;
+}
+
 int evaluate(const Position* position) {
     // Both scores are from white's perspective
     int middlegame = 0;
@@ -166,6 +321,11 @@ int evaluate(const Position* position) {
                 phase += PHASE_WEIGHTS[piece];
             }
         }
+
+        Score pawns  = evaluate_pawns(position, color);
+        Score pieces = evaluate_pieces(position, color);
+        middlegame += sign * (pawns.middlegame + pieces.middlegame);
+        endgame += sign * (pawns.endgame + pieces.endgame);
     }
 
     if (phase > MAX_PHASE) { // Possible after promotions

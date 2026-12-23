@@ -4,7 +4,8 @@
 #include "position.h"
 
 /**
- * Estimates who is better from the material and where the pieces stand, without looking ahead.
+ * Estimates who is better from the material, where the pieces stand, the pawn structure, how
+ * freely the pieces move and how safe the kings are, without looking ahead.
  *
  * Checkmate, stalemate and other draws are not detected; search has to handle those.
  *
