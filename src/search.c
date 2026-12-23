@@ -28,12 +28,18 @@
 #define KILLER_PRIORITY     (1 << 19)
 #define MAX_HISTORY         (1 << 14)
 
+// Losing captures come after all quiet moves
+#define LOSING_CAPTURE_PRIORITY (-(1 << 20))
+
+// Half the width of the window around the previous score that a new depth starts with
+#define ASPIRATION_MARGIN 30
+
 typedef struct {
     uint64_t nodes;
     uint64_t node_limit; // 0 if there is none
     bool     stopped; // Once this is set, the scores are meaningless and the search has to unwind
     Move     first_move; // Searched first at the root
-    Move     best_move; // At the root
+    int      root_depth; // The depth being searched
 
     // The best line found from each ply on. Row `ply` is only valid up to pv_length[ply].
     Move pv[MAX_PLY + 1][MAX_PLY];
@@ -86,6 +92,71 @@ static bool visit_node(Search* search) {
     return search->stopped;
 }
 
+// Whether `move` loses material if both sides keep capturing on its target square, each time with their
+// least valuable piece and only as long as it pays off
+static bool is_losing_capture(const Position* position, Move move) {
+    static const int VALUES[6] = { 100, 320, 330, 500, 900, 20000 };
+
+    if (move & (EN_PASSANT_FLAG | PROMOTION_FLAG)) {
+        return false; // Pawns capture for free or even gain something
+    }
+
+    Color    side     = SIDE_TO_MOVE(position);
+    Color    opponent = (side == WHITE) ? BLACK : WHITE;
+    uint64_t from     = move & 0x3F;
+    uint64_t to       = (move >> 6) & 0x3F;
+    int      attacker = VALUES[piece_at(position, from, side)];
+    int      victim   = (move & CAPTURE_FLAG) ? VALUES[piece_at(position, to, opponent)] : 0;
+    if (attacker <= victim) {
+        return false;
+    }
+
+    uint64_t occupied = 0;
+    for (int i = 0; i < 12; i++) {
+        occupied |= position->bitboards[i];
+    }
+    occupied &= ~(1ULL << from);
+
+    // gains[i] is what the side making the ith capture has won, if the exchange stops after it
+    int gains[32];
+    int count = 0;
+    gains[0]  = victim;
+    side      = opponent;
+    while (count < 31) {
+        uint64_t attackers = attackers_of(position, side, to, occupied) & occupied;
+        if (attackers == 0) {
+            break;
+        }
+
+        Piece piece = PAWN;
+        while ((BITBOARD(position, side, piece) & attackers) == 0) {
+            piece++;
+        }
+        if (piece == KING) {
+            // The king may not capture a defended piece
+            Color other = (side == WHITE) ? BLACK : WHITE;
+            if (attackers_of(position, other, to, occupied) & occupied) {
+                break;
+            }
+        }
+
+        count++;
+        gains[count]        = attacker - gains[count - 1];
+        attacker            = VALUES[piece];
+        uint64_t candidates = BITBOARD(position, side, piece) & attackers;
+        occupied &= ~(candidates & -candidates); // May uncover another attacker behind it
+        side = (side == WHITE) ? BLACK : WHITE;
+    }
+
+    // Each side only captures if that is better than leaving it
+    for (; count > 0; count--) {
+        if (-gains[count] < gains[count - 1]) {
+            gains[count - 1] = -gains[count];
+        }
+    }
+    return gains[0] < 0;
+}
+
 // Guesses how good `move` is, to decide which moves to search first
 static int move_priority(const Search* search, const Position* position, Move move, int ply) {
     Color    to_move  = SIDE_TO_MOVE(position);
@@ -110,6 +181,9 @@ static int move_priority(const Search* search, const Position* position, Move mo
         Piece victim   = (move & EN_PASSANT_FLAG) ? PAWN : piece_at(position, to, opponent);
         Piece attacker = piece_at(position, from, to_move);
         priority += 10 * ((int) victim + 1) - (int) attacker;
+        if (is_losing_capture(position, move)) {
+            return priority - CAPTURE_PRIORITY + LOSING_CAPTURE_PRIORITY;
+        }
     }
     if (move & PROMOTION_FLAG) {
         // A queen is worth as much as capturing one, and the others less
@@ -247,7 +321,8 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
     Move moves[MAX_MOVES];
     int  count;
     int  best_score;
-    if (is_in_check(position, SIDE_TO_MOVE(position))) {
+    bool in_check = is_in_check(position, SIDE_TO_MOVE(position));
+    if (in_check) {
         // No reply may be good, so there is no score to fall back on
         count      = generate_legal_moves(position, moves);
         best_score = -(MATE_SCORE - ply);
@@ -267,8 +342,13 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
     prioritize_moves(search, position, moves, priorities, count, ply, 0);
 
     for (int i = 0; i < count; i++) {
+        Move move = pick_move(moves, priorities, count, i);
+        if (!in_check && !search->limits->full_width && priorities[i] < 0) {
+            break; // Only losing captures are left
+        }
+
         Position next = *position;
-        execute_move(&next, pick_move(moves, priorities, count, i));
+        execute_move(&next, move);
         int score = -quiescence(search, &next, ply + 1, -beta, -alpha);
         if (search->stopped) {
             return 0;
@@ -288,15 +368,45 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
     return best_score;
 }
 
+// Whether the side to move has more than pawns, without which zugzwang is common
+static bool has_pieces(const Position* position) {
+    Color to_move = SIDE_TO_MOVE(position);
+    return (BITBOARD(position, to_move, KNIGHT) | BITBOARD(position, to_move, BISHOP)
+            | BITBOARD(position, to_move, ROOK) | BITBOARD(position, to_move, QUEEN))
+           != 0;
+}
+
+// How many plies less to search the `index`th move, as with good move ordering it is unlikely to be
+// the best one
+static int late_move_reduction(int depth, int index) {
+    int depth_log = 31 - __builtin_clz((unsigned) depth);
+    int index_log = 31 - __builtin_clz((unsigned) index + 1);
+    return depth_log * index_log / 3;
+}
+
 // Returns the score of `position` from the side to move's perspective. It is exact if it is between
 // `alpha` and `beta`, and otherwise only a bound.
-static int negamax(Search* search, Position* position, int depth, int ply, int alpha, int beta) {
+static int negamax(Search*   search,
+                   Position* position,
+                   int       depth,
+                   int       ply,
+                   int       alpha,
+                   int       beta,
+                   bool      after_null_move) {
     search->pv_length[ply]                 = 0;
     search->keys[search->root_index + ply] = position->key;
     if (ply > 0 && (is_repetition(search, position, ply) || is_insufficient_material(position))) {
         search->nodes++;
         return 0;
     }
+
+    // Search a ply deeper in check. There are few replies, and it is too early to judge the position.
+    bool in_check   = is_in_check(position, SIDE_TO_MOVE(position));
+    bool full_width = search->limits->full_width;
+    if (in_check && !full_width && ply < 2 * search->root_depth) {
+        depth++;
+    }
+
     if (depth <= 0 || ply >= MAX_PLY) {
         return quiescence(search, position, ply, alpha, beta);
     }
@@ -305,8 +415,11 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
         return 0;
     }
 
-    TranspositionTable* table      = search->limits->table;
-    Move                first_move = (ply == 0) ? search->first_move : 0;
+    // Most nodes are only searched to show that they are no better than what is already known, with
+    // an empty window. The others are on what may become the best line.
+    bool                may_be_best_line = beta - alpha > 1;
+    TranspositionTable* table            = search->limits->table;
+    Move                first_move       = (ply == 0) ? search->first_move : 0;
     TableEntry          entry;
     if (table != NULL && table_probe(table, position->key, &entry)) {
         if (first_move == 0) {
@@ -314,16 +427,40 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
         }
         // The key leaves out the halfmove clock, so do not trust scores close to a fifty-move draw
         int score = score_from_table(entry.score, ply);
-        if (ply > 0 && entry.depth >= depth && position->halfmove_clock < FIFTY_MOVE_PLIES - 20
+        if (!may_be_best_line && entry.depth >= depth
+            && position->halfmove_clock < FIFTY_MOVE_PLIES - 20
             && is_cutoff(&entry, score, alpha, beta)) {
             return score;
+        }
+    }
+
+    if (!may_be_best_line && !in_check && !full_width && abs(beta) < MATE_SCORE - MAX_PLY) {
+        int estimate = evaluate(position);
+
+        // So far ahead that the opponent will not catch up in a few plies
+        if (depth <= 6 && estimate - 80 * depth >= beta) {
+            return estimate;
+        }
+
+        // If passing the turn is good enough, then a real move is too
+        if (depth >= 3 && estimate >= beta && !after_null_move && has_pieces(position)) {
+            Position next = *position;
+            execute_null_move(&next);
+            int score
+                = -negamax(search, &next, depth - 4 - depth / 6, ply + 1, -beta, -beta + 1, true);
+            if (search->stopped) {
+                return 0;
+            }
+            if (score >= beta) {
+                return score < MATE_SCORE - MAX_PLY ? score : beta; // Not a proven mate
+            }
         }
     }
 
     Move moves[MAX_MOVES];
     int  count = generate_legal_moves(position, moves);
     if (count == 0) {
-        return is_in_check(position, SIDE_TO_MOVE(position)) ? -(MATE_SCORE - ply) : 0;
+        return in_check ? -(MATE_SCORE - ply) : 0;
     }
     if (ply > 0 && position->halfmove_clock >= FIFTY_MOVE_PLIES) {
         return 0; // Checkmate takes precedence
@@ -339,16 +476,41 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
         Move     move = pick_move(moves, priorities, count, i);
         Position next = *position;
         execute_move(&next, move);
-        int score = -negamax(search, &next, depth - 1, ply + 1, -beta, -alpha);
+
+        int score;
+        if (i == 0) {
+            score = -negamax(search, &next, depth - 1, ply + 1, -beta, -alpha, false);
+        } else {
+            // Only check whether the move is better than the best one so far, first with a reduced
+            // depth if it is unlikely to be, and search it properly if so
+            int reduction = 0;
+            if (!full_width && depth >= 3 && i >= 3 && !in_check && priorities[i] < KILLER_PRIORITY
+                && !is_in_check(&next, SIDE_TO_MOVE(&next))) {
+                reduction = late_move_reduction(depth, i);
+                if (may_be_best_line && reduction > 0) {
+                    reduction--;
+                }
+            }
+            score = -negamax(search,
+                             &next,
+                             depth - 1 - reduction,
+                             ply + 1,
+                             -alpha - 1,
+                             -alpha,
+                             false);
+            if (reduction > 0 && score > alpha && !search->stopped) {
+                score = -negamax(search, &next, depth - 1, ply + 1, -alpha - 1, -alpha, false);
+            }
+            if (score > alpha && score < beta && !search->stopped) {
+                score = -negamax(search, &next, depth - 1, ply + 1, -beta, -alpha, false);
+            }
+        }
         if (search->stopped) {
             return 0;
         }
 
         if (score > best_score) {
             best_score = score;
-            if (ply == 0) {
-                search->best_move = move;
-            }
         }
         if (score > alpha) {
             alpha     = score;
@@ -378,6 +540,34 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
     }
 
     return best_score;
+}
+
+// Searches the root to `depth`, starting with a narrow window around the score of the previous depth
+static int search_root(Search* search, Position* root, int depth, int previous_score) {
+    int margin = ASPIRATION_MARGIN;
+    int alpha  = -SCORE_BOUND;
+    int beta   = SCORE_BOUND;
+    if (depth >= 4 && abs(previous_score) < MATE_SCORE - MAX_PLY) {
+        alpha = previous_score - margin;
+        beta  = previous_score + margin;
+    }
+
+    search->root_depth = depth;
+    while (true) {
+        int score = negamax(search, root, depth, 0, alpha, beta, false);
+        if (search->stopped || (score > alpha && score < beta)) {
+            return score;
+        }
+
+        // The score is only a bound, so widen the window on that side
+        margin *= 4;
+        bool give_up = margin > 1000;
+        if (score <= alpha) {
+            alpha = give_up ? -SCORE_BOUND : score - margin;
+        } else {
+            beta = give_up ? SCORE_BOUND : score + margin;
+        }
+    }
 }
 
 SearchResult search_position(const Position* position, const SearchLimits* limits) {
@@ -419,12 +609,12 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
                 || asked_to_stop(&search))) {
             break;
         }
-        int score = negamax(&search, &root, depth, 0, -SCORE_BOUND, SCORE_BOUND);
+        int score = search_root(&search, &root, depth, result.score);
         if (search.stopped) {
             break; // Not every move was searched, so keep the result of the previous depth
         }
 
-        result.best_move = search.best_move;
+        result.best_move = search.pv_length[0] > 0 ? search.pv[0][0] : 0;
         result.score     = score;
         result.depth     = depth;
         result.nodes     = search.nodes;
@@ -437,7 +627,7 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
         if (result.best_move == 0) {
             break; // The game is over
         }
-        // Every line was searched this far, so a mate within `depth` plies is the fastest one
+        // No faster mate than one within `depth` plies is likely to be found by looking further
         if (abs(score) >= MATE_SCORE - depth) {
             break;
         }

@@ -235,7 +235,11 @@ void test_pruning_does_not_change_the_score(void) {
 
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
         for (int depth = 1; depth <= cases[i].max_depth; depth++) {
-            int score = search(cases[i].fen, depth).score;
+            TEST_ASSERT_TRUE_MESSAGE(position_from_fen(&position, cases[i].fen), cases[i].fen);
+            SearchLimits limits = { 0 };
+            limits.depth        = depth;
+            limits.full_width   = true;
+            int score           = search_position(&position, &limits).score;
             TEST_ASSERT_EQUAL_INT_MESSAGE(reference(&position, depth, 0), score, cases[i].fen);
         }
     }
@@ -263,6 +267,17 @@ void test_table_does_not_change_mates_and_saves_nodes(void) {
     TEST_ASSERT_LESS_THAN_UINT64(without.nodes / 2, with.nodes);
 
     table_destroy(table);
+}
+
+void test_losing_captures_do_not_hide_winning_ones(void) {
+    // The rook on d8 is defended once and attacked twice, so the exchange wins a rook
+    SearchResult result = search("3r2k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1", 1);
+    check_move(SQUARE('d', 2), SQUARE('d', 8), result.best_move);
+}
+
+void test_wins_by_zugzwang(void) {
+    // Black's king steps aside, and white's has to leave the pawn's path
+    TEST_ASSERT_GREATER_THAN_INT(500, search("8/8/8/8/8/3k4/3p4/3K4 b - - 0 1", 8).score);
 }
 
 static bool stop_at_once(void* context) { return true; }
