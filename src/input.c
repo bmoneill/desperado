@@ -19,9 +19,14 @@ static bool   overlong    = false; // The rest of the current line is to be disc
 // Whether reading would return at once
 static bool is_input_waiting(void) {
 #ifdef _WIN32
-    // Only works for pipes, which is what GUIs use. Otherwise input is read between searches.
+    HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
+    if (GetFileType(input) == FILE_TYPE_DISK) {
+        return true; // Reading a file never blocks
+    }
+
+    // Only works for pipes, which is what GUIs use. A console is only read between searches.
     DWORD available = 0;
-    if (!PeekNamedPipe(GetStdHandle(STD_INPUT_HANDLE), NULL, 0, NULL, &available, NULL)) {
+    if (!PeekNamedPipe(input, NULL, 0, NULL, &available, NULL)) {
         return GetLastError() == ERROR_BROKEN_PIPE; // Reading reports the end of the input
     }
     return available > 0;
