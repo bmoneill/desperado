@@ -11,7 +11,7 @@
 #include <unistd.h>
 #endif
 
-static char   buffer[8192];
+static char   buffer[4 * INPUT_LINE_SIZE];
 static size_t length      = 0;
 static bool   end_of_file = false;
 static bool   overlong    = false; // The rest of the current line is to be discarded
@@ -21,8 +21,10 @@ static bool is_input_waiting(void) {
 #ifdef _WIN32
     // Only works for pipes, which is what GUIs use. Otherwise input is read between searches.
     DWORD available = 0;
-    return PeekNamedPipe(GetStdHandle(STD_INPUT_HANDLE), NULL, 0, NULL, &available, NULL)
-           && available > 0;
+    if (!PeekNamedPipe(GetStdHandle(STD_INPUT_HANDLE), NULL, 0, NULL, &available, NULL)) {
+        return GetLastError() == ERROR_BROKEN_PIPE; // Reading reports the end of the input
+    }
+    return available > 0;
 #else
     fd_set set;
     FD_ZERO(&set);
@@ -105,7 +107,7 @@ void input_remove_line(int index) {
     }
 }
 
-bool input_read_line(char line[INPUT_LINE_SIZE]) {
+bool input_wait_for_line(char line[INPUT_LINE_SIZE]) {
     while (!input_peek_line(0, line)) {
         if (end_of_file) {
             return false;
@@ -116,9 +118,18 @@ bool input_read_line(char line[INPUT_LINE_SIZE]) {
         }
         fill_buffer();
     }
+    return true;
+}
+
+bool input_read_line(char line[INPUT_LINE_SIZE]) {
+    if (!input_wait_for_line(line)) {
+        return false;
+    }
     input_remove_line(0);
     return true;
 }
+
+bool input_has_ended(void) { return end_of_file; }
 
 void input_poll(void) {
     while (!end_of_file && length < sizeof(buffer) && is_input_waiting()) {

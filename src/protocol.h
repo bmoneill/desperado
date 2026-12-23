@@ -1,0 +1,37 @@
+#ifndef DESPERADO_PROTOCOL_H
+#define DESPERADO_PROTOCOL_H
+
+#include "notation.h"
+#include "search.h"
+
+#include <stdint.h>
+
+/** What the UCI and XBoard front ends have in common */
+
+/** Time set aside for a move to reach the GUI */
+#define OVERHEAD_MS 50
+
+/**
+ * Writes one line to standard output, and flushes it so that the GUI sees it at once.
+ */
+void send_line(const char* format, ...);
+
+/** A buffer of this size holds any line written by pv_to_text, including the terminator */
+#define PV_TEXT_SIZE (MAX_PLY * MOVE_TEXT_SIZE + 1)
+
+/**
+ * Writes the best line of `result` in coordinate notation, with a space before each move.
+ */
+void pv_to_text(const SearchResult* result, char text[PV_TEXT_SIZE]);
+
+/**
+ * Decides how long to think about the next move.
+ *
+ * @param time_left_ms what is left on the engine's clock.
+ * @param increment_ms added to the clock after each move.
+ * @param moves_left moves until more time is added, or 0 if the time is for the whole game.
+ * @return the milliseconds to think for, which is never 0, as that means no limit to search.
+ */
+uint64_t allot_time_ms(long time_left_ms, long increment_ms, long moves_left);
+
+#endif

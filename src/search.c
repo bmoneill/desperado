@@ -6,6 +6,7 @@
 #include <limits.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <string.h>
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -27,6 +28,10 @@ typedef struct {
     Move     first_move; // Searched first at the root
     Move     best_move; // At the root
 
+    // The best line found from each ply on. Row `ply` is only valid up to pv_length[ply].
+    Move                pv[MAX_PLY + 1][MAX_PLY];
+    int                 pv_length[MAX_PLY + 1];
+
     const SearchLimits* limits;
     uint64_t            start_ms;
     bool                interruptible; // False during depth 1
@@ -43,8 +48,8 @@ static uint64_t now_ms(void) {
 #endif
 }
 
-static bool out_of_time(const Search* search) {
-    return search->limits->time_ms != 0 && now_ms() - search->start_ms >= search->limits->time_ms;
+static bool has_passed(const Search* search, uint64_t limit_ms) {
+    return limit_ms != 0 && now_ms() - search->start_ms >= limit_ms;
 }
 
 static bool asked_to_stop(const Search* search) {
@@ -57,7 +62,7 @@ static bool visit_node(Search* search) {
     if (search->node_limit != 0 && search->nodes >= search->node_limit) {
         search->stopped = true;
     } else if (search->interruptible && search->nodes % CHECK_INTERVAL == 0
-               && (out_of_time(search) || asked_to_stop(search))) {
+               && (has_passed(search, search->limits->time_ms) || asked_to_stop(search))) {
         search->stopped = true;
     } else {
         search->nodes++;
@@ -111,6 +116,17 @@ static Move pick_move(Move* moves, int* priorities, int count, int index) {
     moves[index]      = move;
     priorities[index] = priority;
     return move;
+}
+
+// Makes the best line at `ply` start with `move`, followed by the best line of the next ply
+static void update_pv(Search* search, int ply, Move move) {
+    int length = search->pv_length[ply + 1];
+    if (length > MAX_PLY - 1) {
+        length = MAX_PLY - 1;
+    }
+    search->pv[ply][0] = move;
+    memcpy(&search->pv[ply][1], search->pv[ply + 1], (size_t) length * sizeof(Move));
+    search->pv_length[ply] = length + 1;
 }
 
 // Like negamax, but only follows captures, promotions and replies to check, until the position is
@@ -171,6 +187,7 @@ static int quiescence(Search* search, Position* position, int ply, int alpha, in
 // Returns the score of `position` from the side to move's perspective. It is exact if it is between
 // `alpha` and `beta`, and otherwise only a bound.
 static int negamax(Search* search, Position* position, int depth, int ply, int alpha, int beta) {
+    search->pv_length[ply] = 0;
     if (depth <= 0 || ply >= MAX_PLY) {
         return quiescence(search, position, ply, alpha, beta);
     }
@@ -213,6 +230,7 @@ static int negamax(Search* search, Position* position, int depth, int ply, int a
         }
         if (score > alpha) {
             alpha = score;
+            update_pv(search, ply, move);
         }
         if (alpha >= beta) {
             break; // The opponent has a better option earlier, and will not allow this position
@@ -241,7 +259,9 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
         search.first_move = result.best_move;
         // A short search may never reach a check inside the tree, so also check between depths
         search.interruptible = depth > 1;
-        if (search.interruptible && (out_of_time(&search) || asked_to_stop(&search))) {
+        if (search.interruptible
+            && (has_passed(&search, limits->time_ms) || has_passed(&search, limits->soft_time_ms)
+                || asked_to_stop(&search))) {
             break;
         }
         int score = negamax(&search, &root, depth, 0, -SCORE_BOUND, SCORE_BOUND);
@@ -253,6 +273,8 @@ SearchResult search_position(const Position* position, const SearchLimits* limit
         result.score     = score;
         result.depth     = depth;
         result.nodes     = search.nodes;
+        result.pv_length = search.pv_length[0];
+        memcpy(result.pv, search.pv[0], sizeof(result.pv));
         if (limits->on_depth != NULL) {
             limits->on_depth(&result, now_ms() - search.start_ms, limits->context);
         }
