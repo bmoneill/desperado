@@ -84,10 +84,32 @@ Data Fields</h2></td></tr>
 <tr class="separator:a7044bb861ba6155b64bc4ab53cd89a9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a80b0d26269baa66d6018dd1a774e3fd9"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSearchLimits.html#a80b0d26269baa66d6018dd1a774e3fd9">nodes</a></td></tr>
 <tr class="separator:a80b0d26269baa66d6018dd1a774e3fd9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae5f2d0ff15db352924347e497f42534e"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSearchLimits.html#ae5f2d0ff15db352924347e497f42534e">time_ms</a></td></tr>
+<tr class="separator:ae5f2d0ff15db352924347e497f42534e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5aadb8f127280c8c90e1bd7c3556f595"><td class="memItemLeft" align="right" valign="top">bool(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSearchLimits.html#a5aadb8f127280c8c90e1bd7c3556f595">should_stop</a> )(void *<a class="el" href="structSearchLimits.html#a46b8434a3fcc0593a75695a9ff108b74">context</a>)</td></tr>
+<tr class="separator:a5aadb8f127280c8c90e1bd7c3556f595"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8f7883b42f0fb4039ffc4f5175061823"><td class="memItemLeft" align="right" valign="top">void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSearchLimits.html#a8f7883b42f0fb4039ffc4f5175061823">on_depth</a> )(const <a class="el" href="structSearchResult.html">SearchResult</a> *result, uint64_t elapsed_ms, void *<a class="el" href="structSearchLimits.html#a46b8434a3fcc0593a75695a9ff108b74">context</a>)</td></tr>
+<tr class="separator:a8f7883b42f0fb4039ffc4f5175061823"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a46b8434a3fcc0593a75695a9ff108b74"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSearchLimits.html#a46b8434a3fcc0593a75695a9ff108b74">context</a></td></tr>
+<tr class="separator:a46b8434a3fcc0593a75695a9ff108b74"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>When to stop searching. A limit of 0 is no limit, but at least one of them should be set. </p>
+<div class="textblock"><p>When to stop searching. A limit of 0 is no limit, but at least one of depth, nodes, time_ms and should_stop should be set. Depth 1 is always completed, whatever the other limits say. </p>
 </div><h2 class="groupheader">Field Documentation</h2>
+<a id="a46b8434a3fcc0593a75695a9ff108b74" name="a46b8434a3fcc0593a75695a9ff108b74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a46b8434a3fcc0593a75695a9ff108b74">&#9670;&#160;</a></span>context</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void* SearchLimits::context</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a7044bb861ba6155b64bc4ab53cd89a9d" name="a7044bb861ba6155b64bc4ab53cd89a9d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7044bb861ba6155b64bc4ab53cd89a9d">&#9670;&#160;</a></span>depth</h2>
 
@@ -110,6 +132,48 @@ Data Fields</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">uint64_t SearchLimits::nodes</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8f7883b42f0fb4039ffc4f5175061823" name="a8f7883b42f0fb4039ffc4f5175061823"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f7883b42f0fb4039ffc4f5175061823">&#9670;&#160;</a></span>on_depth</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void(* SearchLimits::on_depth) (const <a class="el" href="structSearchResult.html">SearchResult</a> *result, uint64_t elapsed_ms, void *<a class="el" href="structSearchLimits.html#a46b8434a3fcc0593a75695a9ff108b74">context</a>)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5aadb8f127280c8c90e1bd7c3556f595" name="a5aadb8f127280c8c90e1bd7c3556f595"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5aadb8f127280c8c90e1bd7c3556f595">&#9670;&#160;</a></span>should_stop</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool(* SearchLimits::should_stop) (void *<a class="el" href="structSearchLimits.html#a46b8434a3fcc0593a75695a9ff108b74">context</a>)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae5f2d0ff15db352924347e497f42534e" name="ae5f2d0ff15db352924347e497f42534e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae5f2d0ff15db352924347e497f42534e">&#9670;&#160;</a></span>time_ms</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t SearchLimits::time_ms</td>
         </tr>
       </table>
 </div><div class="memdoc">

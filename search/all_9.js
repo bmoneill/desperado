@@ -1,12 +1,8 @@
 var searchData=
 [
-  ['main_0',['main',['../main_8c.html#a0ddf1224851353fc92bfbff6f499fa97',1,'main.c']]],
-  ['main_2ec_1',['main.c',['../main_8c.html',1,'']]],
-  ['mate_5fscore_2',['MATE_SCORE',['../search_8h.html#a8d9895fbbd3a293b00425f34a9d5f14a',1,'search.h']]],
-  ['max_5fmoves_3',['MAX_MOVES',['../movement_8h.html#afe0c4249f8b5f7d5be976a330a3117d1',1,'movement.h']]],
-  ['max_5fphase_4',['MAX_PHASE',['../evaluation_8c.html#a15f996636bf968608c9c6214ffb050ba',1,'evaluation.c']]],
-  ['max_5fply_5',['MAX_PLY',['../search_8h.html#aafd045f3232c051cc6b016faf73838b1',1,'search.h']]],
-  ['move_6',['Move',['../position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1',1,'position.h']]],
-  ['movement_2ec_7',['movement.c',['../movement_8c.html',1,'']]],
-  ['movement_2eh_8',['movement.h',['../movement_8h.html',1,'']]]
+  ['king_0',['KING',['../position_8h.html#ade35c903123b92bed5cc7b84e6a1314ea157524408d6f0fc4b7dc5e52f3dd3b80',1,'position.h']]],
+  ['king_5fmoves_1',['king_moves',['../movement_8c.html#ae9ed4ef7455e522754725490d5ac4358',1,'king_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c'],['../movement_8h.html#ae9ed4ef7455e522754725490d5ac4358',1,'king_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c']]],
+  ['kingside_5fcastle_5fflag_2',['KINGSIDE_CASTLE_FLAG',['../position_8h.html#a94c7a5d97442c4cb028a89c900daf067',1,'position.h']]],
+  ['knight_3',['KNIGHT',['../position_8h.html#ade35c903123b92bed5cc7b84e6a1314ead4a86ac7d51335fcb5756203a88612d6',1,'position.h']]],
+  ['knight_5fmoves_4',['knight_moves',['../movement_8c.html#a78f85926cec11168307ad7540748a937',1,'knight_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c'],['../movement_8h.html#a78f85926cec11168307ad7540748a937',1,'knight_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c']]]
 ];

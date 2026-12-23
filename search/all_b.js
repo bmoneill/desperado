@@ -1,12 +1,18 @@
 var searchData=
 [
-  ['pawn_0',['PAWN',['../position_8h.html#ade35c903123b92bed5cc7b84e6a1314ea1f189a15a64c7c4a1553e876b56c6bf2',1,'position.h']]],
-  ['pawn_5fmoves_1',['pawn_moves',['../movement_8c.html#a064c8aa9215c79a16d20c47e47a7e827',1,'pawn_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c'],['../movement_8h.html#a064c8aa9215c79a16d20c47e47a7e827',1,'pawn_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c']]],
-  ['piece_2',['Piece',['../position_8h.html#ade35c903123b92bed5cc7b84e6a1314e',1,'position.h']]],
-  ['piece_5fat_3',['piece_at',['../movement_8c.html#aea4edeea439e806be2243ce06fcaafec',1,'piece_at(Position *position, uint64_t square, Color color):&#160;movement.c'],['../movement_8h.html#aea4edeea439e806be2243ce06fcaafec',1,'piece_at(Position *position, uint64_t square, Color color):&#160;movement.c']]],
-  ['position_4',['Position',['../structPosition.html',1,'']]],
-  ['position_2eh_5',['position.h',['../position_8h.html',1,'']]],
-  ['position_5ffrom_5ffen_6',['position_from_fen',['../fen_8c.html#a8a6ec6082658856145ddc7e230e7057a',1,'position_from_fen(Position *position, const char *fen):&#160;fen.c'],['../fen_8h.html#a8a6ec6082658856145ddc7e230e7057a',1,'position_from_fen(Position *position, const char *fen):&#160;fen.c']]],
-  ['position_5fto_5ffen_7',['position_to_fen',['../fen_8c.html#ace5ca0b3ab50947a37ae9da8dd7e22fe',1,'position_to_fen(const Position *position, char *buffer, size_t size):&#160;fen.c'],['../fen_8h.html#ace5ca0b3ab50947a37ae9da8dd7e22fe',1,'position_to_fen(const Position *position, char *buffer, size_t size):&#160;fen.c']]],
-  ['promotion_5fflag_8',['PROMOTION_FLAG',['../position_8h.html#a6b2e76b7a1cc21a6db3f1db261c5a338',1,'position.h']]]
+  ['main_0',['main',['../main_8c.html#a0ddf1224851353fc92bfbff6f499fa97',1,'main.c']]],
+  ['main_2ec_1',['main.c',['../main_8c.html',1,'']]],
+  ['mate_5fscore_2',['MATE_SCORE',['../search_8h.html#a8d9895fbbd3a293b00425f34a9d5f14a',1,'search.h']]],
+  ['max_5fmoves_3',['MAX_MOVES',['../movement_8h.html#afe0c4249f8b5f7d5be976a330a3117d1',1,'movement.h']]],
+  ['max_5fphase_4',['MAX_PHASE',['../evaluation_8c.html#a15f996636bf968608c9c6214ffb050ba',1,'evaluation.c']]],
+  ['max_5fply_5',['MAX_PLY',['../search_8h.html#aafd045f3232c051cc6b016faf73838b1',1,'search.h']]],
+  ['move_6',['Move',['../position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1',1,'position.h']]],
+  ['move_5ffrom_5ftext_7',['move_from_text',['../notation_8c.html#aeefe7ebe11af0d45eec0d2d8efa219af',1,'move_from_text(const Position *position, const char *text):&#160;notation.c'],['../notation_8h.html#aeefe7ebe11af0d45eec0d2d8efa219af',1,'move_from_text(const Position *position, const char *text):&#160;notation.c']]],
+  ['move_5fnow_8',['move_now',['../structEngine.html#a76cb3d1b706e9e759bbdd85019348bb5',1,'Engine']]],
+  ['move_5fseconds_9',['move_seconds',['../structEngine.html#a2e0d2437bbe74094f8172a6bb7406a51',1,'Engine']]],
+  ['move_5ftext_5fsize_10',['MOVE_TEXT_SIZE',['../notation_8h.html#a31471c95f76d0c51c11bb0c445ff004c',1,'notation.h']]],
+  ['move_5fto_5ftext_11',['move_to_text',['../notation_8h.html#a52fb8ee5004b64191672ea317fac4542',1,'move_to_text(Move move, char text[MOVE_TEXT_SIZE]):&#160;notation.c'],['../notation_8c.html#a52fb8ee5004b64191672ea317fac4542',1,'move_to_text(Move move, char text[MOVE_TEXT_SIZE]):&#160;notation.c']]],
+  ['movement_2ec_12',['movement.c',['../movement_8c.html',1,'']]],
+  ['movement_2eh_13',['movement.h',['../movement_8h.html',1,'']]],
+  ['moves_5fper_5fsession_14',['moves_per_session',['../structEngine.html#a56cf8ed7371dbe8525130a0dae0b123b',1,'Engine']]]
 ];

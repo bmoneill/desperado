@@ -1,6 +1,10 @@
 var searchData=
 [
-  ['depth_0',['depth',['../structSearchLimits.html#a7044bb861ba6155b64bc4ab53cd89a9d',1,'SearchLimits::depth()'],['../structSearchResult.html#a6e98dd3a3755ae74687478d52c2ac93e',1,'SearchResult::depth()']]],
-  ['desperado_1',['desperado',['../index.html',1,'']]],
-  ['double_5fpawn_5fpush_5fflag_2',['DOUBLE_PAWN_PUSH_FLAG',['../position_8h.html#a230f8089a13350016caf88ec751ee4f8',1,'position.h']]]
+  ['can_5fcastle_0',['can_castle',['../movement_8c.html#a01bf6af1148694acbcbe5cdc1a222e4e',1,'can_castle(Position *position, Color to_move, bool kingside):&#160;movement.c'],['../movement_8h.html#a01bf6af1148694acbcbe5cdc1a222e4e',1,'can_castle(Position *position, Color to_move, bool kingside):&#160;movement.c']]],
+  ['capture_5fflag_1',['CAPTURE_FLAG',['../position_8h.html#a174e63f74e6ebd92dfadef0a42f18da4',1,'position.h']]],
+  ['check_5fflag_2',['CHECK_FLAG',['../position_8h.html#a0f7acc74c19aae06b2660930058e798d',1,'position.h']]],
+  ['check_5finterval_3',['CHECK_INTERVAL',['../search_8c.html#a9a0ad39cc5436a5f75a4763bcfd12284',1,'search.c']]],
+  ['checkmate_5fflag_4',['CHECKMATE_FLAG',['../position_8h.html#a52af1cb3ccd13a20ef2fa44c83288b3f',1,'position.h']]],
+  ['color_5',['Color',['../position_8h.html#ab87bacfdad76e61b9412d7124be44c1c',1,'position.h']]],
+  ['context_6',['context',['../structSearchLimits.html#a46b8434a3fcc0593a75695a9ff108b74',1,'SearchLimits']]]
 ];

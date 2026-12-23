@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['queen_0',['QUEEN',['../position_8h.html#ade35c903123b92bed5cc7b84e6a1314ea58561257be7e2f96f82c0fdb51d7f964',1,'position.h']]],
-  ['queen_5fmoves_1',['queen_moves',['../movement_8c.html#ad6598c7b8845364c95e26fb0ae9f8974',1,'queen_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c'],['../movement_8h.html#ad6598c7b8845364c95e26fb0ae9f8974',1,'queen_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c']]],
-  ['queenside_5fcastle_5fflag_2',['QUEENSIDE_CASTLE_FLAG',['../position_8h.html#a9b6b25e6ebae8f67e8a235551286c55b',1,'position.h']]]
+  ['node_5flimit_0',['node_limit',['../structSearch.html#a4040116aca945295f9df4d896e538741',1,'Search']]],
+  ['nodes_1',['nodes',['../structSearch.html#aaa66558dfba369982410f9a8d18b9739',1,'Search::nodes()'],['../structSearchResult.html#a50d4cafcc67b13e99684ab95d598e259',1,'SearchResult::nodes()'],['../structSearchLimits.html#a80b0d26269baa66d6018dd1a774e3fd9',1,'SearchLimits::nodes()']]],
+  ['notation_2ec_2',['notation.c',['../notation_8c.html',1,'']]],
+  ['notation_2eh_3',['notation.h',['../notation_8h.html',1,'']]]
 ];
