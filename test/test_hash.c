@@ -74,3 +74,10 @@ void test_en_passant_only_counts_if_a_pawn_can_capture(void) {
     without         = play("4k3/8/8/8/3pP3/8/8/4K3 b - - 0 1", "");
     TEST_ASSERT_NOT_EQUAL(0, without.key ^ useful.key);
 }
+
+void test_en_passant_does_not_count_if_it_exposes_the_king(void) {
+    // The pawn on e5 is pinned by the rook, so it cannot take d6
+    Position pinned  = play("k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", "");
+    Position without = play("k3r3/8/8/3pP3/8/8/8/4K3 w - - 0 1", "");
+    TEST_ASSERT_EQUAL_HEX64(without.key, pinned.key);
+}

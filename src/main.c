@@ -10,7 +10,15 @@
 // GUIs announce the protocol they speak with the first line
 static bool is_uci_gui(void) {
     char line[INPUT_LINE_SIZE];
-    return input_wait_for_line(line) && strcmp(line, "uci") == 0;
+    while (input_wait_for_line(line)) {
+        const char* command = line + strspn(line, " \t");
+        if (*command != '\0') {
+            size_t size = strcspn(command, " \t");
+            return size == 3 && strncmp(command, "uci", size) == 0;
+        }
+        input_remove_line(0);
+    }
+    return false;
 }
 
 int main(int argc, char* argv[]) {

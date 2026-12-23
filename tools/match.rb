@@ -40,16 +40,47 @@ class Engine
     reply = wait_for('bestmove', limit_seconds)
     elapsed = now_ms - start
     @slowest_ms = [@slowest_ms, elapsed].max
-    [reply.split[1], elapsed]
+    move = reply.split[1]
+    raise EngineError, "#{name} sent bestmove without a move" if move.nil?
+
+    [move, elapsed]
   end
 
   def quit
     send_line('quit')
+    status = wait_for_exit(STARTUP_SECONDS)
+    raise EngineError, "#{name} did not exit after quit" if status.nil?
+    raise EngineError, "#{name} exited with #{status.exitstatus}" unless status.success?
+  end
+
+  # Ends the process if it is still running
+  def kill
+    return if @io.closed?
+
+    begin
+      Process.kill(:KILL, @io.pid)
+    rescue Errno::ESRCH
+      # It has already exited
+    end
     @io.close
-    raise EngineError, "#{name} exited with #{$?.exitstatus}" unless $?.success?
   end
 
   private
+
+  # Returns the exit status, or nil if the process was still running after `seconds`
+  def wait_for_exit(seconds)
+    deadline = now_ms + seconds * 1000
+    while now_ms < deadline
+      _, status = Process.wait2(@io.pid, Process::WNOHANG)
+      if status
+        @io.close
+        return status
+      end
+      sleep 0.01
+    end
+    kill
+    nil
+  end
 
   def now_ms
     Process.clock_gettime(Process::CLOCK_MONOTONIC, :float_millisecond)
@@ -183,7 +214,8 @@ failure = nil
 threads = Array.new(config[:concurrency]) do
   Thread.new do
     referee = Referee.new(config[:referee])
-    engines = [0, 1].map { |i| Engine.new("engine #{i + 1}", [commands[i]], config[:options][i]) }
+    engines = []
+    2.times { |i| engines << Engine.new("engine #{i + 1}", [commands[i]], config[:options][i]) }
     until failure
       game = begin
         queue.pop(true)
@@ -203,6 +235,8 @@ threads = Array.new(config[:concurrency]) do
     referee.close
   rescue EngineError => e
     failure = e.message
+  ensure
+    engines&.each(&:kill)
   end
 end
 threads.each(&:join)
