@@ -39,17 +39,17 @@ int generate_legal_captures(const Position* position, Move moves[MAX_MOVES]);
 // ignores checks and pins, but considers captures and promotions.
 // The exception is castling, which king_moves only generates when can_castle allows it
 void bishop_moves(
-    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
+    const Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 void king_moves(
-    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
+    const Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 void knight_moves(
-    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
+    const Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 void pawn_moves(
-    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
+    const Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 void queen_moves(
-    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
+    const Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 void rook_moves(
-    Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
+    const Position* position, Color to_move, uint64_t from_square, Move* moves, int* move_count);
 
 /**
  * Applies `move` to `position` for the side to move.
@@ -61,21 +61,21 @@ void rook_moves(
 void execute_move(Position* position, Move move);
 
 // Considers castling rights and whether the king is in or moves through check to castle
-bool can_castle(Position* position, Color to_move, bool kingside);
+bool can_castle(const Position* position, Color to_move, bool kingside);
 
-int  is_square_attacked(Position* position, Color attacker, uint64_t square);
-bool is_in_check(Position* position, Color to_move);
+int  is_square_attacked(const Position* position, Color attacker, uint64_t square);
+bool is_in_check(const Position* position, Color to_move);
 // Both are false unless it is `to_move`'s turn
-bool is_checkmate(Position* position, Color to_move);
-bool is_stalemate(Position* position, Color to_move);
+bool is_checkmate(const Position* position, Color to_move);
+bool is_stalemate(const Position* position, Color to_move);
 /**
  * Whether neither side has enough pieces to ever give checkmate: no more than a single knight or
  * bishop, or only bishops that all stand on squares of the same color.
  */
 bool  is_insufficient_material(const Position* position);
-bool  is_square_empty(Position* position, uint64_t square);
+bool  is_square_empty(const Position* position, uint64_t square);
 
-Color square_occupied_by(Position* position, uint64_t square);
-Piece piece_at(Position* position, uint64_t square, Color color);
+Color square_occupied_by(const Position* position, uint64_t square);
+Piece piece_at(const Position* position, uint64_t square, Color color);
 
 #endif
