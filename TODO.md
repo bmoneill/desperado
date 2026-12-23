@@ -36,14 +36,14 @@ and promotion), attack and check detection, side to move.
 
 - [x] **Evaluation**: material plus piece-square tables, with separate middlegame and endgame scores,
       from the side to move's perspective.
-- [ ] **Search**: negamax with alpha-beta pruning.
-- [ ] **Mate scores**: prefer faster mates, and score stalemate as a draw.
-- [ ] **Quiescence search**: keep searching captures at the end of a line, so that the engine does not
+- [x] **Search**: negamax with alpha-beta pruning.
+- [x] **Mate scores**: prefer faster mates, and score stalemate as a draw.
+- [x] **Quiescence search**: keep searching captures at the end of a line, so that the engine does not
       stop in the middle of an exchange and misjudge it.
-- [ ] **Move ordering**: try captures first, most valuable victim by least valuable attacker.
-- [ ] **Iterative deepening**: search one ply deeper at a time, so there is always a best move ready
+- [x] **Move ordering**: try captures first, most valuable victim by least valuable attacker.
+- [x] **Iterative deepening**: search one ply deeper at a time, so there is always a best move ready
       when time runs out.
-- [ ] **Search tests**: find mate in one and mate in two, and win a hanging piece.
+- [x] **Search tests**: find mate in one and mate in two, and win a hanging piece.
 
 ## 3. Play through a chess GUI (UCI)
 
