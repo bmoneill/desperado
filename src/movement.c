@@ -1,5 +1,7 @@
 #include "movement.h"
 
+#include "hash.h"
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -80,6 +82,8 @@ void execute_move(Position* position, Move move) {
     uint64_t to       = (move >> 6) & 0x3F;
     Piece    piece    = piece_at(position, from, to_move);
 
+    position->key ^= hash_state(position);
+
     // An en passant capture takes the pawn behind the target square
     uint64_t capture_square = to;
     if (move & EN_PASSANT_FLAG) {
@@ -90,6 +94,7 @@ void execute_move(Position* position, Move move) {
     for (Piece captured = PAWN; captured <= KING; captured++) {
         if (BITBOARD(position, opponent, captured) & (1ULL << capture_square)) {
             BITBOARD(position, opponent, captured) &= ~(1ULL << capture_square);
+            position->key ^= hash_piece(opponent, captured, capture_square);
             capture = true;
         }
     }
@@ -100,12 +105,15 @@ void execute_move(Position* position, Move move) {
     }
     BITBOARD(position, to_move, piece) &= ~(1ULL << from);
     BITBOARD(position, to_move, placed) |= 1ULL << to;
+    position->key ^= hash_piece(to_move, piece, from) ^ hash_piece(to_move, placed, to);
 
     // Castling also moves the rook, to the square the king passed over
-    if (move & KINGSIDE_CASTLE_FLAG) {
-        BITBOARD(position, to_move, ROOK) ^= (1ULL << (from + 3)) | (1ULL << (from + 1));
-    } else if (move & QUEENSIDE_CASTLE_FLAG) {
-        BITBOARD(position, to_move, ROOK) ^= (1ULL << (from - 4)) | (1ULL << (from - 1));
+    if (move & (KINGSIDE_CASTLE_FLAG | QUEENSIDE_CASTLE_FLAG)) {
+        bool     kingside  = (move & KINGSIDE_CASTLE_FLAG) != 0;
+        uint64_t rook_from = kingside ? from + 3 : from - 4;
+        uint64_t rook_to   = kingside ? from + 1 : from - 1;
+        BITBOARD(position, to_move, ROOK) ^= (1ULL << rook_from) | (1ULL << rook_to);
+        position->key ^= hash_piece(to_move, ROOK, rook_from) ^ hash_piece(to_move, ROOK, rook_to);
     }
 
     position->state_flags &= ~lost_castling_rights(from);
@@ -129,6 +137,7 @@ void execute_move(Position* position, Move move) {
         position->fullmove_number++;
     }
     position->state_flags ^= BLACK_TO_MOVE_FLAG;
+    position->key ^= hash_state(position);
 }
 
 // ===============================

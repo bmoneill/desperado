@@ -35,6 +35,8 @@ typedef struct {
 
     uint16_t halfmove_clock; // Plies since the last capture or pawn move
     uint16_t fullmove_number; // Starts at 1 and increases after each black move
+
+    uint64_t key; // Hash of the above except for the counters, see hash.h
 } Position;
 
 #define EN_PASSANT_FILE_MASK       0xF

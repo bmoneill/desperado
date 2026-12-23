@@ -34,6 +34,7 @@ add_desperado_test(perft)
 add_desperado_test(evaluation)
 add_desperado_test(search)
 add_desperado_test(notation)
+add_desperado_test(hash)
 
 # Runs the executable on the scripted session in ${name}_session.txt
 function(add_session_test name)
