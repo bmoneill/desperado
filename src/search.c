@@ -17,6 +17,10 @@
 // The clock and should_stop are checked once in this many nodes
 #define CHECK_INTERVAL 1024
 
+// Depth 1 may visit this many nodes whatever the limits are, so that every move gets a first look. That
+// takes a few milliseconds. Ordinary positions need far less, but many queens can take millions.
+#define MIN_NODES 10000
+
 #define HELPER_STACK_SIZE (8 * 1024 * 1024)
 
 // Priorities for move ordering, from first to last: the best move from an earlier search, captures and
@@ -35,6 +39,7 @@
 typedef struct {
     uint64_t nodes;
     uint64_t node_limit; // 0 if there is none
+    uint64_t min_nodes; // No limit applies before this many
     bool     stopped; // Once this is set, the scores are meaningless and the search has to unwind
     Move     first_move; // Searched first at the root
     int      root_depth; // The depth being searched
@@ -54,7 +59,6 @@ typedef struct {
 
     const SearchLimits* limits;
     uint64_t            start_ms;
-    bool                interruptible; // False during depth 1
 } Search;
 
 // What the main search and its helpers tell each other, other than through the table
@@ -82,9 +86,11 @@ static bool asked_to_stop(const Search* search) {
 
 // Counts a node, and returns whether to stop searching
 static bool visit_node(Search* search) {
-    if (search->node_limit != 0 && search->nodes >= search->node_limit) {
+    if (search->nodes < search->min_nodes) {
+        search->nodes++;
+    } else if (search->node_limit != 0 && search->nodes >= search->node_limit) {
         search->stopped = true;
-    } else if (search->interruptible && search->nodes % CHECK_INTERVAL == 0
+    } else if (search->nodes % CHECK_INTERVAL == 0
                && (has_passed(search, search->limits->time_ms) || asked_to_stop(search))) {
         search->stopped = true;
     } else {
@@ -556,6 +562,11 @@ static int negamax(Search*   search,
         Move     move = pick_move(moves, priorities, count, i);
         Position next = *position;
         execute_move(&next, move);
+        if (ply == 0 && i == 0) {
+            // Something to play if the search is stopped before it is done with any move
+            search->pv[0][0]     = move;
+            search->pv_length[0] = 1;
+        }
 
         int score;
         if (i == 0) {
@@ -662,23 +673,29 @@ static SearchResult deepen(Search* search, Position* root, int first_depth, cons
 
     // A drawn position still gets a best move, as the game may go on until a player claims the draw
     search->keys[search->root_index] = root->key;
-    bool drawn = is_draw(search, root, 0, is_in_check(root, SIDE_TO_MOVE(root)));
-    int  score = 0; // Of the last depth, to aim the next one
+    bool drawn         = is_draw(search, root, 0, is_in_check(root, SIDE_TO_MOVE(root)));
+    int  score         = 0; // Of the last depth, to aim the next one
 
+    search->node_limit = limits->nodes;
     for (int depth = first_depth; depth <= max_depth; depth++) {
-        // Without a limit for depth 1, there is always a move to return
-        search->node_limit = (depth == 1) ? 0 : limits->nodes;
+        search->min_nodes  = (depth == 1) ? MIN_NODES : 0;
         search->first_move = result.best_move;
         // A short search may never reach a check inside the tree, so also check between depths
-        search->interruptible = depth > 1;
-        if (search->interruptible
+        if (depth > 1
             && (has_passed(search, limits->time_ms) || has_passed(search, limits->soft_time_ms)
                 || asked_to_stop(search))) {
             break;
         }
         score = search_root(search, root, depth, score);
         if (search->stopped) {
-            break; // Not every move was searched, so keep the result of the previous depth
+            // Not every move was searched, so keep the result of the previous depth. If there is none,
+            // the best move so far has to do.
+            if (result.depth == 0 && search->pv_length[0] > 0) {
+                result.best_move = search->pv[0][0];
+                result.pv_length = search->pv_length[0];
+                memcpy(result.pv, search->pv[0], sizeof(result.pv));
+            }
+            break;
         }
 
         result.best_move = search->pv_length[0] > 0 ? search->pv[0][0] : 0;

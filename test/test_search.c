@@ -329,6 +329,40 @@ void        test_being_asked_to_stop_still_returns_a_move(void) {
     TEST_ASSERT_NOT_EQUAL(0, result.best_move);
 }
 
+// Captures alone would take more than a million nodes here
+#define MANY_QUEENS "3r4/P4knb/Q1n4p/4Pr2/1bpP2p1/2B1Rp2/B2KNNp1/q5QR w - - 0 66"
+
+static void check_cut_short(const SearchLimits* limits) {
+    TEST_ASSERT_TRUE(position_from_fen(&position, MANY_QUEENS));
+    SearchResult result = search_position(&position, limits);
+    TEST_ASSERT_LESS_THAN_UINT64(200000, result.nodes);
+    TEST_ASSERT_EQUAL_INT(0, result.depth);
+
+    Move moves[MAX_MOVES];
+    int  count = generate_legal_moves(&position, moves);
+    bool found = false;
+    for (int i = 0; i < count; i++) {
+        found = found || moves[i] == result.best_move;
+    }
+    TEST_ASSERT_TRUE(found);
+    TEST_ASSERT_GREATER_THAN_INT(0, result.pv_length);
+    TEST_ASSERT_EQUAL_UINT32(result.best_move, result.pv[0]);
+}
+
+void test_limits_apply_to_depth_1(void) {
+    SearchLimits nodes = { 0 };
+    nodes.nodes        = 100;
+    check_cut_short(&nodes);
+
+    SearchLimits time = { 0 };
+    time.time_ms      = 1;
+    check_cut_short(&time);
+
+    SearchLimits stop = { 0 };
+    stop.should_stop  = stop_at_once;
+    check_cut_short(&stop);
+}
+
 void test_stops_when_out_of_time(void) {
     TEST_ASSERT_TRUE(position_from_fen(&position, KIWIPETE));
     SearchLimits limits = { 0 };

@@ -57,6 +57,11 @@ if(TARGET desperado_cli)
   add_session_test(uci)
   add_session_test(terminal play)
 
+  # Sends commands one at a time, to check that each is answered, and soon enough
+  add_test(NAME replies
+      COMMAND ruby ${CMAKE_CURRENT_SOURCE_DIR}/test_replies.rb $<TARGET_FILE:desperado_cli>)
+  set_tests_properties(replies PROPERTIES TIMEOUT 120)
+
   # Plays full games against itself, checking for illegal moves, crashes and losses on time. The
   # margin is generous since CI machines may be busy.
   add_test(NAME full_game
