@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['halfmove_5fclock_0',['halfmove_clock',['../structPosition.html#a9a023fba7053c53a9a9981ad685a2bb6',1,'Position']]],
-  ['history_1',['history',['../structEngine.html#a3d422aa574b0658ac33b3bec09d363ae',1,'Engine']]],
-  ['history_5fcount_2',['history_count',['../structEngine.html#a11234862441ab9c51d911a50e0ba2107',1,'Engine']]],
-  ['history_5fsize_3',['HISTORY_SIZE',['../xboard_8c.html#a43034bdd0ae7c6267b05ff35ae97cddf',1,'xboard.c']]]
+  ['game_0',['Game',['../structGame.html',1,'']]],
+  ['generate_5flegal_5fcaptures_1',['generate_legal_captures',['../movement_8c.html#ac01bf3121d3e83636e2479319c797664',1,'generate_legal_captures(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c'],['../movement_8h.html#ac01bf3121d3e83636e2479319c797664',1,'generate_legal_captures(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c']]],
+  ['generate_5flegal_5fmoves_2',['generate_legal_moves',['../movement_8c.html#a1a81748c1ae2adc2562a6dba30d77a81',1,'generate_legal_moves(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c'],['../movement_8h.html#a1a81748c1ae2adc2562a6dba30d77a81',1,'generate_legal_moves(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c']]],
+  ['generation_3',['generation',['../structTranspositionTable.html#a5b2a078f2841fdff8b67ae2d8277c1fc',1,'TranspositionTable']]]
 ];

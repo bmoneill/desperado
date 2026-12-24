@@ -98,36 +98,42 @@ Functions</h2></td></tr>
 <tr class="separator:a1a81748c1ae2adc2562a6dba30d77a81"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac01bf3121d3e83636e2479319c797664"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#ac01bf3121d3e83636e2479319c797664">generate_legal_captures</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> moves[<a class="el" href="movement_8h.html#afe0c4249f8b5f7d5be976a330a3117d1">MAX_MOVES</a>])</td></tr>
 <tr class="separator:ac01bf3121d3e83636e2479319c797664"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a65fb999eaba12c0507dbd8e73e1be399"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a65fb999eaba12c0507dbd8e73e1be399">bishop_moves</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
-<tr class="separator:a65fb999eaba12c0507dbd8e73e1be399"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae9ed4ef7455e522754725490d5ac4358"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#ae9ed4ef7455e522754725490d5ac4358">king_moves</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
-<tr class="separator:ae9ed4ef7455e522754725490d5ac4358"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a78f85926cec11168307ad7540748a937"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a78f85926cec11168307ad7540748a937">knight_moves</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
-<tr class="separator:a78f85926cec11168307ad7540748a937"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a064c8aa9215c79a16d20c47e47a7e827"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a064c8aa9215c79a16d20c47e47a7e827">pawn_moves</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
-<tr class="separator:a064c8aa9215c79a16d20c47e47a7e827"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad6598c7b8845364c95e26fb0ae9f8974"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#ad6598c7b8845364c95e26fb0ae9f8974">queen_moves</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
-<tr class="separator:ad6598c7b8845364c95e26fb0ae9f8974"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae7d99538cea7381b15cbda3d6be33b9b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#ae7d99538cea7381b15cbda3d6be33b9b">rook_moves</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
-<tr class="separator:ae7d99538cea7381b15cbda3d6be33b9b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6339f0db9e3a98d9a190e78ef91adfaf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a6339f0db9e3a98d9a190e78ef91adfaf">bishop_moves</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
+<tr class="separator:a6339f0db9e3a98d9a190e78ef91adfaf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac2791b31d38e3b4a67deb71385f24b53"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#ac2791b31d38e3b4a67deb71385f24b53">king_moves</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
+<tr class="separator:ac2791b31d38e3b4a67deb71385f24b53"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a720a208f1b5bd8c2b40935a874dbf78c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a720a208f1b5bd8c2b40935a874dbf78c">knight_moves</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
+<tr class="separator:a720a208f1b5bd8c2b40935a874dbf78c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2e6ab2639aa0e0de399b38701f634ada"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a2e6ab2639aa0e0de399b38701f634ada">pawn_moves</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
+<tr class="separator:a2e6ab2639aa0e0de399b38701f634ada"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0aae3ff3ad4748882463ecaa25b509c5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a0aae3ff3ad4748882463ecaa25b509c5">queen_moves</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
+<tr class="separator:a0aae3ff3ad4748882463ecaa25b509c5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aeba0d333a626e4c40f2cc1507a41b173"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#aeba0d333a626e4c40f2cc1507a41b173">rook_moves</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, uint64_t from_square, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> *moves, int *move_count)</td></tr>
+<tr class="separator:aeba0d333a626e4c40f2cc1507a41b173"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af0949e04215f79ca0bb9d82d6e57e271"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#af0949e04215f79ca0bb9d82d6e57e271">execute_move</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#a67a94a5798be2f3e5db91c7287c7a5f1">Move</a> move)</td></tr>
 <tr class="separator:af0949e04215f79ca0bb9d82d6e57e271"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a01bf6af1148694acbcbe5cdc1a222e4e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a01bf6af1148694acbcbe5cdc1a222e4e">can_castle</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, bool kingside)</td></tr>
-<tr class="separator:a01bf6af1148694acbcbe5cdc1a222e4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa8d44fc2ad545186718a0a3393c33c59"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#aa8d44fc2ad545186718a0a3393c33c59">is_square_attacked</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> attacker, uint64_t square)</td></tr>
-<tr class="separator:aa8d44fc2ad545186718a0a3393c33c59"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af39eb85db54298087645ef9ce6ea26ad"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#af39eb85db54298087645ef9ce6ea26ad">is_in_check</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move)</td></tr>
-<tr class="separator:af39eb85db54298087645ef9ce6ea26ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6c39c6f5bd3b7706162beae388fdfe05"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a6c39c6f5bd3b7706162beae388fdfe05">is_checkmate</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move)</td></tr>
-<tr class="separator:a6c39c6f5bd3b7706162beae388fdfe05"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a08c00d6b7c716eaaa0953107d14303bd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a08c00d6b7c716eaaa0953107d14303bd">is_stalemate</a> (<a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move)</td></tr>
-<tr class="separator:a08c00d6b7c716eaaa0953107d14303bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a51d6b5ac400aaba9d38393c6cbc88769"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a51d6b5ac400aaba9d38393c6cbc88769">is_square_empty</a> (<a class="el" href="structPosition.html">Position</a> *position, uint64_t square)</td></tr>
-<tr class="separator:a51d6b5ac400aaba9d38393c6cbc88769"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1efb5f582d7c4a342fb91665b84654af"><td class="memItemLeft" align="right" valign="top"><a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a1efb5f582d7c4a342fb91665b84654af">square_occupied_by</a> (<a class="el" href="structPosition.html">Position</a> *position, uint64_t square)</td></tr>
-<tr class="separator:a1efb5f582d7c4a342fb91665b84654af"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aea4edeea439e806be2243ce06fcaafec"><td class="memItemLeft" align="right" valign="top"><a class="el" href="position_8h.html#ade35c903123b92bed5cc7b84e6a1314e">Piece</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#aea4edeea439e806be2243ce06fcaafec">piece_at</a> (<a class="el" href="structPosition.html">Position</a> *position, uint64_t square, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> color)</td></tr>
-<tr class="separator:aea4edeea439e806be2243ce06fcaafec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af61a37c980331ae44388b20204fff6e4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#af61a37c980331ae44388b20204fff6e4">execute_null_move</a> (<a class="el" href="structPosition.html">Position</a> *position)</td></tr>
+<tr class="separator:af61a37c980331ae44388b20204fff6e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a81854dc8bfab4df6d068b1f40dcae42a"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a81854dc8bfab4df6d068b1f40dcae42a">attackers_of</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> attacker, uint64_t square, uint64_t occupied)</td></tr>
+<tr class="separator:a81854dc8bfab4df6d068b1f40dcae42a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a487020bed673e9947d82b416e81f2df7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a487020bed673e9947d82b416e81f2df7">can_castle</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move, bool kingside)</td></tr>
+<tr class="separator:a487020bed673e9947d82b416e81f2df7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3c83d7a37bee22fd259138fed240078f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a3c83d7a37bee22fd259138fed240078f">is_square_attacked</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> attacker, uint64_t square)</td></tr>
+<tr class="separator:a3c83d7a37bee22fd259138fed240078f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab705c3e9124ff6bdda4034db27375b76"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#ab705c3e9124ff6bdda4034db27375b76">is_in_check</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move)</td></tr>
+<tr class="separator:ab705c3e9124ff6bdda4034db27375b76"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9831c602a8c779171cd152d0a936da8f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a9831c602a8c779171cd152d0a936da8f">is_checkmate</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move)</td></tr>
+<tr class="separator:a9831c602a8c779171cd152d0a936da8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa3265405918b81b680a4dca924555e65"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#aa3265405918b81b680a4dca924555e65">is_stalemate</a> (const <a class="el" href="structPosition.html">Position</a> *position, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> to_move)</td></tr>
+<tr class="separator:aa3265405918b81b680a4dca924555e65"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ade598ecc877959a3a519fe5c7ee2c184"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#ade598ecc877959a3a519fe5c7ee2c184">is_insufficient_material</a> (const <a class="el" href="structPosition.html">Position</a> *position)</td></tr>
+<tr class="separator:ade598ecc877959a3a519fe5c7ee2c184"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a52e25eff3a243bda21fbee1ffa70475d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a52e25eff3a243bda21fbee1ffa70475d">is_square_empty</a> (const <a class="el" href="structPosition.html">Position</a> *position, uint64_t square)</td></tr>
+<tr class="separator:a52e25eff3a243bda21fbee1ffa70475d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab3d9b1412486ce985019666e393d5cc3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#ab3d9b1412486ce985019666e393d5cc3">square_occupied_by</a> (const <a class="el" href="structPosition.html">Position</a> *position, uint64_t square)</td></tr>
+<tr class="separator:ab3d9b1412486ce985019666e393d5cc3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a43f0f580841498a3ed082e1fa67f88f7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="position_8h.html#ade35c903123b92bed5cc7b84e6a1314e">Piece</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a43f0f580841498a3ed082e1fa67f88f7">piece_at</a> (const <a class="el" href="structPosition.html">Position</a> *position, uint64_t square, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> color)</td></tr>
+<tr class="separator:a43f0f580841498a3ed082e1fa67f88f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="a1439b738d614c5d1a8f7953053a69c52" name="a1439b738d614c5d1a8f7953053a69c52"></a>
@@ -190,8 +196,49 @@ Functions</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
-<a id="a65fb999eaba12c0507dbd8e73e1be399" name="a65fb999eaba12c0507dbd8e73e1be399"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a65fb999eaba12c0507dbd8e73e1be399">&#9670;&#160;</a></span>bishop_moves()</h2>
+<a id="a81854dc8bfab4df6d068b1f40dcae42a" name="a81854dc8bfab4df6d068b1f40dcae42a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a81854dc8bfab4df6d068b1f40dcae42a">&#9670;&#160;</a></span>attackers_of()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t attackers_of </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramname"><em>position</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a>&#160;</td>
+          <td class="paramname"><em>attacker</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint64_t&#160;</td>
+          <td class="paramname"><em>square</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint64_t&#160;</td>
+          <td class="paramname"><em>occupied</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Finds the pieces of <code>attacker</code> that attack <code>square</code>, if the squares in <code>occupied</code> are the ones that have pieces on them. </p>
+
+</div>
+</div>
+<a id="a6339f0db9e3a98d9a190e78ef91adfaf" name="a6339f0db9e3a98d9a190e78ef91adfaf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6339f0db9e3a98d9a190e78ef91adfaf">&#9670;&#160;</a></span>bishop_moves()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -199,7 +246,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">void bishop_moves </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -236,8 +283,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a01bf6af1148694acbcbe5cdc1a222e4e" name="a01bf6af1148694acbcbe5cdc1a222e4e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a01bf6af1148694acbcbe5cdc1a222e4e">&#9670;&#160;</a></span>can_castle()</h2>
+<a id="a487020bed673e9947d82b416e81f2df7" name="a487020bed673e9947d82b416e81f2df7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a487020bed673e9947d82b416e81f2df7">&#9670;&#160;</a></span>can_castle()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -245,7 +292,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">bool can_castle </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -297,6 +344,25 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Applies <code>move</code> to <code>position</code> for the side to move.</p>
 <p><code>move</code> must be pseudo-legal in <code>position</code>, as produced by the *_moves functions; it is not checked, and it may leave the mover's king in check. There is no undo, so copy the position first if you need the old one. </p>
+
+</div>
+</div>
+<a id="af61a37c980331ae44388b20204fff6e4" name="af61a37c980331ae44388b20204fff6e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af61a37c980331ae44388b20204fff6e4">&#9670;&#160;</a></span>execute_null_move()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void execute_null_move </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramname"><em>position</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Passes the turn without moving, which is not legal in chess but useful in search. The halfmove clock restarts, so that positions before and after are not compared for repetitions. </p>
 
 </div>
 </div>
@@ -360,8 +426,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6c39c6f5bd3b7706162beae388fdfe05" name="a6c39c6f5bd3b7706162beae388fdfe05"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6c39c6f5bd3b7706162beae388fdfe05">&#9670;&#160;</a></span>is_checkmate()</h2>
+<a id="a9831c602a8c779171cd152d0a936da8f" name="a9831c602a8c779171cd152d0a936da8f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9831c602a8c779171cd152d0a936da8f">&#9670;&#160;</a></span>is_checkmate()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -369,7 +435,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">bool is_checkmate </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -388,8 +454,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="af39eb85db54298087645ef9ce6ea26ad" name="af39eb85db54298087645ef9ce6ea26ad"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af39eb85db54298087645ef9ce6ea26ad">&#9670;&#160;</a></span>is_in_check()</h2>
+<a id="ab705c3e9124ff6bdda4034db27375b76" name="ab705c3e9124ff6bdda4034db27375b76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab705c3e9124ff6bdda4034db27375b76">&#9670;&#160;</a></span>is_in_check()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -397,7 +463,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">bool is_in_check </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -416,8 +482,27 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aa8d44fc2ad545186718a0a3393c33c59" name="aa8d44fc2ad545186718a0a3393c33c59"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa8d44fc2ad545186718a0a3393c33c59">&#9670;&#160;</a></span>is_square_attacked()</h2>
+<a id="ade598ecc877959a3a519fe5c7ee2c184" name="ade598ecc877959a3a519fe5c7ee2c184"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ade598ecc877959a3a519fe5c7ee2c184">&#9670;&#160;</a></span>is_insufficient_material()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool is_insufficient_material </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramname"><em>position</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Whether neither side has enough pieces to ever give checkmate: no more than a single knight or bishop, or only bishops that all stand on squares of the same color. </p>
+
+</div>
+</div>
+<a id="a3c83d7a37bee22fd259138fed240078f" name="a3c83d7a37bee22fd259138fed240078f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c83d7a37bee22fd259138fed240078f">&#9670;&#160;</a></span>is_square_attacked()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -425,7 +510,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">int is_square_attacked </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -450,8 +535,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a51d6b5ac400aaba9d38393c6cbc88769" name="a51d6b5ac400aaba9d38393c6cbc88769"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a51d6b5ac400aaba9d38393c6cbc88769">&#9670;&#160;</a></span>is_square_empty()</h2>
+<a id="a52e25eff3a243bda21fbee1ffa70475d" name="a52e25eff3a243bda21fbee1ffa70475d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52e25eff3a243bda21fbee1ffa70475d">&#9670;&#160;</a></span>is_square_empty()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -459,7 +544,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">bool is_square_empty </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -478,8 +563,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a08c00d6b7c716eaaa0953107d14303bd" name="a08c00d6b7c716eaaa0953107d14303bd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a08c00d6b7c716eaaa0953107d14303bd">&#9670;&#160;</a></span>is_stalemate()</h2>
+<a id="aa3265405918b81b680a4dca924555e65" name="aa3265405918b81b680a4dca924555e65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa3265405918b81b680a4dca924555e65">&#9670;&#160;</a></span>is_stalemate()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -487,7 +572,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">bool is_stalemate </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -506,8 +591,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ae9ed4ef7455e522754725490d5ac4358" name="ae9ed4ef7455e522754725490d5ac4358"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae9ed4ef7455e522754725490d5ac4358">&#9670;&#160;</a></span>king_moves()</h2>
+<a id="ac2791b31d38e3b4a67deb71385f24b53" name="ac2791b31d38e3b4a67deb71385f24b53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac2791b31d38e3b4a67deb71385f24b53">&#9670;&#160;</a></span>king_moves()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -515,7 +600,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">void king_moves </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -552,8 +637,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a78f85926cec11168307ad7540748a937" name="a78f85926cec11168307ad7540748a937"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a78f85926cec11168307ad7540748a937">&#9670;&#160;</a></span>knight_moves()</h2>
+<a id="a720a208f1b5bd8c2b40935a874dbf78c" name="a720a208f1b5bd8c2b40935a874dbf78c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a720a208f1b5bd8c2b40935a874dbf78c">&#9670;&#160;</a></span>knight_moves()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -561,7 +646,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">void knight_moves </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -598,8 +683,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a064c8aa9215c79a16d20c47e47a7e827" name="a064c8aa9215c79a16d20c47e47a7e827"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a064c8aa9215c79a16d20c47e47a7e827">&#9670;&#160;</a></span>pawn_moves()</h2>
+<a id="a2e6ab2639aa0e0de399b38701f634ada" name="a2e6ab2639aa0e0de399b38701f634ada"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e6ab2639aa0e0de399b38701f634ada">&#9670;&#160;</a></span>pawn_moves()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -607,7 +692,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">void pawn_moves </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -644,8 +729,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aea4edeea439e806be2243ce06fcaafec" name="aea4edeea439e806be2243ce06fcaafec"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aea4edeea439e806be2243ce06fcaafec">&#9670;&#160;</a></span>piece_at()</h2>
+<a id="a43f0f580841498a3ed082e1fa67f88f7" name="a43f0f580841498a3ed082e1fa67f88f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43f0f580841498a3ed082e1fa67f88f7">&#9670;&#160;</a></span>piece_at()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -653,7 +738,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="position_8h.html#ade35c903123b92bed5cc7b84e6a1314e">Piece</a> piece_at </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -678,8 +763,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ad6598c7b8845364c95e26fb0ae9f8974" name="ad6598c7b8845364c95e26fb0ae9f8974"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad6598c7b8845364c95e26fb0ae9f8974">&#9670;&#160;</a></span>queen_moves()</h2>
+<a id="a0aae3ff3ad4748882463ecaa25b509c5" name="a0aae3ff3ad4748882463ecaa25b509c5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0aae3ff3ad4748882463ecaa25b509c5">&#9670;&#160;</a></span>queen_moves()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -687,7 +772,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">void queen_moves </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -724,8 +809,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ae7d99538cea7381b15cbda3d6be33b9b" name="ae7d99538cea7381b15cbda3d6be33b9b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae7d99538cea7381b15cbda3d6be33b9b">&#9670;&#160;</a></span>rook_moves()</h2>
+<a id="aeba0d333a626e4c40f2cc1507a41b173" name="aeba0d333a626e4c40f2cc1507a41b173"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeba0d333a626e4c40f2cc1507a41b173">&#9670;&#160;</a></span>rook_moves()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -733,7 +818,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">void rook_moves </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>
@@ -770,8 +855,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a1efb5f582d7c4a342fb91665b84654af" name="a1efb5f582d7c4a342fb91665b84654af"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1efb5f582d7c4a342fb91665b84654af">&#9670;&#160;</a></span>square_occupied_by()</h2>
+<a id="ab3d9b1412486ce985019666e393d5cc3" name="ab3d9b1412486ce985019666e393d5cc3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3d9b1412486ce985019666e393d5cc3">&#9670;&#160;</a></span>square_occupied_by()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -779,7 +864,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> square_occupied_by </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structPosition.html">Position</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structPosition.html">Position</a> *&#160;</td>
           <td class="paramname"><em>position</em>, </td>
         </tr>
         <tr>

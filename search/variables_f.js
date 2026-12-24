@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['time_5fleft_5fms_0',['time_left_ms',['../structEngine.html#aaa2d418d65de917d994667860245049a',1,'Engine']]],
-  ['time_5fms_1',['time_ms',['../structSearchLimits.html#ae5f2d0ff15db352924347e497f42534e',1,'SearchLimits']]]
+  ['quit_0',['quit',['../structGame.html#ab707809025007494f4cdb1392b56cab9',1,'Game::quit()'],['../structEngine.html#aef6705e6d03da2efa5214b42693add6c',1,'Engine::quit()']]]
 ];

@@ -1,13 +1,12 @@
 var searchData=
 [
-  ['en_5fpassant_5favailable_5fflag_0',['EN_PASSANT_AVAILABLE_FLAG',['../position_8h.html#ae736c9514ca66b4a373a1527e07ee1d3',1,'position.h']]],
-  ['en_5fpassant_5ffile_5fmask_1',['EN_PASSANT_FILE_MASK',['../position_8h.html#ac5ea30a7626ca6315b6920a599390220',1,'position.h']]],
-  ['en_5fpassant_5fflag_2',['EN_PASSANT_FLAG',['../position_8h.html#a4d8193df25c21e0cf76a7d44fd361f12',1,'position.h']]],
-  ['en_5fpassant_5fsixth_5frank_5fflag_3',['EN_PASSANT_SIXTH_RANK_FLAG',['../position_8h.html#a135fd0593d2a0d2ef52b55a43c9a6d2a',1,'position.h']]],
-  ['engine_4',['Engine',['../structEngine.html',1,'']]],
-  ['engine_5fcolor_5',['engine_color',['../structEngine.html#aa741cd25b3923019e5fb96a0d8ff3c1b',1,'Engine']]],
-  ['evaluate_6',['evaluate',['../evaluation_8c.html#aac7960895efa0222768a211e3549e6e8',1,'evaluate(const Position *position):&#160;evaluation.c'],['../evaluation_8h.html#aac7960895efa0222768a211e3549e6e8',1,'evaluate(const Position *position):&#160;evaluation.c']]],
-  ['evaluation_2ec_7',['evaluation.c',['../evaluation_8c.html',1,'']]],
-  ['evaluation_2eh_8',['evaluation.h',['../evaluation_8h.html',1,'']]],
-  ['execute_5fmove_9',['execute_move',['../movement_8c.html#af0949e04215f79ca0bb9d82d6e57e271',1,'execute_move(Position *position, Move move):&#160;movement.c'],['../movement_8h.html#af0949e04215f79ca0bb9d82d6e57e271',1,'execute_move(Position *position, Move move):&#160;movement.c']]]
+  ['data_0',['data',['../structSlot.html#aed19b7a3ebc0c935855d586953f42947',1,'Slot']]],
+  ['deadline_5fms_1',['deadline_ms',['../structEngine.html#a8efcfb738fc3892f752934d8c1dfbb2a',1,'Engine']]],
+  ['default_5felo_2',['DEFAULT_ELO',['../uci_8c.html#a1a4ebd4a4083cd9012f0a23e61351a04',1,'uci.c']]],
+  ['default_5fmove_5fms_3',['DEFAULT_MOVE_MS',['../xboard_8c.html#a599d37067fea00bf7cb1dc98ff20916a',1,'xboard.c']]],
+  ['default_5ftable_5fmb_4',['DEFAULT_TABLE_MB',['../protocol_8h.html#a906456174e90944e945c30aef53aeb44',1,'protocol.h']]],
+  ['depth_5',['depth',['../structSearchResult.html#a6e98dd3a3755ae74687478d52c2ac93e',1,'SearchResult::depth()'],['../structSearchLimits.html#a7044bb861ba6155b64bc4ab53cd89a9d',1,'SearchLimits::depth()'],['../structTableEntry.html#a0ed831fe6cdb54545cc0ea84e0e41006',1,'TableEntry::depth()']]],
+  ['depth_5flimit_6',['depth_limit',['../structEngine.html#a9e515ed0d38c655854d7787fa7da9ec0',1,'Engine']]],
+  ['desperado_7',['desperado',['../index.html',1,'']]],
+  ['double_5fpawn_5fpush_5fflag_8',['DOUBLE_PAWN_PUSH_FLAG',['../position_8h.html#a230f8089a13350016caf88ec751ee4f8',1,'position.h']]]
 ];

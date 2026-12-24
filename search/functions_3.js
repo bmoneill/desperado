@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['generate_5flegal_5fcaptures_0',['generate_legal_captures',['../movement_8c.html#ac01bf3121d3e83636e2479319c797664',1,'generate_legal_captures(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c'],['../movement_8h.html#ac01bf3121d3e83636e2479319c797664',1,'generate_legal_captures(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c']]],
-  ['generate_5flegal_5fmoves_1',['generate_legal_moves',['../movement_8c.html#a1a81748c1ae2adc2562a6dba30d77a81',1,'generate_legal_moves(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c'],['../movement_8h.html#a1a81748c1ae2adc2562a6dba30d77a81',1,'generate_legal_moves(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c']]]
+  ['can_5fcastle_0',['can_castle',['../movement_8c.html#a487020bed673e9947d82b416e81f2df7',1,'can_castle(const Position *position, Color to_move, bool kingside):&#160;movement.c'],['../movement_8h.html#a487020bed673e9947d82b416e81f2df7',1,'can_castle(const Position *position, Color to_move, bool kingside):&#160;movement.c']]],
+  ['clock_5fms_1',['clock_ms',['../clock_8c.html#a7fabcad1c052a0f3fb33dc20e791ae2d',1,'clock_ms(void):&#160;clock.c'],['../clock_8h.html#a7fabcad1c052a0f3fb33dc20e791ae2d',1,'clock_ms(void):&#160;clock.c']]]
 ];

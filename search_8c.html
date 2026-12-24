@@ -82,16 +82,23 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="search_8h_source.html">search.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="attacks_8h_source.html">attacks.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="clock_8h_source.html">clock.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="evaluation_8h_source.html">evaluation.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="movement_8h_source.html">movement.h</a>&quot;</code><br />
 <code>#include &lt;limits.h&gt;</code><br />
+<code>#include &lt;pthread.h&gt;</code><br />
 <code>#include &lt;stdbool.h&gt;</code><br />
 <code>#include &lt;stdlib.h&gt;</code><br />
-<code>#include &lt;time.h&gt;</code><br />
+<code>#include &lt;string.h&gt;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Data Structures</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSearch.html">Search</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structShared.html">Shared</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structHelper.html">Helper</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
@@ -100,6 +107,22 @@ Macros</h2></td></tr>
 <tr class="separator:ab6c5929e865ed33e91e932f77a111c52"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9a0ad39cc5436a5f75a4763bcfd12284"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="search_8c.html#a9a0ad39cc5436a5f75a4763bcfd12284">CHECK_INTERVAL</a>&#160;&#160;&#160;1024</td></tr>
 <tr class="separator:a9a0ad39cc5436a5f75a4763bcfd12284"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5fee51502b976b284bf8df75b4a6e36c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="search_8c.html#a5fee51502b976b284bf8df75b4a6e36c">MIN_NODES</a>&#160;&#160;&#160;10000</td></tr>
+<tr class="separator:a5fee51502b976b284bf8df75b4a6e36c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9a9fcc5c99e3f7e9189969ec3f9c6701"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="search_8c.html#a9a9fcc5c99e3f7e9189969ec3f9c6701">HELPER_STACK_SIZE</a>&#160;&#160;&#160;(8 * 1024 * 1024)</td></tr>
+<tr class="separator:a9a9fcc5c99e3f7e9189969ec3f9c6701"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6bd01aac2cb44d0c6d1f9ab5708b86a5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="search_8c.html#a6bd01aac2cb44d0c6d1f9ab5708b86a5">FIRST_MOVE_PRIORITY</a>&#160;&#160;&#160;INT_MAX</td></tr>
+<tr class="separator:a6bd01aac2cb44d0c6d1f9ab5708b86a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0eb1c8d402d4eb8e3aaa70f79bd0f1e9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="search_8c.html#a0eb1c8d402d4eb8e3aaa70f79bd0f1e9">CAPTURE_PRIORITY</a>&#160;&#160;&#160;(1 &lt;&lt; 20)</td></tr>
+<tr class="separator:a0eb1c8d402d4eb8e3aaa70f79bd0f1e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1a30198f9af5b826d555c0b19d5a07f0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="search_8c.html#a1a30198f9af5b826d555c0b19d5a07f0">KILLER_PRIORITY</a>&#160;&#160;&#160;(1 &lt;&lt; 19)</td></tr>
+<tr class="separator:a1a30198f9af5b826d555c0b19d5a07f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abf8d8994f09509f9e061f5bf82daf4cd"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="search_8c.html#abf8d8994f09509f9e061f5bf82daf4cd">MAX_HISTORY</a>&#160;&#160;&#160;(1 &lt;&lt; 14)</td></tr>
+<tr class="separator:abf8d8994f09509f9e061f5bf82daf4cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a90d56bce560caa0222acf66cb4defd2f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="search_8c.html#a90d56bce560caa0222acf66cb4defd2f">LOSING_CAPTURE_PRIORITY</a>&#160;&#160;&#160;(-(1 &lt;&lt; 20))</td></tr>
+<tr class="separator:a90d56bce560caa0222acf66cb4defd2f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aba21e688c7f4410e51bcb98353df38e6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="search_8c.html#aba21e688c7f4410e51bcb98353df38e6">ASPIRATION_MARGIN</a>&#160;&#160;&#160;30</td></tr>
+<tr class="separator:aba21e688c7f4410e51bcb98353df38e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -107,6 +130,34 @@ Functions</h2></td></tr>
 <tr class="separator:a81ffa4530c3e76f9db974eb43a5d4f2c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="aba21e688c7f4410e51bcb98353df38e6" name="aba21e688c7f4410e51bcb98353df38e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba21e688c7f4410e51bcb98353df38e6">&#9670;&#160;</a></span>ASPIRATION_MARGIN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ASPIRATION_MARGIN&#160;&#160;&#160;30</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0eb1c8d402d4eb8e3aaa70f79bd0f1e9" name="a0eb1c8d402d4eb8e3aaa70f79bd0f1e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0eb1c8d402d4eb8e3aaa70f79bd0f1e9">&#9670;&#160;</a></span>CAPTURE_PRIORITY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define CAPTURE_PRIORITY&#160;&#160;&#160;(1 &lt;&lt; 20)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a9a0ad39cc5436a5f75a4763bcfd12284" name="a9a0ad39cc5436a5f75a4763bcfd12284"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9a0ad39cc5436a5f75a4763bcfd12284">&#9670;&#160;</a></span>CHECK_INTERVAL</h2>
 
@@ -115,6 +166,90 @@ Functions</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define CHECK_INTERVAL&#160;&#160;&#160;1024</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6bd01aac2cb44d0c6d1f9ab5708b86a5" name="a6bd01aac2cb44d0c6d1f9ab5708b86a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6bd01aac2cb44d0c6d1f9ab5708b86a5">&#9670;&#160;</a></span>FIRST_MOVE_PRIORITY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FIRST_MOVE_PRIORITY&#160;&#160;&#160;INT_MAX</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9a9fcc5c99e3f7e9189969ec3f9c6701" name="a9a9fcc5c99e3f7e9189969ec3f9c6701"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a9fcc5c99e3f7e9189969ec3f9c6701">&#9670;&#160;</a></span>HELPER_STACK_SIZE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define HELPER_STACK_SIZE&#160;&#160;&#160;(8 * 1024 * 1024)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1a30198f9af5b826d555c0b19d5a07f0" name="a1a30198f9af5b826d555c0b19d5a07f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a30198f9af5b826d555c0b19d5a07f0">&#9670;&#160;</a></span>KILLER_PRIORITY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define KILLER_PRIORITY&#160;&#160;&#160;(1 &lt;&lt; 19)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a90d56bce560caa0222acf66cb4defd2f" name="a90d56bce560caa0222acf66cb4defd2f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90d56bce560caa0222acf66cb4defd2f">&#9670;&#160;</a></span>LOSING_CAPTURE_PRIORITY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LOSING_CAPTURE_PRIORITY&#160;&#160;&#160;(-(1 &lt;&lt; 20))</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abf8d8994f09509f9e061f5bf82daf4cd" name="abf8d8994f09509f9e061f5bf82daf4cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf8d8994f09509f9e061f5bf82daf4cd">&#9670;&#160;</a></span>MAX_HISTORY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MAX_HISTORY&#160;&#160;&#160;(1 &lt;&lt; 14)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5fee51502b976b284bf8df75b4a6e36c" name="a5fee51502b976b284bf8df75b4a6e36c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5fee51502b976b284bf8df75b4a6e36c">&#9670;&#160;</a></span>MIN_NODES</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MIN_NODES&#160;&#160;&#160;10000</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -162,7 +297,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Finds the best move for the side to move, by searching one ply deeper at a time until a limit is reached or the fastest forced mate is found.</p>
-<p>Draws by repetition, the fifty-move rule and insufficient material are not detected. </p>
+<p>Draws by repetition, the fifty-move rule and insufficient material score 0. There is still a best move if <code>position</code> itself is such a draw, as the game may go on until a player claims it. </p>
 
 </div>
 </div>

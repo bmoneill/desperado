@@ -75,17 +75,30 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Data Structures</a> &#124;
 <a href="#define-members">Macros</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">evaluation.c File Reference</div></div>
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="evaluation_8h_source.html">evaluation.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="attacks_8h_source.html">attacks.h</a>&quot;</code><br />
 </div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structScore.html">Score</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a15f996636bf968608c9c6214ffb050ba"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="evaluation_8c.html#a15f996636bf968608c9c6214ffb050ba">MAX_PHASE</a>&#160;&#160;&#160;24</td></tr>
 <tr class="separator:a15f996636bf968608c9c6214ffb050ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7124945b73ccab6100de72395546a2b8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="evaluation_8c.html#a7124945b73ccab6100de72395546a2b8">MAX_KING_DANGER</a>&#160;&#160;&#160;300</td></tr>
+<tr class="separator:a7124945b73ccab6100de72395546a2b8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1d1cc5417708ca4faf8cf7e3285c6988"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="evaluation_8c.html#a1d1cc5417708ca4faf8cf7e3285c6988">A_FILE</a>&#160;&#160;&#160;0x0101010101010101ULL</td></tr>
+<tr class="separator:a1d1cc5417708ca4faf8cf7e3285c6988"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a67079aec505cb6a052a965d816985384"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="evaluation_8c.html#a67079aec505cb6a052a965d816985384">H_FILE</a>&#160;&#160;&#160;0x8080808080808080ULL</td></tr>
+<tr class="separator:a67079aec505cb6a052a965d816985384"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -93,6 +106,48 @@ Functions</h2></td></tr>
 <tr class="separator:aac7960895efa0222768a211e3549e6e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="a1d1cc5417708ca4faf8cf7e3285c6988" name="a1d1cc5417708ca4faf8cf7e3285c6988"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d1cc5417708ca4faf8cf7e3285c6988">&#9670;&#160;</a></span>A_FILE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define A_FILE&#160;&#160;&#160;0x0101010101010101ULL</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a67079aec505cb6a052a965d816985384" name="a67079aec505cb6a052a965d816985384"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a67079aec505cb6a052a965d816985384">&#9670;&#160;</a></span>H_FILE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define H_FILE&#160;&#160;&#160;0x8080808080808080ULL</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7124945b73ccab6100de72395546a2b8" name="a7124945b73ccab6100de72395546a2b8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7124945b73ccab6100de72395546a2b8">&#9670;&#160;</a></span>MAX_KING_DANGER</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MAX_KING_DANGER&#160;&#160;&#160;300</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a15f996636bf968608c9c6214ffb050ba" name="a15f996636bf968608c9c6214ffb050ba"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a15f996636bf968608c9c6214ffb050ba">&#9670;&#160;</a></span>MAX_PHASE</h2>
 
@@ -123,7 +178,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Estimates who is better from the material and where the pieces stand, without looking ahead.</p>
+<p>Estimates who is better from the material, where the pieces stand, the pawn structure, how freely the pieces move and how safe the kings are, without looking ahead.</p>
 <p>Checkmate, stalemate and other draws are not detected; search has to handle those.</p>
 <dl class="section return"><dt>Returns</dt><dd>the score in centipawns from the side to move's perspective: positive if that side is better, negative if it is worse. </dd></dl>
 

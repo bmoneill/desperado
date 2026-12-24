@@ -1,5 +1,30 @@
 var searchData=
 [
-  ['time_5fleft_5fms_0',['time_left_ms',['../structEngine.html#aaa2d418d65de917d994667860245049a',1,'Engine']]],
-  ['time_5fms_1',['time_ms',['../structSearchLimits.html#ae5f2d0ff15db352924347e497f42534e',1,'SearchLimits']]]
+  ['score_0',['Score',['../structScore.html',1,'']]],
+  ['score_1',['score',['../structTableEntry.html#a7134924ea07b2a0f60995c7d1818304f',1,'TableEntry::score()'],['../structSearchResult.html#ada1cac4cd01eb53ac6948fdad5f28dfe',1,'SearchResult::score()']]],
+  ['score_5fbound_2',['SCORE_BOUND',['../search_8c.html#ab6c5929e865ed33e91e932f77a111c52',1,'search.c']]],
+  ['search_3',['Search',['../structSearch.html',1,'']]],
+  ['search_4',['search',['../structHelper.html#aa72fc26ba0e1ec7c925664a6ed0aa2ef',1,'Helper']]],
+  ['search_2ec_5',['search.c',['../search_8c.html',1,'']]],
+  ['search_2eh_6',['search.h',['../search_8h.html',1,'']]],
+  ['search_5fposition_7',['search_position',['../search_8c.html#a81ffa4530c3e76f9db974eb43a5d4f2c',1,'search_position(const Position *position, const SearchLimits *limits):&#160;search.c'],['../search_8h.html#a81ffa4530c3e76f9db974eb43a5d4f2c',1,'search_position(const Position *position, const SearchLimits *limits):&#160;search.c']]],
+  ['searchlimits_8',['SearchLimits',['../structSearchLimits.html',1,'']]],
+  ['searchresult_9',['SearchResult',['../structSearchResult.html',1,'']]],
+  ['seed_10',['seed',['../structGame.html#a953e51ae7826fdfe284363643c66b321',1,'Game::seed()'],['../structEngine.html#a03edb0b750c06dd1246e915ce0b3f848',1,'Engine::seed()']]],
+  ['send_5fline_11',['send_line',['../protocol_8c.html#a1880a698eed5430fea9480073467be75',1,'send_line(const char *format,...):&#160;protocol.c'],['../protocol_8h.html#a1880a698eed5430fea9480073467be75',1,'send_line(const char *format,...):&#160;protocol.c']]],
+  ['session_5fstart_12',['session_start',['../structEngine.html#a3c3b3182579b728f02688e1c14ddd712',1,'Engine']]],
+  ['shared_13',['Shared',['../structShared.html',1,'']]],
+  ['shift_14',['shift',['../structMagic.html#ad0368dc25912cb724ccedd104babda74',1,'Magic']]],
+  ['should_5fstop_15',['should_stop',['../structSearchLimits.html#a5aadb8f127280c8c90e1bd7c3556f595',1,'SearchLimits']]],
+  ['side_5fto_5fmove_16',['SIDE_TO_MOVE',['../position_8h.html#a8229e1c4b4afccecc3ef9858a01a1056',1,'position.h']]],
+  ['slot_17',['Slot',['../structSlot.html',1,'']]],
+  ['slots_18',['slots',['../structTranspositionTable.html#aeadedeaee9936279a1165008457c618c',1,'TranspositionTable']]],
+  ['soft_5ftime_5fms_19',['soft_time_ms',['../structSearchLimits.html#a632caabee3c904bc92576cfc3d2fd4a5',1,'SearchLimits']]],
+  ['square_20',['SQUARE',['../position_8h.html#ad8a45cda0d62bd2772dfd44589ff2f59',1,'position.h']]],
+  ['square_5foccupied_5fby_21',['square_occupied_by',['../movement_8c.html#ab3d9b1412486ce985019666e393d5cc3',1,'square_occupied_by(const Position *position, uint64_t square):&#160;movement.c'],['../movement_8h.html#ab3d9b1412486ce985019666e393d5cc3',1,'square_occupied_by(const Position *position, uint64_t square):&#160;movement.c']]],
+  ['start_5ffen_22',['START_FEN',['../fen_8h.html#a580227094908aca72cf64f75d55c86df',1,'fen.h']]],
+  ['start_5fms_23',['start_ms',['../structSearch.html#a99bae69db0f6cf302c1e88f6ef4f2106',1,'Search']]],
+  ['state_5fflags_24',['state_flags',['../structPosition.html#a6ded5d4873d221c6af123f9d7f6e8bcc',1,'Position']]],
+  ['stop_25',['stop',['../structEngine.html#a259a4128ef47072b76e80d1eebec3810',1,'Engine::stop()'],['../structShared.html#ab97f9bb207f754b248c6a5a5c76eb860',1,'Shared::stop()']]],
+  ['stopped_26',['stopped',['../structSearch.html#ac3ce2120f92fbab70ed9b1c72574ad4d',1,'Search']]]
 ];

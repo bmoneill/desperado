@@ -1,10 +1,26 @@
 var searchData=
 [
-  ['can_5fcastle_0',['can_castle',['../movement_8c.html#a01bf6af1148694acbcbe5cdc1a222e4e',1,'can_castle(Position *position, Color to_move, bool kingside):&#160;movement.c'],['../movement_8h.html#a01bf6af1148694acbcbe5cdc1a222e4e',1,'can_castle(Position *position, Color to_move, bool kingside):&#160;movement.c']]],
-  ['capture_5fflag_1',['CAPTURE_FLAG',['../position_8h.html#a174e63f74e6ebd92dfadef0a42f18da4',1,'position.h']]],
-  ['check_5fflag_2',['CHECK_FLAG',['../position_8h.html#a0f7acc74c19aae06b2660930058e798d',1,'position.h']]],
-  ['check_5finterval_3',['CHECK_INTERVAL',['../search_8c.html#a9a0ad39cc5436a5f75a4763bcfd12284',1,'search.c']]],
-  ['checkmate_5fflag_4',['CHECKMATE_FLAG',['../position_8h.html#a52af1cb3ccd13a20ef2fa44c83288b3f',1,'position.h']]],
-  ['color_5',['Color',['../position_8h.html#ab87bacfdad76e61b9412d7124be44c1c',1,'position.h']]],
-  ['context_6',['context',['../structSearchLimits.html#a46b8434a3fcc0593a75695a9ff108b74',1,'SearchLimits']]]
+  ['best_5fmove_0',['best_move',['../structSearchResult.html#ae098a4301e1b491cc5c7434218de8221',1,'SearchResult']]],
+  ['bishop_1',['BISHOP',['../position_8h.html#ade35c903123b92bed5cc7b84e6a1314ea6bc4b5ac244475b6bd2595d608f18814',1,'position.h']]],
+  ['bishop_5fattacks_2',['bishop_attacks',['../attacks_8c.html#ae5b6f5d2445ea13054adfa0e15bb9037',1,'bishop_attacks(uint64_t square, uint64_t occupied):&#160;attacks.c'],['../attacks_8h.html#ae5b6f5d2445ea13054adfa0e15bb9037',1,'bishop_attacks(uint64_t square, uint64_t occupied):&#160;attacks.c']]],
+  ['bishop_5fmoves_3',['bishop_moves',['../movement_8c.html#a6339f0db9e3a98d9a190e78ef91adfaf',1,'bishop_moves(const Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c'],['../movement_8h.html#a6339f0db9e3a98d9a190e78ef91adfaf',1,'bishop_moves(const Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c']]],
+  ['bishop_5ftable_5fsize_4',['BISHOP_TABLE_SIZE',['../attacks_8c.html#a72d961784974dccef85b889680925e66',1,'attacks.c']]],
+  ['bitboard_5',['BITBOARD',['../position_8h.html#adeb52f14d3a91ad583881832020c8997',1,'position.h']]],
+  ['bitboards_6',['bitboards',['../structPosition.html#a223e8d740a8eb4ca7376efac0a6f0744',1,'Position']]],
+  ['black_7',['BLACK',['../position_8h.html#ab87bacfdad76e61b9412d7124be44c1caf77fb67151d0c18d397069ad8c271ba3',1,'position.h']]],
+  ['black_5findex_8',['BLACK_INDEX',['../hash_8c.html#adb656a77d44afea9c4a12bb1cab913b5',1,'hash.c']]],
+  ['black_5fkingside_5fright_5fflag_9',['BLACK_KINGSIDE_RIGHT_FLAG',['../position_8h.html#af80bcc6872dedc250d642c6bff1ab738',1,'position.h']]],
+  ['black_5fqueenside_5fright_5fflag_10',['BLACK_QUEENSIDE_RIGHT_FLAG',['../position_8h.html#a69820d8474ed1968e233bde6c1afd389',1,'position.h']]],
+  ['black_5fto_5fmove_5fflag_11',['BLACK_TO_MOVE_FLAG',['../position_8h.html#a528912d9e6193bbfe67af3d6a9357547',1,'position.h']]],
+  ['book_2ec_12',['book.c',['../book_8c.html',1,'']]],
+  ['book_2eh_13',['book.h',['../book_8h.html',1,'']]],
+  ['bound_14',['bound',['../structTableEntry.html#a331f5078002789b52a4d7e58c05dbdca',1,'TableEntry']]],
+  ['bound_15',['Bound',['../transposition_8h.html#a9c227051829479618e4f52c0b3642243',1,'transposition.h']]],
+  ['bound_5fexact_16',['BOUND_EXACT',['../transposition_8h.html#a9c227051829479618e4f52c0b3642243ad7640c5373f2174da778bf04ebb259ba',1,'transposition.h']]],
+  ['bound_5flower_17',['BOUND_LOWER',['../transposition_8h.html#a9c227051829479618e4f52c0b3642243ad11691b50fac1b985f1c6f607e43b28e',1,'transposition.h']]],
+  ['bound_5fnone_18',['BOUND_NONE',['../transposition_8h.html#a9c227051829479618e4f52c0b3642243ab9f063e239711c6d985da1eef0309e23',1,'transposition.h']]],
+  ['bound_5fupper_19',['BOUND_UPPER',['../transposition_8h.html#a9c227051829479618e4f52c0b3642243a958ab9fd5ac06474ca6ad6dcd261ed1b',1,'transposition.h']]],
+  ['bucket_5fcount_20',['bucket_count',['../structTranspositionTable.html#a4e5db476182f0693f6e954542d701c08',1,'TranspositionTable']]],
+  ['bucket_5fsize_21',['BUCKET_SIZE',['../transposition_8c.html#a352964ca100791f7e6438323f55b8541',1,'transposition.c']]],
+  ['build_5fmove_22',['BUILD_MOVE',['../movement_8h.html#a1439b738d614c5d1a8f7953053a69c52',1,'movement.h']]]
 ];

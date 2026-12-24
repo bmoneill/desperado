@@ -1,7 +1,25 @@
 var searchData=
 [
-  ['queen_0',['QUEEN',['../position_8h.html#ade35c903123b92bed5cc7b84e6a1314ea58561257be7e2f96f82c0fdb51d7f964',1,'position.h']]],
-  ['queen_5fmoves_1',['queen_moves',['../movement_8c.html#ad6598c7b8845364c95e26fb0ae9f8974',1,'queen_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c'],['../movement_8h.html#ad6598c7b8845364c95e26fb0ae9f8974',1,'queen_moves(Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c']]],
-  ['queenside_5fcastle_5fflag_2',['QUEENSIDE_CASTLE_FLAG',['../position_8h.html#a9b6b25e6ebae8f67e8a235551286c55b',1,'position.h']]],
-  ['quit_3',['quit',['../structEngine.html#aef6705e6d03da2efa5214b42693add6c',1,'Engine']]]
+  ['pawn_0',['PAWN',['../position_8h.html#ade35c903123b92bed5cc7b84e6a1314ea1f189a15a64c7c4a1553e876b56c6bf2',1,'position.h']]],
+  ['pawn_5fattacks_1',['pawn_attacks',['../attacks_8h.html#acb9004b63e928c52abe8eae6b6560070',1,'pawn_attacks(Color color, uint64_t square):&#160;attacks.c'],['../attacks_8c.html#acb9004b63e928c52abe8eae6b6560070',1,'pawn_attacks(Color color, uint64_t square):&#160;attacks.c']]],
+  ['pawn_5fmoves_2',['pawn_moves',['../movement_8h.html#a2e6ab2639aa0e0de399b38701f634ada',1,'pawn_moves(const Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c'],['../movement_8c.html#a2e6ab2639aa0e0de399b38701f634ada',1,'pawn_moves(const Position *position, Color to_move, uint64_t from_square, Move *moves, int *move_count):&#160;movement.c']]],
+  ['person_3',['person',['../structGame.html#a91e5b1a764e458f02b5afdf0fbd518c9',1,'Game']]],
+  ['piece_4',['Piece',['../position_8h.html#ade35c903123b92bed5cc7b84e6a1314e',1,'position.h']]],
+  ['piece_5fat_5',['piece_at',['../movement_8h.html#a43f0f580841498a3ed082e1fa67f88f7',1,'piece_at(const Position *position, uint64_t square, Color color):&#160;movement.c'],['../movement_8c.html#a43f0f580841498a3ed082e1fa67f88f7',1,'piece_at(const Position *position, uint64_t square, Color color):&#160;movement.c']]],
+  ['ponder_5ftime_5fms_6',['ponder_time_ms',['../structEngine.html#af8820d4aedb0ac78aeff8b3cd67cbff8',1,'Engine']]],
+  ['pondering_7',['pondering',['../structEngine.html#ac214607858ac0d21cad8b40c4cc6bb3f',1,'Engine']]],
+  ['position_8',['Position',['../structPosition.html',1,'']]],
+  ['position_9',['position',['../structGame.html#adcfd186ec29d1207c36d2e6b32b98313',1,'Game::position()'],['../structEngine.html#a502934ca4661464249e4daeeed3b29c9',1,'Engine::position()']]],
+  ['position_2eh_10',['position.h',['../position_8h.html',1,'']]],
+  ['position_5ffrom_5ffen_11',['position_from_fen',['../fen_8c.html#a8a6ec6082658856145ddc7e230e7057a',1,'position_from_fen(Position *position, const char *fen):&#160;fen.c'],['../fen_8h.html#a8a6ec6082658856145ddc7e230e7057a',1,'position_from_fen(Position *position, const char *fen):&#160;fen.c']]],
+  ['position_5frejected_12',['position_rejected',['../structEngine.html#a0eabc22376b4d4f4b7ab562a3bb3352a',1,'Engine']]],
+  ['position_5fto_5ffen_13',['position_to_fen',['../fen_8c.html#ace5ca0b3ab50947a37ae9da8dd7e22fe',1,'position_to_fen(const Position *position, char *buffer, size_t size):&#160;fen.c'],['../fen_8h.html#ace5ca0b3ab50947a37ae9da8dd7e22fe',1,'position_to_fen(const Position *position, char *buffer, size_t size):&#160;fen.c']]],
+  ['post_14',['post',['../structEngine.html#aee6105e61065d1c81463217e2fffdc70',1,'Engine']]],
+  ['promotion_5fflag_15',['PROMOTION_FLAG',['../position_8h.html#a6b2e76b7a1cc21a6db3f1db261c5a338',1,'position.h']]],
+  ['protocol_2ec_16',['protocol.c',['../protocol_8c.html',1,'']]],
+  ['protocol_2eh_17',['protocol.h',['../protocol_8h.html',1,'']]],
+  ['pv_18',['pv',['../structSearchResult.html#a959348a9fa02db5f895580fcac704801',1,'SearchResult::pv()'],['../structSearch.html#af1ca60ad2dc6109075fe4d53449c050d',1,'Search::pv()']]],
+  ['pv_5flength_19',['pv_length',['../structSearchResult.html#a2d814a0cb48141c5761f6f6b00c51d97',1,'SearchResult::pv_length()'],['../structSearch.html#a19b84834b89f3ccf3ff84caa6c59ac7d',1,'Search::pv_length()']]],
+  ['pv_5ftext_5fsize_20',['PV_TEXT_SIZE',['../protocol_8h.html#a888efea4d6ecf35aeeda27ccc4aa32f8',1,'protocol.h']]],
+  ['pv_5fto_5ftext_21',['pv_to_text',['../protocol_8c.html#ab9ed9087b95baad93c899cf554d6b1c7',1,'pv_to_text(const SearchResult *result, char text[PV_TEXT_SIZE]):&#160;protocol.c'],['../protocol_8h.html#ab9ed9087b95baad93c899cf554d6b1c7',1,'pv_to_text(const SearchResult *result, char text[PV_TEXT_SIZE]):&#160;protocol.c']]]
 ];

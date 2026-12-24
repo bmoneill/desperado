@@ -1,17 +1,15 @@
 var searchData=
 [
-  ['increment_5fms_0',['increment_ms',['../structEngine.html#a8e8a6f5593ac034066c0da65635bf0b8',1,'Engine']]],
-  ['input_2ec_1',['input.c',['../input_8c.html',1,'']]],
-  ['input_2eh_2',['input.h',['../input_8h.html',1,'']]],
-  ['input_5fline_5fsize_3',['INPUT_LINE_SIZE',['../input_8h.html#a5bd866555223347ae6b86805c74dc03f',1,'input.h']]],
-  ['input_5fpeek_5fline_4',['input_peek_line',['../input_8c.html#a87be98949caba0d4551b17977c295526',1,'input_peek_line(int index, char line[INPUT_LINE_SIZE]):&#160;input.c'],['../input_8h.html#a87be98949caba0d4551b17977c295526',1,'input_peek_line(int index, char line[INPUT_LINE_SIZE]):&#160;input.c']]],
-  ['input_5fpoll_5',['input_poll',['../input_8c.html#a844d3a29b3f88c8ebe2a36ded6a024ed',1,'input_poll(void):&#160;input.c'],['../input_8h.html#a844d3a29b3f88c8ebe2a36ded6a024ed',1,'input_poll(void):&#160;input.c']]],
-  ['input_5fread_5fline_6',['input_read_line',['../input_8c.html#af6cfad80e0617fb1f1c2a486c93c155f',1,'input_read_line(char line[INPUT_LINE_SIZE]):&#160;input.c'],['../input_8h.html#af6cfad80e0617fb1f1c2a486c93c155f',1,'input_read_line(char line[INPUT_LINE_SIZE]):&#160;input.c']]],
-  ['input_5fremove_5fline_7',['input_remove_line',['../input_8c.html#a278fda0167d90c24b6672cee99434978',1,'input_remove_line(int index):&#160;input.c'],['../input_8h.html#a278fda0167d90c24b6672cee99434978',1,'input_remove_line(int index):&#160;input.c']]],
-  ['interruptible_8',['interruptible',['../structSearch.html#a6dd22d0419c9d4d190ca33ff4e7c3a03',1,'Search']]],
-  ['is_5fcheckmate_9',['is_checkmate',['../movement_8c.html#a6c39c6f5bd3b7706162beae388fdfe05',1,'is_checkmate(Position *position, Color to_move):&#160;movement.c'],['../movement_8h.html#a6c39c6f5bd3b7706162beae388fdfe05',1,'is_checkmate(Position *position, Color to_move):&#160;movement.c']]],
-  ['is_5fin_5fcheck_10',['is_in_check',['../movement_8c.html#af39eb85db54298087645ef9ce6ea26ad',1,'is_in_check(Position *position, Color to_move):&#160;movement.c'],['../movement_8h.html#af39eb85db54298087645ef9ce6ea26ad',1,'is_in_check(Position *position, Color to_move):&#160;movement.c']]],
-  ['is_5fsquare_5fattacked_11',['is_square_attacked',['../movement_8c.html#aa8d44fc2ad545186718a0a3393c33c59',1,'is_square_attacked(Position *position, Color attacker, uint64_t square):&#160;movement.c'],['../movement_8h.html#aa8d44fc2ad545186718a0a3393c33c59',1,'is_square_attacked(Position *position, Color attacker, uint64_t square):&#160;movement.c']]],
-  ['is_5fsquare_5fempty_12',['is_square_empty',['../movement_8c.html#a51d6b5ac400aaba9d38393c6cbc88769',1,'is_square_empty(Position *position, uint64_t square):&#160;movement.c'],['../movement_8h.html#a51d6b5ac400aaba9d38393c6cbc88769',1,'is_square_empty(Position *position, uint64_t square):&#160;movement.c']]],
-  ['is_5fstalemate_13',['is_stalemate',['../movement_8c.html#a08c00d6b7c716eaaa0953107d14303bd',1,'is_stalemate(Position *position, Color to_move):&#160;movement.c'],['../movement_8h.html#a08c00d6b7c716eaaa0953107d14303bd',1,'is_stalemate(Position *position, Color to_move):&#160;movement.c']]]
+  ['h_5ffile_0',['H_FILE',['../evaluation_8c.html#a67079aec505cb6a052a965d816985384',1,'evaluation.c']]],
+  ['halfmove_5fclock_1',['halfmove_clock',['../structPosition.html#a9a023fba7053c53a9a9981ad685a2bb6',1,'Position']]],
+  ['hash_2ec_2',['hash.c',['../hash_8c.html',1,'']]],
+  ['hash_2eh_3',['hash.h',['../hash_8h.html',1,'']]],
+  ['hash_5fpiece_4',['hash_piece',['../hash_8h.html#a782a5bf3f2c7806ffeae0d1a0e0be2fe',1,'hash_piece(Color color, Piece piece, uint64_t square):&#160;hash.c'],['../hash_8c.html#a782a5bf3f2c7806ffeae0d1a0e0be2fe',1,'hash_piece(Color color, Piece piece, uint64_t square):&#160;hash.c']]],
+  ['hash_5fposition_5',['hash_position',['../hash_8h.html#a59b10996dc24b4f8e133cc576a3210b7',1,'hash_position(const Position *position):&#160;hash.c'],['../hash_8c.html#a59b10996dc24b4f8e133cc576a3210b7',1,'hash_position(const Position *position):&#160;hash.c']]],
+  ['hash_5fstate_6',['hash_state',['../hash_8c.html#a3056993c6ed0ad410e419eba140c33e7',1,'hash_state(const Position *position):&#160;hash.c'],['../hash_8h.html#a3056993c6ed0ad410e419eba140c33e7',1,'hash_state(const Position *position):&#160;hash.c']]],
+  ['helper_7',['Helper',['../structHelper.html',1,'']]],
+  ['helper_5fstack_5fsize_8',['HELPER_STACK_SIZE',['../search_8c.html#a9a9fcc5c99e3f7e9189969ec3f9c6701',1,'search.c']]],
+  ['history_9',['history',['../structEngine.html#a3d422aa574b0658ac33b3bec09d363ae',1,'Engine::history()'],['../structEngine.html#a380b4c6fe9a939cd9e7236b360c80873',1,'Engine::history()'],['../structGame.html#ac5a10ba8d61d6d4d8671efba8a19e982',1,'Game::history()'],['../structSearchLimits.html#a23793b6b4e98f03fb19b4c2653b641c9',1,'SearchLimits::history()'],['../structSearch.html#ac84a12b82975304d4d1f9d1fb684283c',1,'Search::history()']]],
+  ['history_5fcount_10',['history_count',['../structEngine.html#a11234862441ab9c51d911a50e0ba2107',1,'Engine::history_count()'],['../structGame.html#ad3268145968d29b3f22e1f5db0b30fd9',1,'Game::history_count()'],['../structSearchLimits.html#a72cd12854a10dd011e89bdfb0be70e87',1,'SearchLimits::history_count()']]],
+  ['history_5fsize_11',['HISTORY_SIZE',['../terminal_8c.html#a43034bdd0ae7c6267b05ff35ae97cddf',1,'HISTORY_SIZE():&#160;terminal.c'],['../xboard_8c.html#a43034bdd0ae7c6267b05ff35ae97cddf',1,'HISTORY_SIZE():&#160;xboard.c']]]
 ];

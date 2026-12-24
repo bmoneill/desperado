@@ -90,12 +90,35 @@ Functions</h2></td></tr>
 <tr class="separator:a87be98949caba0d4551b17977c295526"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a278fda0167d90c24b6672cee99434978"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="input_8c.html#a278fda0167d90c24b6672cee99434978">input_remove_line</a> (int index)</td></tr>
 <tr class="separator:a278fda0167d90c24b6672cee99434978"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3c46cb11cb83b2bf86d0d001ecdc62ab"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="input_8c.html#a3c46cb11cb83b2bf86d0d001ecdc62ab">input_wait_for_line</a> (char line[<a class="el" href="input_8h.html#a5bd866555223347ae6b86805c74dc03f">INPUT_LINE_SIZE</a>])</td></tr>
+<tr class="separator:a3c46cb11cb83b2bf86d0d001ecdc62ab"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af6cfad80e0617fb1f1c2a486c93c155f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="input_8c.html#af6cfad80e0617fb1f1c2a486c93c155f">input_read_line</a> (char line[<a class="el" href="input_8h.html#a5bd866555223347ae6b86805c74dc03f">INPUT_LINE_SIZE</a>])</td></tr>
 <tr class="separator:af6cfad80e0617fb1f1c2a486c93c155f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae239feedb66089fa202ae94ae0037c25"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="input_8c.html#ae239feedb66089fa202ae94ae0037c25">input_has_ended</a> (void)</td></tr>
+<tr class="separator:ae239feedb66089fa202ae94ae0037c25"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a844d3a29b3f88c8ebe2a36ded6a024ed"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="input_8c.html#a844d3a29b3f88c8ebe2a36ded6a024ed">input_poll</a> (void)</td></tr>
 <tr class="separator:a844d3a29b3f88c8ebe2a36ded6a024ed"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
+<a id="ae239feedb66089fa202ae94ae0037c25" name="ae239feedb66089fa202ae94ae0037c25"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae239feedb66089fa202ae94ae0037c25">&#9670;&#160;</a></span>input_has_ended()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool input_has_ended </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Whether the end of the input was reached. There may still be buffered lines. </p>
+
+</div>
+</div>
 <a id="a87be98949caba0d4551b17977c295526" name="a87be98949caba0d4551b17977c295526"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a87be98949caba0d4551b17977c295526">&#9670;&#160;</a></span>input_peek_line()</h2>
 
@@ -181,6 +204,25 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Discards the <code>index</code>th buffered line </p>
+
+</div>
+</div>
+<a id="a3c46cb11cb83b2bf86d0d001ecdc62ab" name="a3c46cb11cb83b2bf86d0d001ecdc62ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c46cb11cb83b2bf86d0d001ecdc62ab">&#9670;&#160;</a></span>input_wait_for_line()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool input_wait_for_line </td>
+          <td>(</td>
+          <td class="paramtype">char&#160;</td>
+          <td class="paramname"><em>line</em>[INPUT_LINE_SIZE]</td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Like input_read_line, but leaves the line buffered. </p>
 
 </div>
 </div>

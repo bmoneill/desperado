@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['en_5fpassant_5favailable_5fflag_0',['EN_PASSANT_AVAILABLE_FLAG',['../position_8h.html#ae736c9514ca66b4a373a1527e07ee1d3',1,'position.h']]],
-  ['en_5fpassant_5ffile_5fmask_1',['EN_PASSANT_FILE_MASK',['../position_8h.html#ac5ea30a7626ca6315b6920a599390220',1,'position.h']]],
-  ['en_5fpassant_5fflag_2',['EN_PASSANT_FLAG',['../position_8h.html#a4d8193df25c21e0cf76a7d44fd361f12',1,'position.h']]],
-  ['en_5fpassant_5fsixth_5frank_5fflag_3',['EN_PASSANT_SIXTH_RANK_FLAG',['../position_8h.html#a135fd0593d2a0d2ef52b55a43c9a6d2a',1,'position.h']]]
+  ['default_5felo_0',['DEFAULT_ELO',['../uci_8c.html#a1a4ebd4a4083cd9012f0a23e61351a04',1,'uci.c']]],
+  ['default_5fmove_5fms_1',['DEFAULT_MOVE_MS',['../xboard_8c.html#a599d37067fea00bf7cb1dc98ff20916a',1,'xboard.c']]],
+  ['default_5ftable_5fmb_2',['DEFAULT_TABLE_MB',['../protocol_8h.html#a906456174e90944e945c30aef53aeb44',1,'protocol.h']]],
+  ['double_5fpawn_5fpush_5fflag_3',['DOUBLE_PAWN_PUSH_FLAG',['../position_8h.html#a230f8089a13350016caf88ec751ee4f8',1,'position.h']]]
 ];

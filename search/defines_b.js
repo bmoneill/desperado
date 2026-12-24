@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['queenside_5fcastle_5fflag_0',['QUEENSIDE_CASTLE_FLAG',['../position_8h.html#a9b6b25e6ebae8f67e8a235551286c55b',1,'position.h']]]
+  ['node_5fdoubling_5felo_0',['NODE_DOUBLING_ELO',['../protocol_8c.html#a276565285a56ca92451b5542dd2e6569',1,'protocol.c']]]
 ];

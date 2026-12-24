@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['quit_0',['quit',['../structEngine.html#aef6705e6d03da2efa5214b42693add6c',1,'Engine']]]
+  ['on_5fdepth_0',['on_depth',['../structSearchLimits.html#a8f7883b42f0fb4039ffc4f5175061823',1,'SearchLimits']]],
+  ['own_5fbook_1',['own_book',['../structEngine.html#a0d144ff141bd2b4d8b7a431dd0a1c600',1,'Engine']]]
 ];

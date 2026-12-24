@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['main_0',['main',['../main_8c.html#a0ddf1224851353fc92bfbff6f499fa97',1,'main.c']]],
-  ['move_5ffrom_5ftext_1',['move_from_text',['../notation_8c.html#aeefe7ebe11af0d45eec0d2d8efa219af',1,'move_from_text(const Position *position, const char *text):&#160;notation.c'],['../notation_8h.html#aeefe7ebe11af0d45eec0d2d8efa219af',1,'move_from_text(const Position *position, const char *text):&#160;notation.c']]],
-  ['move_5fto_5ftext_2',['move_to_text',['../notation_8c.html#a52fb8ee5004b64191672ea317fac4542',1,'move_to_text(Move move, char text[MOVE_TEXT_SIZE]):&#160;notation.c'],['../notation_8h.html#a52fb8ee5004b64191672ea317fac4542',1,'move_to_text(Move move, char text[MOVE_TEXT_SIZE]):&#160;notation.c']]]
+  ['generate_5flegal_5fcaptures_0',['generate_legal_captures',['../movement_8c.html#ac01bf3121d3e83636e2479319c797664',1,'generate_legal_captures(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c'],['../movement_8h.html#ac01bf3121d3e83636e2479319c797664',1,'generate_legal_captures(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c']]],
+  ['generate_5flegal_5fmoves_1',['generate_legal_moves',['../movement_8c.html#a1a81748c1ae2adc2562a6dba30d77a81',1,'generate_legal_moves(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c'],['../movement_8h.html#a1a81748c1ae2adc2562a6dba30d77a81',1,'generate_legal_moves(const Position *position, Move moves[MAX_MOVES]):&#160;movement.c']]]
 ];
