@@ -34,14 +34,21 @@ typedef struct {
     long                moves_per_session; // From "level", 0 if the time is for the whole game
     long                increment_ms; // From "level"
     long                time_left_ms; // From "level" and "time", -1 if unknown
+    int                 session_start; // The ply_number from which moves count towards the session
 
     bool                move_now; // Set by "?" during a search
     bool                abandoned; // The search's move is not wanted anymore
 } Engine;
 
+// Numbers the positions of a game, by the moves of both sides
+static int ply_number(const Position* position) {
+    return 2 * position->fullmove_number + (SIDE_TO_MOVE(position) == BLACK);
+}
+
 static void set_position(Engine* engine, const Position* position) {
     engine->position      = *position;
     engine->history_count = 0;
+    engine->session_start = ply_number(position); // The move number may come from a FEN
 }
 
 static void new_game(Engine* engine) {
@@ -109,8 +116,10 @@ static void set_time_limits(const Engine* engine, SearchLimits* limits) {
     } else if (engine->time_left_ms >= 0) {
         long moves_left = 0;
         if (engine->moves_per_session > 0) {
-            long played = (engine->position.fullmove_number - 1) % engine->moves_per_session;
-            moves_left  = engine->moves_per_session - played;
+            // By the side to move. Undoing moves can lead back to before the start.
+            int  plies  = ply_number(&engine->position) - engine->session_start;
+            long played = plies > 0 ? plies / 2 : 0;
+            moves_left  = engine->moves_per_session - played % engine->moves_per_session;
         }
         limits->time_ms = allot_time_ms(engine->time_left_ms, engine->increment_ms, moves_left);
         limits->soft_time_ms = limits->time_ms / 2;
@@ -231,6 +240,7 @@ static void set_level(Engine* engine, const char* arguments) {
     engine->time_left_ms      = (minutes * 60 + seconds) * 1000;
     engine->increment_ms      = (long) (increment * 1000);
     engine->move_seconds      = 0;
+    engine->session_start     = ply_number(&engine->position);
 }
 
 // Whether `command` is one that needs no response from this engine
@@ -296,7 +306,8 @@ static void handle_line(Engine* engine, const char* line) {
     } else if (strcmp(command, "sd") == 0) {
         engine->depth_limit = (int) strtol(arguments, NULL, 10);
     } else if (strcmp(command, "time") == 0) {
-        engine->time_left_ms = strtol(arguments, NULL, 10) * 10; // Sent in centiseconds
+        long centiseconds    = strtol(arguments, NULL, 10);
+        engine->time_left_ms = centiseconds > 0 ? centiseconds * 10 : 0; // Negative if overdue
     } else if (strcmp(command, "memory") == 0) {
         resize_table(&engine->table, strtol(arguments, NULL, 10));
     } else if (strcmp(command, "cores") == 0) {

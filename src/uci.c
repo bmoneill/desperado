@@ -19,6 +19,7 @@
 
 typedef struct {
     Position            position;
+    bool                position_rejected; // The last one sent was invalid, and is not `position`
     uint64_t            history[MAX_KEY_HISTORY]; // Keys of the positions before it
     int                 history_count;
     TranspositionTable* table;
@@ -120,6 +121,22 @@ static void report_depth(const SearchResult* result, uint64_t elapsed_ms, void* 
               line);
 }
 
+// Copies `fen`, and fills in the move counters at the end if they are missing, as some programs leave
+// them out. Fields have to be separated by single spaces.
+static void complete_fen(const char* fen, char* complete, size_t size) {
+    int fields = 1;
+    for (const char* c = fen; *c != '\0'; c++) {
+        fields += *c == ' ';
+    }
+    const char* missing = "";
+    if (fields == 4) {
+        missing = " 0 1";
+    } else if (fields == 5) {
+        missing = " 1";
+    }
+    snprintf(complete, size, "%s%s", fen, missing);
+}
+
 // Handles "position [startpos | fen FEN] [moves MOVE...]"
 static void set_position(Engine* engine, const char* arguments) {
     // Any run of spaces and tabs separates words, but a FEN string is parsed with single spaces
@@ -148,11 +165,16 @@ static void set_position(Engine* engine, const char* arguments) {
     }
 
     Position    position;
+    char        complete[INPUT_LINE_SIZE + 4]; // With room for both counters
     const char* fen = match_command(copy, "fen");
     if (fen == NULL && match_command(copy, "startpos")) {
         fen = START_FEN;
     }
-    if (fen == NULL || !position_from_fen(&position, fen)) {
+    if (fen != NULL) {
+        complete_fen(fen, complete, sizeof(complete));
+    }
+    engine->position_rejected = fen == NULL || !position_from_fen(&position, complete);
+    if (engine->position_rejected) {
         send_line("info string Invalid position: %s", copy);
         return;
     }
@@ -179,8 +201,10 @@ static void set_position(Engine* engine, const char* arguments) {
 // Handles "go" and prints the best move. Unknown arguments are skipped.
 static void go(Engine* engine, const char* arguments) {
     long  depth       = 0;
+    long  mate        = 0;
     long  nodes       = 0;
     long  move_time   = 0;
+    bool  has_limit   = false; // Whether any of these was given
     long  moves_to_go = 0;
     long  time_left[2];
     long  increment[2]     = { 0, 0 };
@@ -227,11 +251,17 @@ static void go(Engine* engine, const char* arguments) {
 
         long* target = NULL;
         if (strcmp(name, "depth") == 0) {
-            target = &depth;
+            target    = &depth;
+            has_limit = true;
+        } else if (strcmp(name, "mate") == 0) {
+            target    = &mate;
+            has_limit = true;
         } else if (strcmp(name, "nodes") == 0) {
-            target = &nodes;
+            target    = &nodes;
+            has_limit = true;
         } else if (strcmp(name, "movetime") == 0) {
-            target = &move_time;
+            target    = &move_time;
+            has_limit = true;
         } else if (strcmp(name, "movestogo") == 0) {
             target = &moves_to_go;
         } else if (strcmp(name, "winc") == 0) {
@@ -263,6 +293,11 @@ static void go(Engine* engine, const char* arguments) {
     limits.history         = engine->history;
     limits.history_count   = engine->history_count;
     if (!engine->infinite) {
+        if (mate > 0) {
+            // The opponent does not get to reply to the last of the moves
+            long plies = mate <= MAX_PLY / 2 ? 2 * mate - 1 : MAX_PLY;
+            depth      = depth > 0 && depth < plies ? depth : plies;
+        }
         limits.depth = depth > 0 ? (int) (depth < MAX_PLY ? depth : MAX_PLY) : 0;
         limits.nodes = nodes > 0 ? (uint64_t) nodes : 0;
         if (move_time > 0) {
@@ -273,8 +308,13 @@ static void go(Engine* engine, const char* arguments) {
             limits.time_ms = allot_time_ms(time_left[to_move], increment[to_move], moves_to_go);
             limits.soft_time_ms = limits.time_ms / 2;
         }
-        // A plain "go" sets no limit, so it only ends at "stop"
-        engine->infinite = limits.depth == 0 && limits.nodes == 0 && limits.time_ms == 0;
+        if (limits.depth == 0 && limits.nodes == 0 && limits.time_ms == 0) {
+            if (has_limit) {
+                limits.depth = 1; // The limit is 0, so search as little as possible
+            } else {
+                engine->infinite = true; // A plain "go" sets no limit, so it only ends at "stop"
+            }
+        }
 
         if (ponder && limits.time_ms != 0) {
             // The clock only starts at "ponderhit". By then the search has a head start, so the time
@@ -291,7 +331,7 @@ static void go(Engine* engine, const char* arguments) {
         limit_strength(&limits, engine->elo, engine->seed);
     }
 
-    if (engine->own_book && !engine->infinite && !engine->pondering) {
+    if (engine->own_book && !engine->infinite && !engine->pondering && !engine->position_rejected) {
         Move book_move = find_book_move(&engine->position, engine->seed);
         bool allowed   = root_move_count == 0;
         for (int i = 0; i < root_move_count; i++) {
@@ -305,12 +345,15 @@ static void go(Engine* engine, const char* arguments) {
         }
     }
 
-    SearchResult result = search_position(&engine->position, &limits);
+    SearchResult result = { 0 };
+    if (!engine->position_rejected) { // Otherwise the move would be for the position before it
+        result = search_position(&engine->position, &limits);
+    }
     if (engine->infinite || engine->pondering) {
         wait_for_stop(engine);
     }
 
-    char move[MOVE_TEXT_SIZE] = "0000"; // There is no legal move
+    char move[MOVE_TEXT_SIZE] = "0000"; // There is no legal move, or no valid position
     if (result.best_move != 0) {
         move_to_text(result.best_move, move);
     }

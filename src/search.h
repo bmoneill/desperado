@@ -26,9 +26,12 @@
 #define MATE_SCORE 31000
 
 typedef struct {
-    Move     best_move; // 0 if there are no legal moves
-    int      score; // In centipawns from the side to move's perspective, or a mate score
-    int      depth; // The last depth that was completed, which best_move and score are from
+    Move best_move; // 0 if there are no legal moves
+    int  score; // In centipawns from the side to move's perspective, or a mate score
+
+    // The last depth that was completed, which best_move and score are from. 0 if not even depth 1 was,
+    // in which case best_move is the best of the moves that were searched, and score is 0.
+    int      depth;
     uint64_t nodes; // Positions visited
     Move     pv[MAX_PLY]; // The best line, starting with best_move
     int      pv_length;
@@ -36,7 +39,8 @@ typedef struct {
 
 /**
  * When to stop searching. A limit of 0 is no limit, but at least one of depth, nodes, time_ms,
- * soft_time_ms and should_stop should be set. Depth 1 is always completed, whatever the other limits say.
+ * soft_time_ms and should_stop should be set. The other limits only cut depth 1 short if it takes more
+ * than 10000 nodes, which is rare. Either way there is a best move, if there is a legal one.
  */
 typedef struct {
     int      depth; // Plies to search before only following captures, at most MAX_PLY
