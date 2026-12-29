@@ -100,7 +100,7 @@ Building</h2>
 Prerequisites</h3>
 <ul>
 <li>A C99 compiler</li>
-<li><a href="https://cmake.org">CMake</a> 3.31.6 or later</li>
+<li><a href="https://cmake.org">CMake</a> 3.20 or later</li>
 <li>WSL or <a href="https://www.mingw-w64.org">MinGW</a> (Windows only)</li>
 </ul>
 <h3><a class="anchor" id="autotoc_md5"></a>
@@ -111,7 +111,8 @@ Building and Installing</h3>
 <div class="line"> </div>
 <div class="line"># install library and tools</div>
 <div class="line">cmake --install build</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md6"></a>
+</div><!-- fragment --><p>The build is optimized by default. Configure with <code>-DCMAKE_BUILD_TYPE=Debug</code> for a debug build, or with <code>-DWERROR=ON</code> to treat compiler warnings as errors, as CI does.</p>
+<h3><a class="anchor" id="autotoc_md6"></a>
 Playing</h3>
 <p>The build writes the engine to <code>build/src/desperado</code>. Play against it in the terminal with:</p>
 <div class="fragment"><div class="line">build/src/desperado play</div>

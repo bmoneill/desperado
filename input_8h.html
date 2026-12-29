@@ -87,7 +87,7 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:a5bd866555223347ae6b86805c74dc03f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="input_8h.html#a5bd866555223347ae6b86805c74dc03f">INPUT_LINE_SIZE</a>&#160;&#160;&#160;16384</td></tr>
+<tr class="memitem:a5bd866555223347ae6b86805c74dc03f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="input_8h.html#a5bd866555223347ae6b86805c74dc03f">INPUT_LINE_SIZE</a>&#160;&#160;&#160;(128 * 1024)</td></tr>
 <tr class="separator:a5bd866555223347ae6b86805c74dc03f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
@@ -104,6 +104,8 @@ Functions</h2></td></tr>
 <tr class="separator:a87be98949caba0d4551b17977c295526"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a278fda0167d90c24b6672cee99434978"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="input_8h.html#a278fda0167d90c24b6672cee99434978">input_remove_line</a> (int index)</td></tr>
 <tr class="separator:a278fda0167d90c24b6672cee99434978"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c9b4e2eab5cefdc32ed02391749aca2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="input_8h.html#a1c9b4e2eab5cefdc32ed02391749aca2">input_was_cut</a> (const char *line)</td></tr>
+<tr class="separator:a1c9b4e2eab5cefdc32ed02391749aca2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="a5bd866555223347ae6b86805c74dc03f" name="a5bd866555223347ae6b86805c74dc03f"></a>
@@ -113,11 +115,11 @@ Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define INPUT_LINE_SIZE&#160;&#160;&#160;16384</td>
+          <td class="memname">#define INPUT_LINE_SIZE&#160;&#160;&#160;(128 * 1024)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Longer lines are discarded. UCI sends every move of the game in one line. </p>
+<p>Room for a line and its terminator. UCI sends every move of the game in one line, and the longest game that the seventy-five-move rule allows has less than 17700 moves by both sides, of 5 or 6 characters each. The rest of a longer line is discarded, see input_was_cut. </p>
 
 </div>
 </div>
@@ -245,6 +247,25 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Like input_read_line, but leaves the line buffered. </p>
+
+</div>
+</div>
+<a id="a1c9b4e2eab5cefdc32ed02391749aca2" name="a1c9b4e2eab5cefdc32ed02391749aca2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c9b4e2eab5cefdc32ed02391749aca2">&#9670;&#160;</a></span>input_was_cut()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool input_was_cut </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>line</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Whether <code>line</code>, from one of the functions above, is only the start of a line that was too long. </p>
 
 </div>
 </div>
