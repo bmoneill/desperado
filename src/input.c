@@ -5,6 +5,7 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <io.h>
+#include <stdlib.h>
 #include <windows.h>
 #else
 #include <sys/select.h>
@@ -19,6 +20,34 @@ static size_t length            = 0;
 static size_t unfinished_length = 0; // Of the last line in the buffer, if it has no newline yet
 static bool   end_of_file       = false;
 
+#ifdef _WIN32
+// Reading more than about 64 KB from a console at once can fail in older versions of Windows
+#define MAX_READ_SIZE 16384
+
+// Whether a whole line has been typed. Reading a console blocks until Enter is pressed, although it
+// already has events for the other keys, for releasing them, and for the mouse and the window.
+static bool is_line_typed(HANDLE console) {
+    DWORD count = 0;
+    if (!GetNumberOfConsoleInputEvents(console, &count) || count == 0) {
+        return false;
+    }
+    INPUT_RECORD* events = malloc(count * sizeof(INPUT_RECORD));
+    if (events == NULL) {
+        return false; // The line is read after the search instead
+    }
+
+    bool found = false;
+    if (PeekConsoleInputW(console, events, count, &count)) {
+        for (DWORD i = 0; i < count && !found; i++) {
+            found = events[i].EventType == KEY_EVENT && events[i].Event.KeyEvent.bKeyDown
+                    && events[i].Event.KeyEvent.uChar.UnicodeChar == L'\r';
+        }
+    }
+    free(events);
+    return found;
+}
+#endif
+
 // Whether reading would return at once
 static bool is_input_waiting(void) {
 #ifdef _WIN32
@@ -27,8 +56,12 @@ static bool is_input_waiting(void) {
         return true; // Reading a file never blocks
     }
 
-    // Only works for pipes, which is what GUIs use. A console is only read between searches.
-    DWORD available = 0;
+    DWORD mode;
+    if (GetConsoleMode(input, &mode)) {
+        return is_line_typed(input); // Only a console has a mode
+    }
+
+    DWORD available = 0; // In a pipe, which is what GUIs use
     if (!PeekNamedPipe(input, NULL, 0, NULL, &available, NULL)) {
         return GetLastError() == ERROR_BROKEN_PIPE; // Reading reports the end of the input
     }
@@ -45,7 +78,9 @@ static bool is_input_waiting(void) {
 // Appends more input to the buffer, blocking if there is none yet
 static void fill_buffer(void) {
 #ifdef _WIN32
-    int count = _read(0, buffer + length, (unsigned) (sizeof(buffer) - length));
+    size_t   room  = sizeof(buffer) - length;
+    unsigned size  = room < MAX_READ_SIZE ? (unsigned) room : MAX_READ_SIZE;
+    int      count = _read(0, buffer + length, size);
 #else
     ssize_t count = read(STDIN_FILENO, buffer + length, sizeof(buffer) - length);
 #endif
