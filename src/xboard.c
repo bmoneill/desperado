@@ -19,6 +19,7 @@
 
 typedef struct {
     Position            position;
+    bool                position_rejected; // The last "setboard" was invalid, and is not `position`
     Position            history[HISTORY_SIZE]; // Positions before each move that was played
     int                 history_count;
 
@@ -46,9 +47,16 @@ static int ply_number(const Position* position) {
 }
 
 static void set_position(Engine* engine, const Position* position) {
-    engine->position      = *position;
-    engine->history_count = 0;
-    engine->session_start = ply_number(position); // The move number may come from a FEN
+    engine->position          = *position;
+    engine->position_rejected = false;
+    engine->history_count     = 0;
+    engine->session_start     = ply_number(position); // The move number may come from a FEN
+}
+
+// Until the next valid position, there is none to play in
+static void reject_position(Engine* engine) {
+    engine->position_rejected = true;
+    engine->history_count     = 0; // Undoing moves would lead back to before the position
 }
 
 static void new_game(Engine* engine) {
@@ -209,7 +217,7 @@ static void think(Engine* engine) {
 }
 
 static void user_move(Engine* engine, const char* text) {
-    Move move = move_from_text(&engine->position, text);
+    Move move = engine->position_rejected ? 0 : move_from_text(&engine->position, text);
     if (move == 0) {
         send_line("Illegal move: %s", text);
         return;
@@ -278,6 +286,9 @@ static void handle_line(Engine* engine, const char* line) {
         engine->quit = true;
     } else if (strcmp(command, "force") == 0 || strcmp(command, "result") == 0) {
         engine->engine_color = VACANT;
+    } else if (engine->position_rejected
+               && (strcmp(command, "go") == 0 || strcmp(command, "playother") == 0)) {
+        send_line("Error (illegal position): %s", command); // It is not known whose turn it is
     } else if (strcmp(command, "go") == 0) {
         engine->engine_color = SIDE_TO_MOVE(&engine->position);
         think(engine);
@@ -292,6 +303,7 @@ static void handle_line(Engine* engine, const char* line) {
         if (position_from_fen(&position, arguments)) {
             set_position(engine, &position);
         } else {
+            reject_position(engine);
             send_line("tellusererror Illegal position");
         }
     } else if (strcmp(command, "undo") == 0) {
