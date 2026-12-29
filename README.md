@@ -15,10 +15,12 @@
 - [Building](#building)
 - [License](#license)
 
+<a name="overview"></a>
 ## Overview
 
 This is a Chess engine.
 
+<a name="features"></a>
 ## Features
 
 - A chess engine library with legal move generation, evaluation and alpha-beta search
@@ -29,6 +31,7 @@ This is a Chess engine.
   [Chess Engine Communication Protocol](https://www.gnu.org/software/xboard/engine-intf.html), such
   as XBoard and WinBoard
 
+<a name="building"></a>
 ## Building
 
 ### Prerequisites
@@ -87,7 +90,9 @@ engines, such as two versions of desperado:
 ruby tools/match.rb --referee build/tools/referee --games 200 --time 5+0.05 new/desperado old/desperado
 ```
 
+<a name="license"></a>
 ## License
 
 Copyright (c) 2026 Ben O'Neill <ben@oneill.sh>. This work is released under
-the terms of the MIT License. See [LICENSE](LICENSE) for the license terms.
+the terms of the MIT License. See
+[LICENSE](https://github.com/bmoneill/desperado/blob/main/LICENSE) for the license terms.
