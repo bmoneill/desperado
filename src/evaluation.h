@@ -1,6 +1,11 @@
 #ifndef DESPERADO_EVALUATION_H
 #define DESPERADO_EVALUATION_H
 
+/**
+ * @file
+ * Scoring a position without searching.
+ */
+
 #include "position.h"
 
 /**

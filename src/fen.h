@@ -1,6 +1,12 @@
 #ifndef DESPERADO_FEN_H
 #define DESPERADO_FEN_H
 
+/**
+ * @file
+ * Reading and writing positions in Forsyth-Edwards Notation:
+ * https://www.chessprogramming.org/Forsyth-Edwards_Notation
+ */
+
 #include "position.h"
 
 #include <stdbool.h>
