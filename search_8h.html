@@ -113,7 +113,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a81ffa4530c3e76f9db974eb43a5d4f2c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSearchResult.html">SearchResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="search_8h.html#a81ffa4530c3e76f9db974eb43a5d4f2c">search_position</a> (const <a class="el" href="structPosition.html">Position</a> *position, const <a class="el" href="structSearchLimits.html">SearchLimits</a> *limits)</td></tr>
 <tr class="separator:a81ffa4530c3e76f9db974eb43a5d4f2c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Macro Definition Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Finding the best move. </p>
+</div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="acaa98c01ad061b986dd28949cd0944c8" name="acaa98c01ad061b986dd28949cd0944c8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acaa98c01ad061b986dd28949cd0944c8">&#9670;&#160;</a></span>FIFTY_MOVE_PLIES</h2>
 
@@ -185,7 +187,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The most threads that a search uses </p>
+<p>The most threads that a search uses, including the one that called it </p>
 
 </div>
 </div>
@@ -216,7 +218,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Finds the best move for the side to move, by searching one ply deeper at a time until a limit is reached or the fastest forced mate is found.</p>
-<p>Draws by repetition, the fifty-move rule and insufficient material score 0. There is still a best move if <code>position</code> itself is such a draw, as the game may go on until a player claims it. </p>
+<p>Draws by repetition, the fifty-move rule and insufficient material score 0. There is still a best move if <code>position</code> itself is such a draw, as the game may go on until a player claims it.</p>
+<p>Blocks until the search is over, and needs up to about half a megabyte of stack. Searches may run at the same time on different threads, but not with the same table. </p>
 
 </div>
 </div>

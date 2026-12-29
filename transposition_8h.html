@@ -124,7 +124,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a1f9aab67790e13d481e06f9557e5e773"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="transposition_8h.html#a1f9aab67790e13d481e06f9557e5e773">table_usage</a> (const <a class="el" href="structTranspositionTable.html">TranspositionTable</a> *table)</td></tr>
 <tr class="separator:a1f9aab67790e13d481e06f9557e5e773"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Typedef Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>A table of positions that were already searched.</p>
+<p>Several threads may call table_probe, table_store and table_usage on the same table at once. The other functions may not be called while the table is in use. </p>
+</div><h2 class="groupheader">Typedef Documentation</h2>
 <a id="aaacfdf62c8967c1efe095ac60a0bad1c" name="aaacfdf62c8967c1efe095ac60a0bad1c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaacfdf62c8967c1efe095ac60a0bad1c">&#9670;&#160;</a></span>TranspositionTable</h2>
 
@@ -154,10 +157,14 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>How the stored score relates to the real one </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a9c227051829479618e4f52c0b3642243ab9f063e239711c6d985da1eef0309e23" name="a9c227051829479618e4f52c0b3642243ab9f063e239711c6d985da1eef0309e23"></a>BOUND_NONE&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a9c227051829479618e4f52c0b3642243ad11691b50fac1b985f1c6f607e43b28e" name="a9c227051829479618e4f52c0b3642243ad11691b50fac1b985f1c6f607e43b28e"></a>BOUND_LOWER&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a9c227051829479618e4f52c0b3642243a958ab9fd5ac06474ca6ad6dcd261ed1b" name="a9c227051829479618e4f52c0b3642243a958ab9fd5ac06474ca6ad6dcd261ed1b"></a>BOUND_UPPER&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a9c227051829479618e4f52c0b3642243ad7640c5373f2174da778bf04ebb259ba" name="a9c227051829479618e4f52c0b3642243ad7640c5373f2174da778bf04ebb259ba"></a>BOUND_EXACT&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a9c227051829479618e4f52c0b3642243ab9f063e239711c6d985da1eef0309e23" name="a9c227051829479618e4f52c0b3642243ab9f063e239711c6d985da1eef0309e23"></a>BOUND_NONE&#160;</td><td class="fielddoc"><p>The score means nothing. search_position does not store this. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a9c227051829479618e4f52c0b3642243ad11691b50fac1b985f1c6f607e43b28e" name="a9c227051829479618e4f52c0b3642243ad11691b50fac1b985f1c6f607e43b28e"></a>BOUND_LOWER&#160;</td><td class="fielddoc"><p>The score is at least this </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a9c227051829479618e4f52c0b3642243a958ab9fd5ac06474ca6ad6dcd261ed1b" name="a9c227051829479618e4f52c0b3642243a958ab9fd5ac06474ca6ad6dcd261ed1b"></a>BOUND_UPPER&#160;</td><td class="fielddoc"><p>The score is at most this </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a9c227051829479618e4f52c0b3642243ad7640c5373f2174da778bf04ebb259ba" name="a9c227051829479618e4f52c0b3642243ad7640c5373f2174da778bf04ebb259ba"></a>BOUND_EXACT&#160;</td><td class="fielddoc"><p>The score is exactly this </p>
+</td></tr>
 </table>
 
 </div>
@@ -217,6 +224,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Frees a table from table_create. <code>table</code> may be NULL. </p>
 
 </div>
 </div>
@@ -306,7 +314,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Remembers <code>entry</code>, possibly in place of a less valuable one </p>
+<p>Remembers <code>entry</code>, possibly in place of a less valuable one. If its move is 0, the move that was already known for the position is kept. </p>
 
 </div>
 </div>

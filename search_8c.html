@@ -297,7 +297,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Finds the best move for the side to move, by searching one ply deeper at a time until a limit is reached or the fastest forced mate is found.</p>
-<p>Draws by repetition, the fifty-move rule and insufficient material score 0. There is still a best move if <code>position</code> itself is such a draw, as the game may go on until a player claims it. </p>
+<p>Draws by repetition, the fifty-move rule and insufficient material score 0. There is still a best move if <code>position</code> itself is such a draw, as the game may go on until a player claims it.</p>
+<p>Blocks until the search is over, and needs up to about half a megabyte of stack. Searches may run at the same time on different threads, but not with the same table. </p>
 
 </div>
 </div>

@@ -93,7 +93,9 @@ Data Fields</h2></td></tr>
 <tr class="memitem:a2d814a0cb48141c5761f6f6b00c51d97"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSearchResult.html#a2d814a0cb48141c5761f6f6b00c51d97">pv_length</a></td></tr>
 <tr class="separator:a2d814a0cb48141c5761f6f6b00c51d97"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Field Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>What a search has found </p>
+</div><h2 class="groupheader">Field Documentation</h2>
 <a id="ae098a4301e1b491cc5c7434218de8221" name="ae098a4301e1b491cc5c7434218de8221"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae098a4301e1b491cc5c7434218de8221">&#9670;&#160;</a></span>best_move</h2>
 
@@ -105,6 +107,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>0 if there are no legal moves </p>
 
 </div>
 </div>
@@ -119,6 +122,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The last depth that was completed, which <code>best_move</code> and <code>score</code> are from. 0 if not even depth 1 was, in which case <code>best_move</code> is the best of the moves that were searched, and <code>score</code> is 0. </p>
 
 </div>
 </div>
@@ -133,6 +137,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Positions visited by all threads. Only approximate in <code>on_depth</code>. </p>
 
 </div>
 </div>
@@ -147,6 +152,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The best line, starting with <code>best_move</code> </p>
 
 </div>
 </div>
@@ -161,6 +167,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>How many moves of <code>pv</code> are valid, which may be fewer than <code>depth</code> </p>
 
 </div>
 </div>
@@ -175,6 +182,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>In centipawns from the side to move's perspective, or a mate score </p>
 
 </div>
 </div>

@@ -135,7 +135,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a43f0f580841498a3ed082e1fa67f88f7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="position_8h.html#ade35c903123b92bed5cc7b84e6a1314e">Piece</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="movement_8h.html#a43f0f580841498a3ed082e1fa67f88f7">piece_at</a> (const <a class="el" href="structPosition.html">Position</a> *position, uint64_t square, <a class="el" href="position_8h.html#ab87bacfdad76e61b9412d7124be44c1c">Color</a> color)</td></tr>
 <tr class="separator:a43f0f580841498a3ed082e1fa67f88f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Macro Definition Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>The rules of the game: generating and executing moves, and recognizing check and the end of the game. </p>
+</div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="a1439b738d614c5d1a8f7953053a69c52" name="a1439b738d614c5d1a8f7953053a69c52"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1439b738d614c5d1a8f7953053a69c52">&#9670;&#160;</a></span>BUILD_MOVE</h2>
 
@@ -175,9 +177,12 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">    (((from_square) &amp;0x3F) | (((to_square) &amp;0x3F) &lt;&lt; 6)                                            \</div>
 <div class="line">     | ((((promotion_piece) != 0 ? (promotion_piece) -<a class="code hl_enumvalue" href="position_8h.html#ade35c903123b92bed5cc7b84e6a1314ead4a86ac7d51335fcb5756203a88612d6">KNIGHT</a> : 0) &amp; 0x03) &lt;&lt; 12)                   \</div>
-<div class="line">     | ((flags) &amp;0x3FC000))</div>
-<div class="ttc" id="aposition_8h_html_ade35c903123b92bed5cc7b84e6a1314ead4a86ac7d51335fcb5756203a88612d6"><div class="ttname"><a href="position_8h.html#ade35c903123b92bed5cc7b84e6a1314ead4a86ac7d51335fcb5756203a88612d6">KNIGHT</a></div><div class="ttdeci">@ KNIGHT</div><div class="ttdef"><b>Definition:</b> position.h:18</div></div>
-</div><!-- fragment -->
+<div class="line">     | ((flags) &amp;0xFC000))</div>
+<div class="ttc" id="aposition_8h_html_ade35c903123b92bed5cc7b84e6a1314ead4a86ac7d51335fcb5756203a88612d6"><div class="ttname"><a href="position_8h.html#ade35c903123b92bed5cc7b84e6a1314ead4a86ac7d51335fcb5756203a88612d6">KNIGHT</a></div><div class="ttdeci">@ KNIGHT</div><div class="ttdef"><b>Definition:</b> position.h:34</div></div>
+</div><!-- fragment --><p>Builds a Move from its parts.</p>
+<p><code>flags</code> is expected to already be composed of the <code>*_FLAG</code> constants (CAPTURE_FLAG, EN_PASSANT_FLAG, etc., defined in <a class="el" href="position_8h.html">position.h</a>), which are pre-shifted to their final bit positions (14-19) per the Move layout documented there.</p>
+<p><code>promotion_piece</code> is a Piece (KNIGHT to QUEEN), or 0 if the move is not a promotion. It is stored as an offset from KNIGHT, so decode it with <code>((move &gt;&gt; 12) &amp; 0x03) + KNIGHT</code>. PROMOTION_FLAG has to be in <code>flags</code> too. </p>
+
 </div>
 </div>
 <a id="afe0c4249f8b5f7d5be976a330a3117d1" name="afe0c4249f8b5f7d5be976a330a3117d1"></a>
@@ -233,7 +238,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Finds the pieces of <code>attacker</code> that attack <code>square</code>, if the squares in <code>occupied</code> are the ones that have pieces on them. </p>
+<p>Finds the pieces of <code>attacker</code> that attack <code>square</code>, if the squares in <code>occupied</code> are the ones that have pieces on them.</p>
+<dl class="section return"><dt>Returns</dt><dd>the squares of those pieces as a bitboard. It includes pieces that are missing from <code>occupied</code>, which only decides what is in the way. </dd></dl>
 
 </div>
 </div>
@@ -280,6 +286,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Adds the moves of a bishop on <code>from_square</code> to the end of <code>moves</code>, which already has <code>*move_count</code> moves, and updates <code>*move_count</code>.</p>
+<p>This and the functions for the other pieces generate all potential moves, considering captures and promotions but ignoring checks and pins. They do not check that there is such a piece of <code>to_move</code> on <code>from_square</code>. One piece has at most 27 moves. </p>
 
 </div>
 </div>
@@ -314,6 +322,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Whether <code>to_move</code> can castle, if it is its turn. Considers castling rights, pieces in the way, and whether the king is in, moves through or ends up in check. </p>
 
 </div>
 </div>
@@ -343,7 +352,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Applies <code>move</code> to <code>position</code> for the side to move.</p>
-<p><code>move</code> must be pseudo-legal in <code>position</code>, as produced by the *_moves functions; it is not checked, and it may leave the mover's king in check. There is no undo, so copy the position first if you need the old one. </p>
+<p><code>move</code> must be pseudo-legal in <code>position</code>, as produced by the <code>*_moves</code> functions; it is not checked, and it may leave the mover's king in check. There is no undo, so copy the position first if you need the old one. </p>
 
 </div>
 </div>
@@ -451,6 +460,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Whether <code>to_move</code> is in check without a legal move. False unless it is <code>to_move</code>'s turn. </p>
 
 </div>
 </div>
@@ -479,6 +489,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Whether the king of <code>to_move</code> is attacked, no matter whose turn it is. False if it has no king. </p>
 
 </div>
 </div>
@@ -532,6 +543,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Counts the pieces of <code>attacker</code> that attack <code>square</code>, whatever is on it. Pinned pieces count too.</p>
+<dl class="section return"><dt>Returns</dt><dd>the number of attackers, which is 0 if the square is not attacked. </dd></dl>
 
 </div>
 </div>
@@ -560,6 +573,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Whether neither side has a piece on <code>square</code> </p>
 
 </div>
 </div>
@@ -588,6 +602,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Whether <code>to_move</code> has no legal move, but is not in check. False unless it is <code>to_move</code>'s turn. </p>
 
 </div>
 </div>
@@ -634,6 +649,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_moves, for a king. Castling is only generated when can_castle allows it. </p>
 
 </div>
 </div>
@@ -680,6 +696,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_moves, for a knight </p>
 
 </div>
 </div>
@@ -726,6 +743,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_moves, for a pawn, which may not be on the last rank. En passant is only right if it is <code>to_move</code>'s turn. </p>
 
 </div>
 </div>
@@ -760,6 +778,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Finds out which piece of <code>color</code> is on <code>square</code>.</p>
+<dl class="section return"><dt>Returns</dt><dd>the piece, or <code>(Piece) -1</code> if <code>color</code> has none there. That may not be negative, as Piece can be unsigned. </dd></dl>
 
 </div>
 </div>
@@ -806,6 +826,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_moves, for a queen </p>
 
 </div>
 </div>
@@ -852,6 +873,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_moves, for a rook. Castling is a move of the king, so it is not included. </p>
 
 </div>
 </div>
@@ -880,6 +902,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The color of the piece on <code>square</code>, or VACANT if there is none </p>
 
 </div>
 </div>

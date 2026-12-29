@@ -91,7 +91,10 @@ Data Fields</h2></td></tr>
 <tr class="memitem:a979fd4fccb66a742994e66d5978b3906"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPosition.html#a979fd4fccb66a742994e66d5978b3906">key</a></td></tr>
 <tr class="separator:a979fd4fccb66a742994e66d5978b3906"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Field Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>A position, with everything that FEN describes. It has no pointers, so assigning it makes a full copy.</p>
+<p>It does not include the positions before it, which are needed to recognize repetitions. See <a class="el" href="structSearchLimits.html">SearchLimits</a> for how to pass those to a search. </p>
+</div><h2 class="groupheader">Field Documentation</h2>
 <a id="a223e8d740a8eb4ca7376efac0a6f0744" name="a223e8d740a8eb4ca7376efac0a6f0744"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a223e8d740a8eb4ca7376efac0a6f0744">&#9670;&#160;</a></span>bitboards</h2>
 
@@ -103,6 +106,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Where the pieces are, indexed by <code>(color * 6) + piece</code> </p>
 
 </div>
 </div>
@@ -117,6 +121,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Starts at 1 and increases after each black move </p>
 
 </div>
 </div>
@@ -131,6 +136,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Plies since the last capture or pawn move </p>
 
 </div>
 </div>
@@ -145,6 +151,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Hash of the above except for the counters, see <a class="el" href="hash_8h.html">hash.h</a> </p>
 
 </div>
 </div>
@@ -159,6 +166,14 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>What else decides which moves are legal:</p><ul>
+<li>Bits 0-3: en passant file</li>
+<li>Bit 4: en passant rank (0 = 3rd rank, 1 = 6th rank)</li>
+<li>Bit 5: en passant available</li>
+<li>Bits 6-9: castling rights (bit 6 = white kingside, bit 7 = white queenside, bit 8 = black kingside, bit 9 = black queenside)</li>
+<li>Bit 10: side to move (0 = white, 1 = black)</li>
+<li>Bits 11-31: reserved for future use </li>
+</ul>
 
 </div>
 </div>

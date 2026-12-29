@@ -165,7 +165,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Finds the pieces of <code>attacker</code> that attack <code>square</code>, if the squares in <code>occupied</code> are the ones that have pieces on them. </p>
+<p>Finds the pieces of <code>attacker</code> that attack <code>square</code>, if the squares in <code>occupied</code> are the ones that have pieces on them.</p>
+<dl class="section return"><dt>Returns</dt><dd>the squares of those pieces as a bitboard. It includes pieces that are missing from <code>occupied</code>, which only decides what is in the way. </dd></dl>
 
 </div>
 </div>
@@ -212,6 +213,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Adds the moves of a bishop on <code>from_square</code> to the end of <code>moves</code>, which already has <code>*move_count</code> moves, and updates <code>*move_count</code>.</p>
+<p>This and the functions for the other pieces generate all potential moves, considering captures and promotions but ignoring checks and pins. They do not check that there is such a piece of <code>to_move</code> on <code>from_square</code>. One piece has at most 27 moves. </p>
 
 </div>
 </div>
@@ -246,6 +249,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Whether <code>to_move</code> can castle, if it is its turn. Considers castling rights, pieces in the way, and whether the king is in, moves through or ends up in check. </p>
 
 </div>
 </div>
@@ -275,7 +279,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Applies <code>move</code> to <code>position</code> for the side to move.</p>
-<p><code>move</code> must be pseudo-legal in <code>position</code>, as produced by the *_moves functions; it is not checked, and it may leave the mover's king in check. There is no undo, so copy the position first if you need the old one. </p>
+<p><code>move</code> must be pseudo-legal in <code>position</code>, as produced by the <code>*_moves</code> functions; it is not checked, and it may leave the mover's king in check. There is no undo, so copy the position first if you need the old one. </p>
 
 </div>
 </div>
@@ -383,6 +387,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Whether <code>to_move</code> is in check without a legal move. False unless it is <code>to_move</code>'s turn. </p>
 
 </div>
 </div>
@@ -411,6 +416,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Whether the king of <code>to_move</code> is attacked, no matter whose turn it is. False if it has no king. </p>
 
 </div>
 </div>
@@ -464,6 +470,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Counts the pieces of <code>attacker</code> that attack <code>square</code>, whatever is on it. Pinned pieces count too.</p>
+<dl class="section return"><dt>Returns</dt><dd>the number of attackers, which is 0 if the square is not attacked. </dd></dl>
 
 </div>
 </div>
@@ -492,6 +500,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Whether neither side has a piece on <code>square</code> </p>
 
 </div>
 </div>
@@ -520,6 +529,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Whether <code>to_move</code> has no legal move, but is not in check. False unless it is <code>to_move</code>'s turn. </p>
 
 </div>
 </div>
@@ -566,6 +576,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_moves, for a king. Castling is only generated when can_castle allows it. </p>
 
 </div>
 </div>
@@ -612,6 +623,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_moves, for a knight </p>
 
 </div>
 </div>
@@ -658,6 +670,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_moves, for a pawn, which may not be on the last rank. En passant is only right if it is <code>to_move</code>'s turn. </p>
 
 </div>
 </div>
@@ -692,6 +705,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Finds out which piece of <code>color</code> is on <code>square</code>.</p>
+<dl class="section return"><dt>Returns</dt><dd>the piece, or <code>(Piece) -1</code> if <code>color</code> has none there. That may not be negative, as Piece can be unsigned. </dd></dl>
 
 </div>
 </div>
@@ -738,6 +753,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_moves, for a queen </p>
 
 </div>
 </div>
@@ -784,6 +800,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_moves, for a rook. Castling is a move of the king, so it is not included. </p>
 
 </div>
 </div>
@@ -812,6 +829,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The color of the piece on <code>square</code>, or VACANT if there is none </p>
 
 </div>
 </div>

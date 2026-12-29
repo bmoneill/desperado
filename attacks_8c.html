@@ -183,7 +183,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><code>occupied</code> has the squares of all pieces, which block the way. A queen attacks as both. </p>
+<p>The squares that a bishop attacks, up to and including the first piece in each direction. <code>occupied</code> has the squares of all pieces, which block the way. </p>
 
 </div>
 </div>
@@ -202,6 +202,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The squares next to <code>square</code>. Castling does not attack anything, so it is not included. </p>
 
 </div>
 </div>
@@ -220,7 +221,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The squares that a piece attacks, as bitboards looked up in tables that are filled in when the library is loaded. They include squares with pieces of either color. </p>
+<p>The up to 8 squares that a knight on <code>square</code> attacks </p>
 
 </div>
 </div>
@@ -278,6 +279,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_attacks, for a rook. A queen attacks as both. </p>
 
 </div>
 </div>

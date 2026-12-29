@@ -92,7 +92,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a59b10996dc24b4f8e133cc576a3210b7"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="hash_8h.html#a59b10996dc24b4f8e133cc576a3210b7">hash_position</a> (const <a class="el" href="structPosition.html">Position</a> *position)</td></tr>
 <tr class="separator:a59b10996dc24b4f8e133cc576a3210b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Function Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Zobrist hashing: a position's key combines a random number for each piece on each square, the castling rights, the en passant file and the side to move. Positions with the same key are almost certainly the same as far as repetition is concerned.</p>
+<p>The numbers are combined with exclusive or, so combining one again removes it. They are the same each time that the program runs. </p>
+</div><h2 class="groupheader">Function Documentation</h2>
 <a id="a782a5bf3f2c7806ffeae0d1a0e0be2fe" name="a782a5bf3f2c7806ffeae0d1a0e0be2fe"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a782a5bf3f2c7806ffeae0d1a0e0be2fe">&#9670;&#160;</a></span>hash_piece()</h2>
 
@@ -124,7 +127,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Zobrist hashing: a position's key combines a random number for each piece on each square, the castling rights, the en passant file and the side to move. Positions with the same key are almost certainly the same as far as repetition is concerned. The number to combine for a piece on a square </p>
+<p>The number to combine for a piece on a square </p>
 
 </div>
 </div>
@@ -162,7 +165,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The number to combine for everything but the pieces. En passant only counts if a pawn is in place to capture, as otherwise the position does not differ from the same one without it. </p>
+<p>The number to combine for everything but the pieces. En passant only counts if a pawn can legally capture, as otherwise the position does not differ from the same one without it. </p>
 
 </div>
 </div>

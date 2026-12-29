@@ -96,7 +96,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ae8d2e0ddc2ce9002b6be59466b245d21"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="attacks_8h.html#ae8d2e0ddc2ce9002b6be59466b245d21">rook_attacks</a> (uint64_t square, uint64_t occupied)</td></tr>
 <tr class="separator:ae8d2e0ddc2ce9002b6be59466b245d21"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Function Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>The squares that a piece attacks, as bitboards looked up in tables that are filled in when the library is loaded. They include squares with pieces of either color. </p>
+</div><h2 class="groupheader">Function Documentation</h2>
 <a id="ae5b6f5d2445ea13054adfa0e15bb9037" name="ae5b6f5d2445ea13054adfa0e15bb9037"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae5b6f5d2445ea13054adfa0e15bb9037">&#9670;&#160;</a></span>bishop_attacks()</h2>
 
@@ -122,7 +124,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><code>occupied</code> has the squares of all pieces, which block the way. A queen attacks as both. </p>
+<p>The squares that a bishop attacks, up to and including the first piece in each direction. <code>occupied</code> has the squares of all pieces, which block the way. </p>
 
 </div>
 </div>
@@ -141,6 +143,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The squares next to <code>square</code>. Castling does not attack anything, so it is not included. </p>
 
 </div>
 </div>
@@ -159,7 +162,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The squares that a piece attacks, as bitboards looked up in tables that are filled in when the library is loaded. They include squares with pieces of either color. </p>
+<p>The up to 8 squares that a knight on <code>square</code> attacks </p>
 
 </div>
 </div>
@@ -217,6 +220,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Like bishop_attacks, for a rook. A queen attacks as both. </p>
 
 </div>
 </div>

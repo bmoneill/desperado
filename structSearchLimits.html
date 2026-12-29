@@ -127,6 +127,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Passed to <code>should_stop</code> and <code>on_depth</code> </p>
 
 </div>
 </div>
@@ -141,6 +142,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Plies to search before only following captures, at most MAX_PLY </p>
 
 </div>
 </div>
@@ -155,6 +157,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p><a class="el" href="structSearch.html">Search</a> every line to the full depth, without the shortcuts that rarely miss something. This is much slower, and only useful for testing. </p>
 
 </div>
 </div>
@@ -169,6 +172,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Keys of the positions that came before in the game, oldest first, to recognize repetitions. Only those since the last capture or pawn move matter. May be NULL if <code>history_count</code> is 0. </p>
 
 </div>
 </div>
@@ -183,6 +187,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Length of <code>history</code>, without the position to search </p>
 
 </div>
 </div>
@@ -197,6 +202,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Positions to visit </p>
 
 </div>
 </div>
@@ -211,6 +217,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Play worse on purpose: every evaluation is off by up to this many centipawns. By how much depends on the position and <code>noise_seed</code>. </p>
 
 </div>
 </div>
@@ -225,6 +232,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Any number. The same one gives the same misjudgments. </p>
 
 </div>
 </div>
@@ -239,6 +247,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Called after each completed depth, with the time since the search started. May be NULL. <code>result</code> is only valid during the call. </p>
 
 </div>
 </div>
@@ -253,6 +262,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Length of <code>root_moves</code> </p>
 
 </div>
 </div>
@@ -267,6 +277,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Only consider these moves for the side to move, which must be legal. All moves are considered if <code>root_move_count</code> is 0. </p>
 
 </div>
 </div>
@@ -281,6 +292,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Called every so often during the search, which stops if it returns true. May be NULL. Like <code>on_depth</code>, it is only called on the thread that called search_position. </p>
 
 </div>
 </div>
@@ -295,6 +307,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Milliseconds after which no further depth is started </p>
 
 </div>
 </div>
@@ -309,6 +322,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Speeds up the search, and the next ones if it is reused. May be NULL. </p>
 
 </div>
 </div>
@@ -323,6 +337,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p><a class="el" href="structSearch.html">Search</a> on this many threads, which share what they find through the table. 0 is the same as 1. Without a table or with a limit on nodes, only one is used. </p>
 
 </div>
 </div>
@@ -337,6 +352,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Milliseconds to search for </p>
 
 </div>
 </div>

@@ -20,7 +20,7 @@ var searchData=
   ['slot_17',['Slot',['../structSlot.html',1,'']]],
   ['slots_18',['slots',['../structTranspositionTable.html#aeadedeaee9936279a1165008457c618c',1,'TranspositionTable']]],
   ['soft_5ftime_5fms_19',['soft_time_ms',['../structSearchLimits.html#a632caabee3c904bc92576cfc3d2fd4a5',1,'SearchLimits']]],
-  ['square_20',['SQUARE',['../position_8h.html#ad8a45cda0d62bd2772dfd44589ff2f59',1,'position.h']]],
+  ['square_20',['SQUARE',['../position_8h.html#a237a02ba2626baddcc913b946ed50d8a',1,'position.h']]],
   ['square_5foccupied_5fby_21',['square_occupied_by',['../movement_8c.html#ab3d9b1412486ce985019666e393d5cc3',1,'square_occupied_by(const Position *position, uint64_t square):&#160;movement.c'],['../movement_8h.html#ab3d9b1412486ce985019666e393d5cc3',1,'square_occupied_by(const Position *position, uint64_t square):&#160;movement.c']]],
   ['start_5ffen_22',['START_FEN',['../fen_8h.html#a580227094908aca72cf64f75d55c86df',1,'fen.h']]],
   ['start_5fms_23',['start_ms',['../structSearch.html#a99bae69db0f6cf302c1e88f6ef4f2106',1,'Search']]],

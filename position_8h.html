@@ -94,10 +94,10 @@ Data Structures</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:adeb52f14d3a91ad583881832020c8997"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#adeb52f14d3a91ad583881832020c8997">BITBOARD</a>(p,  color,  piece)&#160;&#160;&#160;(p-&gt;bitboards[(color) *6 + (piece)])</td></tr>
+<tr class="memitem:adeb52f14d3a91ad583881832020c8997"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#adeb52f14d3a91ad583881832020c8997">BITBOARD</a>(p,  color,  piece)&#160;&#160;&#160;((p)-&gt;bitboards[(color) *6 + (piece)])</td></tr>
 <tr class="separator:adeb52f14d3a91ad583881832020c8997"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad8a45cda0d62bd2772dfd44589ff2f59"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#ad8a45cda0d62bd2772dfd44589ff2f59">SQUARE</a>(rank,  file)&#160;&#160;&#160;((file - 1) * 8 + (rank - 'a'))</td></tr>
-<tr class="separator:ad8a45cda0d62bd2772dfd44589ff2f59"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a237a02ba2626baddcc913b946ed50d8a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a237a02ba2626baddcc913b946ed50d8a">SQUARE</a>(file,  rank)&#160;&#160;&#160;(((rank) -1) * 8 + ((file) - 'a'))</td></tr>
+<tr class="separator:a237a02ba2626baddcc913b946ed50d8a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac5ea30a7626ca6315b6920a599390220"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#ac5ea30a7626ca6315b6920a599390220">EN_PASSANT_FILE_MASK</a>&#160;&#160;&#160;0xF</td></tr>
 <tr class="separator:ac5ea30a7626ca6315b6920a599390220"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a135fd0593d2a0d2ef52b55a43c9a6d2a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a135fd0593d2a0d2ef52b55a43c9a6d2a">EN_PASSANT_SIXTH_RANK_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 4)</td></tr>
@@ -128,10 +128,6 @@ Macros</h2></td></tr>
 <tr class="separator:a6b2e76b7a1cc21a6db3f1db261c5a338"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a230f8089a13350016caf88ec751ee4f8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a230f8089a13350016caf88ec751ee4f8">DOUBLE_PAWN_PUSH_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 19)</td></tr>
 <tr class="separator:a230f8089a13350016caf88ec751ee4f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0f7acc74c19aae06b2660930058e798d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a0f7acc74c19aae06b2660930058e798d">CHECK_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 20)</td></tr>
-<tr class="separator:a0f7acc74c19aae06b2660930058e798d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a52af1cb3ccd13a20ef2fa44c83288b3f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="position_8h.html#a52af1cb3ccd13a20ef2fa44c83288b3f">CHECKMATE_FLAG</a>&#160;&#160;&#160;(1 &lt;&lt; 21)</td></tr>
-<tr class="separator:a52af1cb3ccd13a20ef2fa44c83288b3f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -157,7 +153,10 @@ Enumerations</h2></td></tr>
  }</td></tr>
 <tr class="separator:ade35c903123b92bed5cc7b84e6a1314e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Macro Definition Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>The position, the moves and the numbers that stand for them, which every other header builds on.</p>
+<p>Squares are numbered from 0 to 63 along the ranks: a1 is 0, h1 is 7, a2 is 8 and h8 is 63. A bitboard is a set of squares, in which bit <code>n</code> stands for square <code>n</code>. </p>
+</div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="adeb52f14d3a91ad583881832020c8997" name="adeb52f14d3a91ad583881832020c8997"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adeb52f14d3a91ad583881832020c8997">&#9670;&#160;</a></span>BITBOARD</h2>
 
@@ -185,10 +184,11 @@ Enumerations</h2></td></tr>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td>&#160;&#160;&#160;(p-&gt;bitboards[(color) *6 + (piece)])</td>
+          <td></td><td>&#160;&#160;&#160;((p)-&gt;bitboards[(color) *6 + (piece)])</td>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The bitboard of one Piece of one Color in the <a class="el" href="structPosition.html">Position</a> that <code>p</code> points to. It can be assigned to, but then <code>key</code> has to be updated as well. </p>
 
 </div>
 </div>
@@ -203,6 +203,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Black's right to castle with the h8 rook </p>
 
 </div>
 </div>
@@ -217,6 +218,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Black's right to castle with the a8 rook </p>
 
 </div>
 </div>
@@ -231,6 +233,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Set if it is black's turn </p>
 
 </div>
 </div>
@@ -245,34 +248,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-</div>
-</div>
-<a id="a0f7acc74c19aae06b2660930058e798d" name="a0f7acc74c19aae06b2660930058e798d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0f7acc74c19aae06b2660930058e798d">&#9670;&#160;</a></span>CHECK_FLAG</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define CHECK_FLAG&#160;&#160;&#160;(1 &lt;&lt; 20)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a52af1cb3ccd13a20ef2fa44c83288b3f" name="a52af1cb3ccd13a20ef2fa44c83288b3f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a52af1cb3ccd13a20ef2fa44c83288b3f">&#9670;&#160;</a></span>CHECKMATE_FLAG</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define CHECKMATE_FLAG&#160;&#160;&#160;(1 &lt;&lt; 21)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
+<p>The move is a capture, including en passant </p>
 
 </div>
 </div>
@@ -287,6 +263,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The move makes en passant available </p>
 
 </div>
 </div>
@@ -301,6 +278,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Set if the last move was a double pawn push, even if no pawn can capture en passant. The other en passant bits only mean something if it is. </p>
 
 </div>
 </div>
@@ -315,6 +293,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The bits of <code>state_flags</code> with the file of the en passant square, from 0 (a) to 7 (h) </p>
 
 </div>
 </div>
@@ -329,6 +308,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The captured pawn is not on the to square, but behind it </p>
 
 </div>
 </div>
@@ -343,6 +323,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Set if the en passant square is on the 6th rank, behind a black pawn, rather than on the 3rd </p>
 
 </div>
 </div>
@@ -357,6 +338,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The from and to squares are those of the king </p>
 
 </div>
 </div>
@@ -371,6 +353,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The promotion bits are valid </p>
 
 </div>
 </div>
@@ -385,6 +368,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The from and to squares are those of the king </p>
 
 </div>
 </div>
@@ -403,11 +387,12 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The Color whose turn it is in the <a class="el" href="structPosition.html">Position</a> that <code>p</code> points to </p>
 
 </div>
 </div>
-<a id="ad8a45cda0d62bd2772dfd44589ff2f59" name="ad8a45cda0d62bd2772dfd44589ff2f59"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad8a45cda0d62bd2772dfd44589ff2f59">&#9670;&#160;</a></span>SQUARE</h2>
+<a id="a237a02ba2626baddcc913b946ed50d8a" name="a237a02ba2626baddcc913b946ed50d8a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a237a02ba2626baddcc913b946ed50d8a">&#9670;&#160;</a></span>SQUARE</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -416,21 +401,22 @@ Enumerations</h2></td></tr>
           <td class="memname">#define SQUARE</td>
           <td>(</td>
           <td class="paramtype">&#160;</td>
-          <td class="paramname">rank, </td>
+          <td class="paramname">file, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">&#160;</td>
-          <td class="paramname">file&#160;</td>
+          <td class="paramname">rank&#160;</td>
         </tr>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td>&#160;&#160;&#160;((file - 1) * 8 + (rank - 'a'))</td>
+          <td></td><td>&#160;&#160;&#160;(((rank) -1) * 8 + ((file) - 'a'))</td>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The number of a square from its file, 'a' to 'h', and its rank, 1 to 8, as in <code>SQUARE('e', 4)</code> </p>
 
 </div>
 </div>
@@ -445,6 +431,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>White's right to castle with the h1 rook, which is set until the king or that rook moves, or the rook is captured. As with the other rights, castling may still not be possible at the moment, which can_castle checks. </p>
 
 </div>
 </div>
@@ -459,6 +446,7 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>White's right to castle with the a1 rook </p>
 
 </div>
 </div>
@@ -474,16 +462,22 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Moves are represented as 32-bit integers, with the following layout: Bits 0-5: from square (0-63) Bits 6-11: to square (0-63) Bits 12-13: promotion piece (00 = knight, 01 = bishop, 10 = rook, 11 = queen) (if promotion) Bits 14-21: flags</p><ul>
+<p>Moves are represented as 32-bit integers, with the following layout:</p><ul>
+<li>Bits 0-5: from square (0-63)</li>
+<li>Bits 6-11: to square (0-63)</li>
+<li>Bits 12-13: promotion piece (00 = knight, 01 = bishop, 10 = rook, 11 = queen) (if promotion)</li>
+<li>Bits 14-19: flags<ul>
 <li>Bit 14: capture (1 if the move is a capture)</li>
 <li>Bit 15: en passant</li>
 <li>Bit 16: kingside castling</li>
 <li>Bit 17: queenside castling</li>
 <li>Bit 18: promotion</li>
 <li>Bit 19: double pawn push</li>
-<li>Bit 20: check</li>
-<li>Bit 21: checkmate </li>
 </ul>
+</li>
+<li>Bits 20-31: always 0</li>
+</ul>
+<p>No real move is 0, so that stands for the lack of one. </p>
 
 </div>
 </div>
@@ -499,10 +493,14 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>A side, or what is on a square </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ab87bacfdad76e61b9412d7124be44c1ca283fc479650da98250635b9c3c0e7e50" name="ab87bacfdad76e61b9412d7124be44c1ca283fc479650da98250635b9c3c0e7e50"></a>WHITE&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ab87bacfdad76e61b9412d7124be44c1caf77fb67151d0c18d397069ad8c271ba3" name="ab87bacfdad76e61b9412d7124be44c1caf77fb67151d0c18d397069ad8c271ba3"></a>BLACK&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ab87bacfdad76e61b9412d7124be44c1ca10956a5edaf1667eeca04db9a23a9264" name="ab87bacfdad76e61b9412d7124be44c1ca10956a5edaf1667eeca04db9a23a9264"></a>VACANT&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ab87bacfdad76e61b9412d7124be44c1ca283fc479650da98250635b9c3c0e7e50" name="ab87bacfdad76e61b9412d7124be44c1ca283fc479650da98250635b9c3c0e7e50"></a>WHITE&#160;</td><td class="fielddoc"><p>Moves up the board, to higher squares </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ab87bacfdad76e61b9412d7124be44c1caf77fb67151d0c18d397069ad8c271ba3" name="ab87bacfdad76e61b9412d7124be44c1caf77fb67151d0c18d397069ad8c271ba3"></a>BLACK&#160;</td><td class="fielddoc"><p>Moves down the board, to lower squares </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ab87bacfdad76e61b9412d7124be44c1ca10956a5edaf1667eeca04db9a23a9264" name="ab87bacfdad76e61b9412d7124be44c1ca10956a5edaf1667eeca04db9a23a9264"></a>VACANT&#160;</td><td class="fielddoc"><p>No piece. Only square_occupied_by returns this, and no function accepts it. </p>
+</td></tr>
 </table>
 
 </div>
@@ -518,13 +516,20 @@ Enumerations</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>A kind of piece, of either color </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ea1f189a15a64c7c4a1553e876b56c6bf2" name="ade35c903123b92bed5cc7b84e6a1314ea1f189a15a64c7c4a1553e876b56c6bf2"></a>PAWN&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ead4a86ac7d51335fcb5756203a88612d6" name="ade35c903123b92bed5cc7b84e6a1314ead4a86ac7d51335fcb5756203a88612d6"></a>KNIGHT&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ea6bc4b5ac244475b6bd2595d608f18814" name="ade35c903123b92bed5cc7b84e6a1314ea6bc4b5ac244475b6bd2595d608f18814"></a>BISHOP&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ea49b75ad9a5137e805c60f32ed9cc2820" name="ade35c903123b92bed5cc7b84e6a1314ea49b75ad9a5137e805c60f32ed9cc2820"></a>ROOK&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ea58561257be7e2f96f82c0fdb51d7f964" name="ade35c903123b92bed5cc7b84e6a1314ea58561257be7e2f96f82c0fdb51d7f964"></a>QUEEN&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ea157524408d6f0fc4b7dc5e52f3dd3b80" name="ade35c903123b92bed5cc7b84e6a1314ea157524408d6f0fc4b7dc5e52f3dd3b80"></a>KING&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ea1f189a15a64c7c4a1553e876b56c6bf2" name="ade35c903123b92bed5cc7b84e6a1314ea1f189a15a64c7c4a1553e876b56c6bf2"></a>PAWN&#160;</td><td class="fielddoc"><p>P in FEN </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ead4a86ac7d51335fcb5756203a88612d6" name="ade35c903123b92bed5cc7b84e6a1314ead4a86ac7d51335fcb5756203a88612d6"></a>KNIGHT&#160;</td><td class="fielddoc"><p>N in FEN. The promotion bits of a Move count from here. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ea6bc4b5ac244475b6bd2595d608f18814" name="ade35c903123b92bed5cc7b84e6a1314ea6bc4b5ac244475b6bd2595d608f18814"></a>BISHOP&#160;</td><td class="fielddoc"><p>B in FEN </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ea49b75ad9a5137e805c60f32ed9cc2820" name="ade35c903123b92bed5cc7b84e6a1314ea49b75ad9a5137e805c60f32ed9cc2820"></a>ROOK&#160;</td><td class="fielddoc"><p>R in FEN </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ea58561257be7e2f96f82c0fdb51d7f964" name="ade35c903123b92bed5cc7b84e6a1314ea58561257be7e2f96f82c0fdb51d7f964"></a>QUEEN&#160;</td><td class="fielddoc"><p>Q in FEN </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ade35c903123b92bed5cc7b84e6a1314ea157524408d6f0fc4b7dc5e52f3dd3b80" name="ade35c903123b92bed5cc7b84e6a1314ea157524408d6f0fc4b7dc5e52f3dd3b80"></a>KING&#160;</td><td class="fielddoc"><p>K in FEN </p>
+</td></tr>
 </table>
 
 </div>
