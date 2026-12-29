@@ -2,8 +2,10 @@
 # frozen_string_literal: true
 
 # Checks how the engine replies while its input stays open, unlike in the scripted sessions, where the
-# end of the input ends every search. Exits with 1 if a reply is wrong, late or missing.
+# end of the input ends every search. Also checks what it prints for arguments that only do that.
+# Exits with 1 if a reply is wrong, late or missing.
 
+require 'open3'
 require 'timeout'
 
 # Much more than any of the replies should take, but less than they took with the bugs that these
@@ -61,6 +63,16 @@ def xboard(name, commands, expected = /^move #{ANY_MOVE}/)
   check("xboard: #{name}", ['xboard', 'new', *commands], 'move', expected)
 end
 
+# Checks the exit status, and that all of `expected` is in `stream`, with nothing in the other one
+def arguments(argument, status, stream, expected)
+  output, errors, result = Open3.capture3(ARGV[0], argument)
+  printed, other = stream == :stdout ? [output, errors] : [errors, output]
+  passed = result.exitstatus == status && other.empty? && expected.all? { |text| printed.match?(text) }
+  puts "#{passed ? 'ok' : 'FAILED'}: #{argument}"
+  puts "    exit status #{result.exitstatus}", output, errors unless passed
+  passed
+end
+
 def deepest(lines)
   lines.map { |line| line[/^info depth (\d+)/, 1].to_i }.max
 end
@@ -68,7 +80,13 @@ end
 abort('usage: test_replies.rb ENGINE') if ARGV.length != 1
 
 rook_mate = '6k1/5ppp/8/8/8/8/8/R5K1 w - -'
+modes = [/^ +play /, /^ +uci /, /^ +xboard /]
 results = [
+  # Arguments
+  arguments('--help', 0, :stdout, [/\Ausage: /, *modes]),
+  arguments('-h', 0, :stdout, [/\Ausage: /, *modes]),
+  arguments('--nonsense', 1, :stderr, [/\Ausage: .*--help/]),
+
   # Limits
   uci('go mate looks for a mate in that many moves',
       ['position fen kbK5/pp6/1P6/8/8/8/8/R7 w - - 0 1', 'go mate 2'], /^bestmove a1a6/),
