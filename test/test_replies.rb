@@ -113,6 +113,12 @@ results = [
       /^bestmove 0000$/),
   uci('a valid position after an invalid one',
       ['position fen nonsense', "position fen #{rook_mate} 0 1", 'go depth 3'], /^bestmove a1a8/),
+  uci('no move for a position after an illegal move',
+      ['position startpos', 'position startpos moves e2e4 e2e4 e7e5', 'go depth 3'],
+      /^bestmove 0000$/),
+  uci('a valid position after an illegal move',
+      ['position startpos moves e2e4 e2e4', "position fen #{rook_mate} 0 1", 'go depth 3'],
+      /^bestmove a1a8/),
 
   xboard('a new game after an invalid position',
          ['setboard nonsense', 'new', 'sd 2', 'usermove e2e4']),

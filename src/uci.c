@@ -184,8 +184,9 @@ static void set_position(Engine* engine, const char* arguments) {
          text       = strtok(NULL, " \t")) {
         Move move = move_from_text(&position, text);
         if (move == 0) {
+            engine->position_rejected = true; // The GUI has a different position than this one
             send_line("info string Illegal move: %s", text);
-            break;
+            return;
         }
 
         if (engine->history_count == MAX_KEY_HISTORY) {
