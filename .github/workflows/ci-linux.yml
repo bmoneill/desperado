@@ -51,3 +51,34 @@ jobs:
 
       - name: Run test coverage analysis
         run: ctest --test-dir ${{github.workspace}}/build -T coverage
+
+  # Builds with the oldest CMake that CMakeLists.txt accepts
+  minimum-cmake:
+    runs-on: ubuntu-latest
+    env:
+      CMAKE_VERSION: 3.20.0
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install CMake ${{env.CMAKE_VERSION}}
+        run: |
+          curl -fsSL "https://github.com/Kitware/CMake/releases/download/v$CMAKE_VERSION/cmake-$CMAKE_VERSION-linux-x86_64.tar.gz" | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/cmake-$CMAKE_VERSION-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Check the CMake version
+        run: cmake --version | grep -F "$CMAKE_VERSION"
+
+      - name: Configure CMake
+        run: cmake -B ${{github.workspace}}/build -DTEST=ON -DWERROR=ON
+
+      - name: Build
+        run: cmake --build ${{github.workspace}}/build
+
+      - name: Run tests
+        run: ctest --test-dir ${{github.workspace}}/build --output-on-failure
+
+      - name: Install
+        run: cmake --install ${{github.workspace}}/build --prefix "$RUNNER_TEMP/desperado"

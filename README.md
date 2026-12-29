@@ -34,7 +34,7 @@ This is a Chess engine.
 ### Prerequisites
 
 - A C99 compiler
-- [CMake](https://cmake.org) 3.31.6 or later
+- [CMake](https://cmake.org) 3.20 or later
 - WSL or [MinGW](https://www.mingw-w64.org) (Windows only)
 
 ### Building and Installing
