@@ -4,8 +4,12 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/** Longer lines are discarded. UCI sends every move of the game in one line. */
-#define INPUT_LINE_SIZE 16384
+/**
+ * Room for a line and its terminator. UCI sends every move of the game in one line, and the longest
+ * game that the seventy-five-move rule allows has less than 17700 moves by both sides, of 5 or 6
+ * characters each. The rest of a longer line is discarded, see input_was_cut.
+ */
+#define INPUT_LINE_SIZE (128 * 1024)
 
 /**
  * Line input from standard input that can be checked without blocking, so that the engine can react
@@ -44,5 +48,10 @@ bool input_peek_line(int index, char line[INPUT_LINE_SIZE]);
 
 /** Discards the `index`th buffered line */
 void input_remove_line(int index);
+
+/**
+ * Whether `line`, from one of the functions above, is only the start of a line that was too long.
+ */
+bool input_was_cut(const char* line);
 
 #endif
