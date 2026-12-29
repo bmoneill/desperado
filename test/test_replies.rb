@@ -12,6 +12,9 @@ SECONDS = 4
 
 NINE_MOVES = %w[a2a3 a7a6 b2b3 b7b6 c2c3 c7c6 d2d3 d7d6 e2e3 e7e6 f2f3 f7f6 g2g3 g7g6 h2h3 h7h6 a3a4
                 a6a5].freeze
+# Moves for lines that are longer than the engine used to accept, and than it accepts now
+SHUFFLES = (%w[g1f3 g8f6 f3g1 f6g8] * 1000).join(' ').freeze
+ENDLESS = ('g1f3 ' * 200_000).freeze
 MIDDLEGAME = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R'
 ANY_MOVE = /[a-h][1-8][a-h][1-8]/.freeze
 
@@ -95,6 +98,16 @@ results = [
 
   xboard('a new game after an invalid position',
          ['setboard nonsense', 'new', 'sd 2', 'usermove e2e4']),
+
+  # Long lines
+  uci('a very long game',
+      ['position startpos', "position startpos moves #{SHUFFLES} f2f3 e7e5 g2g4", 'go depth 3'],
+      /^bestmove d8h4/),
+  uci('no move for a position that is too long',
+      ['position startpos', "position startpos moves #{ENDLESS}", 'go depth 3'],
+      /^bestmove 0000$/),
+  uci('stop after a line that is too long',
+      ['position startpos', 'go infinite', ENDLESS, 'stop'], /^bestmove #{ANY_MOVE}/),
 
   # Clocks. A move should take 2 seconds at most, but would take 5 or more if the engine did not know
   # its time, or thought that this was the last move before it gets more.

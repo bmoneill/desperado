@@ -447,7 +447,12 @@ static void handle_line(Engine* engine, const char* line) {
         clear_table(engine);
         engine->seed++;
     } else if ((arguments = match_command(line, "position")) != NULL) {
-        set_position(engine, arguments);
+        if (input_was_cut(line)) {
+            engine->position_rejected = true; // Without all of the moves, it is a different one
+            send_line("info string Position is too long");
+        } else {
+            set_position(engine, arguments);
+        }
     } else if ((arguments = match_command(line, "go")) != NULL) {
         go(engine, arguments);
     } else if (match_command(line, "quit")) {

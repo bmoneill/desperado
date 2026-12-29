@@ -11,10 +11,13 @@
 #include <unistd.h>
 #endif
 
+// The longest line that is kept, without its newline
+#define MAX_LINE_LENGTH (INPUT_LINE_SIZE - 1)
+
 static char   buffer[4 * INPUT_LINE_SIZE];
-static size_t length      = 0;
-static bool   end_of_file = false;
-static bool   overlong    = false; // The rest of the current line is to be discarded
+static size_t length            = 0;
+static size_t unfinished_length = 0; // Of the last line in the buffer, if it has no newline yet
+static bool   end_of_file       = false;
 
 // Whether reading would return at once
 static bool is_input_waiting(void) {
@@ -49,22 +52,23 @@ static void fill_buffer(void) {
     if (count <= 0) {
         end_of_file = true;
         // Terminate an unfinished last line. There is room, as the buffer was not full.
-        if (length > 0 && buffer[length - 1] != '\n') {
+        if (unfinished_length > 0) {
             buffer[length++] = '\n';
         }
         return;
     }
-    length += (size_t) count;
 
-    if (overlong) {
-        char* newline = memchr(buffer, '\n', length);
-        if (newline == NULL) {
-            length = 0;
+    // Leave out what does not fit in a line, so that a long one cannot fill the buffer
+    size_t end = length + (size_t) count;
+    for (size_t i = length; i < end; i++) {
+        if (buffer[i] == '\n') {
+            unfinished_length = 0;
+        } else if (unfinished_length < MAX_LINE_LENGTH) {
+            unfinished_length++;
         } else {
-            length -= (size_t) (newline + 1 - buffer);
-            memmove(buffer, newline + 1, length);
-            overlong = false;
+            continue;
         }
+        buffer[length++] = buffer[i];
     }
 }
 
@@ -92,11 +96,8 @@ bool input_peek_line(int index, char line[INPUT_LINE_SIZE]) {
     }
 
     size_t copied = size - 1; // Without the newline
-    if (copied > 0 && buffer[start + copied - 1] == '\r') {
+    if (copied > 0 && copied < MAX_LINE_LENGTH && buffer[start + copied - 1] == '\r') {
         copied--;
-    }
-    if (copied >= INPUT_LINE_SIZE) {
-        copied = 0;
     }
     memcpy(line, buffer + start, copied);
     line[copied] = '\0';
@@ -117,11 +118,7 @@ bool input_wait_for_line(char line[INPUT_LINE_SIZE]) {
         if (end_of_file) {
             return false;
         }
-        if (length == sizeof(buffer)) {
-            length   = 0;
-            overlong = true;
-        }
-        fill_buffer();
+        fill_buffer(); // There is room, as the buffer only holds a part of one line
     }
     return true;
 }
@@ -133,6 +130,8 @@ bool input_read_line(char line[INPUT_LINE_SIZE]) {
     input_remove_line(0);
     return true;
 }
+
+bool input_was_cut(const char* line) { return strlen(line) == MAX_LINE_LENGTH; }
 
 bool input_has_ended(void) { return end_of_file; }
 
