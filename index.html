@@ -78,14 +78,17 @@ $(function() {
 </div><div align="center"> <a href="https://github.com/bmoneill/desperado/actions/workflows/ci-linux.yml"><img src="https://github.com/bmoneill/desperado/actions/workflows/ci-linux.yml/badge.svg?branch=main" alt="Linux CI status" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/bmoneill/desperado/actions/workflows/ci-macos.yml"><img src="https://github.com/bmoneill/desperado/actions/workflows/ci-macos.yml/badge.svg?branch=main" alt="macOS CI status" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/bmoneill/desperado/actions/workflows/ci-windows.yml"><img src="https://github.com/bmoneill/desperado/actions/workflows/ci-windows.yml/badge.svg?branch=main" alt="Windows CI status" style="pointer-events: none;" class="inline"/></a> <a href="https://bmoneill.github.io/desperado"><img src="https://github.com/bmoneill/desperado/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen status" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/bmoneill/desperado/actions/workflows/clang-format.yml"><img src="https://github.com/bmoneill/desperado/actions/workflows/clang-format.yml/badge.svg?branch=main" alt="clang-format status" style="pointer-events: none;" class="inline"/></a> </div><h2><a class="anchor" id="autotoc_md0"></a>
 Table of Contents</h2>
 <ul>
-<li>Overview</li>
-<li>Features</li>
-<li>Building</li>
-<li>License</li>
+<li><a class="el" href="index.html#overview">Overview</a></li>
+<li><a class="el" href="index.html#features">Features</a></li>
+<li><a class="el" href="index.html#building">Building</a></li>
+<li><a class="el" href="index.html#license">License</a></li>
 </ul>
+<p><a class="anchor" id="overview"></a> </p>
 <h2><a class="anchor" id="autotoc_md1"></a>
 Overview</h2>
-<p>This is a Chess engine.</p>
+<p>desperado is a chess engine written in C. It runs on Linux, macOS and Windows, and CI tests it on all three. You can play against it in the terminal or through a chess GUI.</p>
+<p>Its strength has not been measured against rated players or engines, so it has no Elo rating. It can also play weaker on purpose, on an approximate scale from 800 to 2400.</p>
+<p><a class="anchor" id="features"></a> </p>
 <h2><a class="anchor" id="autotoc_md2"></a>
 Features</h2>
 <ul>
@@ -94,6 +97,7 @@ Features</h2>
 <li>Adjustable strength, pondering, multi-threaded search and a small opening book</li>
 <li>A command line engine for chess GUIs that speak <a href="https://www.chessprogramming.org/UCI">UCI</a>, such as Cute Chess, Arena and En Croissant, or the <a href="https://www.gnu.org/software/xboard/engine-intf.html">Chess Engine Communication Protocol</a>, such as XBoard and WinBoard</li>
 </ul>
+<p><a class="anchor" id="building"></a> </p>
 <h2><a class="anchor" id="autotoc_md3"></a>
 Building</h2>
 <h3><a class="anchor" id="autotoc_md4"></a>
@@ -116,21 +120,48 @@ Building and Installing</h3>
 Playing</h3>
 <p>The build writes the engine to <code>build/src/desperado</code>. Play against it in the terminal with:</p>
 <div class="fragment"><div class="line">build/src/desperado play</div>
-</div><!-- fragment --><p>Or add it to a chess GUI as a UCI engine, or run it with XBoard:</p>
+</div><!-- fragment --><p>It prints the board after each move and waits at the <code>&gt;</code> prompt:</p>
+<div class="fragment"><div class="line">&gt; level 1200</div>
+<div class="line">Level set.</div>
+<div class="line">&gt; e2e4</div>
+<div class="line">I play c7c5.</div>
+<div class="line"> </div>
+<div class="line">  8  r n b q k b n r</div>
+<div class="line">  7  p p . p p p p p</div>
+<div class="line">  6  . . . . . . . .</div>
+<div class="line">  5  . . p . . . . .</div>
+<div class="line">  4  . . . . P . . .</div>
+<div class="line">  3  . . . . . . . .</div>
+<div class="line">  2  P P P P . P P P</div>
+<div class="line">  1  R N B Q K B N R</div>
+<div class="line"> </div>
+<div class="line">     a b c d e f g h</div>
+</div><!-- fragment --><p>Type a move as the squares it goes from and to, such as <code>e2e4</code>, or <code>e7e8q</code> to promote. Castle by moving the king, such as <code>e1g1</code>. The other commands are:</p>
+<ul>
+<li><code>new [white | black]</code>: start a new game, with the color you want</li>
+<li><code>level [ELO | max]</code>: set its strength, from 800 to 2400, or <code>max</code> for full strength, the default</li>
+<li><code>undo</code>: take back your last move</li>
+<li><code>board</code>: show the board</li>
+<li><code>fen</code>: show the position in Forsyth-Edwards Notation</li>
+<li><code>help</code>: list the commands</li>
+<li><code>quit</code></li>
+</ul>
+<p>You can also add it to a chess GUI as a UCI engine, or run it with XBoard:</p>
 <div class="fragment"><div class="line">xboard -fcp &quot;$PWD/build/src/desperado&quot;</div>
-</div><!-- fragment --><p>To play a weaker opponent, set the UCI options <code>UCI_LimitStrength</code> to <code>true</code> and <code>UCI_Elo</code> to a value from 800 to 2400. The scale is approximate. Other options set the memory (<code>Hash</code>), the number of threads (<code>Threads</code>) and whether to use the opening book (<code>OwnBook</code>).</p>
+</div><!-- fragment --><p>To play a weaker opponent in a GUI, set the UCI options <code>UCI_LimitStrength</code> to <code>true</code> and <code>UCI_Elo</code> to a value from 800 to 2400. The scale is approximate. Other options set the memory (<code>Hash</code>), the number of threads (<code>Threads</code>) and whether to use the opening book (<code>OwnBook</code>).</p>
 <h3><a class="anchor" id="autotoc_md7"></a>
 Testing</h3>
-<div class="fragment"><div class="line">git submodule update</div>
+<p>The tests need Ruby, which generates the test runners, and the Unity submodule:</p>
+<div class="fragment"><div class="line">git submodule update --init</div>
 <div class="line">cmake -S . -B build -DTEST=ON</div>
 <div class="line">cmake --build build</div>
-<div class="line">cd build</div>
-<div class="line">ctest --verbose</div>
-</div><!-- fragment --><p>With <code>-DTEST=ON</code>, the build also has what <code>tools/match.rb</code> needs to play matches between two UCI engines, such as two versions of desperado. It needs Ruby:</p>
+<div class="line">ctest --test-dir build --verbose</div>
+</div><!-- fragment --><p>With <code>-DTEST=ON</code>, the build also has what <code>tools/match.rb</code> needs to play matches between two UCI engines, such as two versions of desperado:</p>
 <div class="fragment"><div class="line">ruby tools/match.rb --referee build/tools/referee --games 200 --time 5+0.05 new/desperado old/desperado</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md8"></a>
+</div><!-- fragment --><p><a class="anchor" id="license"></a> </p>
+<h2><a class="anchor" id="autotoc_md8"></a>
 License</h2>
-<p>Copyright (c) 2026 Ben O'Neill <a href="#" onclick="location.href='mai'+'lto:'+'ben'+'@o'+'nei'+'ll'+'.sh'; return false;">ben@o<span class="obfuscator">.nosp@m.</span>neil<span class="obfuscator">.nosp@m.</span>l.sh</a>. This work is released under the terms of the MIT License. See [LICENSE](LICENSE) for the license terms. </p>
+<p>Copyright (c) 2026 Ben O'Neill <a href="#" onclick="location.href='mai'+'lto:'+'ben'+'@o'+'nei'+'ll'+'.sh'; return false;">ben@o<span class="obfuscator">.nosp@m.</span>neil<span class="obfuscator">.nosp@m.</span>l.sh</a>. This work is released under the terms of the MIT License. See <a href="https://github.com/bmoneill/desperado/blob/main/LICENSE">LICENSE</a> for the license terms. </p>
 </div></div><!-- PageDoc -->
 </div><!-- contents -->
 <!-- start footer part -->
