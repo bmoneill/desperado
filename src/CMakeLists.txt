@@ -47,6 +47,11 @@ add_library (
  ${LIBRARY_NAME}_static STATIC ${LIBRARY_PUBLIC_SRC}
 )
 
+set_target_properties(${LIBRARY_NAME} PROPERTIES
+    VERSION ${PROJECT_VERSION}
+    SOVERSION ${PROJECT_VERSION_MAJOR}
+)
+
 # The executable, tools and tests link the static library, so they use its PUBLIC settings too
 target_include_directories(${LIBRARY_NAME}_static PUBLIC ${LIBRARY_BASE_PATH})
 target_compile_definitions(${LIBRARY_NAME} PRIVATE ${DEFINITIONS})
@@ -74,6 +79,7 @@ endif()
 if(NOT LIBONLY)
     add_executable(desperado_cli main.c input.c protocol.c terminal.c uci.c xboard.c)
     set_target_properties(desperado_cli PROPERTIES OUTPUT_NAME desperado)
+    target_compile_definitions(desperado_cli PRIVATE DESPERADO_VERSION="${DESPERADO_VERSION}")
     target_compile_options(desperado_cli PRIVATE -Wmissing-prototypes -Wshadow)
     target_link_libraries(desperado_cli PRIVATE desperado_static)
     install(TARGETS desperado_cli RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
