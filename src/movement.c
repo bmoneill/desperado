@@ -329,10 +329,9 @@ void pawn_moves(
     }
 
     // En passant
-    if ((position->state_flags & (1 << 5))) {
-        // Bits 0-3 encode the en passant file, bit 4 selects the rank (0 = 3rd rank, 1 = 6th rank).
-        int      ep_file   = position->state_flags & 0xF;
-        int      ep_rank   = (position->state_flags & (1 << 4)) ? 5 : 2;
+    if (position->state_flags & EN_PASSANT_AVAILABLE_FLAG) {
+        int      ep_file   = position->state_flags & EN_PASSANT_FILE_MASK;
+        int      ep_rank   = (position->state_flags & EN_PASSANT_SIXTH_RANK_FLAG) ? 5 : 2;
         uint64_t ep_square = (uint64_t) (ep_rank * 8 + ep_file);
 
         // The en passant target square must be one of this pawn's two diagonal capture squares.
@@ -373,11 +372,15 @@ void rook_moves(
 // ===============================
 
 bool can_castle(const Position* position, Color to_move, bool kingside) {
-    Color opponent = (to_move == WHITE) ? BLACK : WHITE;
+    Color    opponent = (to_move == WHITE) ? BLACK : WHITE;
 
-    // Castling rights are bits 6-9: white kingside, white queenside, black kingside, black queenside
-    int right_bit = 6 + (to_move == WHITE ? 0 : 2) + (kingside ? 0 : 1);
-    if (!(position->state_flags & (1 << right_bit))) {
+    uint32_t right;
+    if (to_move == WHITE) {
+        right = kingside ? WHITE_KINGSIDE_RIGHT_FLAG : WHITE_QUEENSIDE_RIGHT_FLAG;
+    } else {
+        right = kingside ? BLACK_KINGSIDE_RIGHT_FLAG : BLACK_QUEENSIDE_RIGHT_FLAG;
+    }
+    if (!(position->state_flags & right)) {
         return false;
     }
 
