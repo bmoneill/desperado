@@ -8,7 +8,7 @@
 #define BUCKET_SIZE 4
 
 // Entries are packed into 64 bits:
-// Bits 0-21: move
+// Bits 0-21: move, of which bits 20 and 21 are not in use
 // Bits 22-37: score, plus 32768
 // Bits 38-45: depth
 // Bits 46-47: bound

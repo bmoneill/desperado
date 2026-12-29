@@ -44,8 +44,8 @@ static bool can_capture_en_passant(const Position* position) {
     uint64_t capturers = BITBOARD(position, to_move, PAWN) & neighbors;
     while (capturers != 0) {
         Position next = *position;
-        BITBOARD((&next), to_move, PAWN) ^= (capturers & -capturers) | target;
-        BITBOARD((&next), opponent, PAWN) &= ~pushed;
+        BITBOARD(&next, to_move, PAWN) ^= (capturers & -capturers) | target;
+        BITBOARD(&next, opponent, PAWN) &= ~pushed;
         if (!is_in_check(&next, to_move)) {
             return true;
         }
@@ -55,7 +55,8 @@ static bool can_capture_en_passant(const Position* position) {
 }
 
 uint64_t hash_state(const Position* position) {
-    uint32_t castling_rights = (position->state_flags >> 6) & 0xF;
+    // The four castling right bits, as a number from 0 to 15
+    uint32_t castling_rights = (position->state_flags / WHITE_KINGSIDE_RIGHT_FLAG) & 0xF;
     uint64_t key             = random_number(CASTLING_INDEX + castling_rights);
     if (can_capture_en_passant(position)) {
         key ^= random_number(EN_PASSANT_INDEX + (position->state_flags & EN_PASSANT_FILE_MASK));
