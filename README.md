@@ -71,16 +71,17 @@ threads (`Threads`) and whether to use the opening book (`OwnBook`).
 
 ### Testing
 
+The tests need Ruby, which generates the test runners, and the Unity submodule:
+
 ```shell
-git submodule update
+git submodule update --init
 cmake -S . -B build -DTEST=ON
 cmake --build build
-cd build
-ctest --verbose
+ctest --test-dir build --verbose
 ```
 
 With `-DTEST=ON`, the build also has what `tools/match.rb` needs to play matches between two UCI
-engines, such as two versions of desperado. It needs Ruby:
+engines, such as two versions of desperado:
 
 ```shell
 ruby tools/match.rb --referee build/tools/referee --games 200 --time 5+0.05 new/desperado old/desperado
