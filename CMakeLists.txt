@@ -6,6 +6,7 @@ include(CTest)
 
 option(TEST "Build tests" OFF)
 option(LIBONLY "Build libdesperado only" OFF)
+option(WERROR "Treat compiler warnings as errors" OFF)
 
 execute_process(
     COMMAND git rev-parse --short HEAD
@@ -18,37 +19,19 @@ execute_process(
 add_compile_definitions("DESPERADO_VERSION=\"${GIT_COMMIT_HASH}\"")
 
 # C Standard
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -pedantic -D_DEFAULT_SOURCE -D_BSD_SOURCE -D_XOPEN_SOURCE=700 -D_FILE_OFFSET_BITS=64")
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 
-# Warnings
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Werror -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable -Wno-missing-field-initializers")
+# Optimize by default. Multi-config generators choose the build type when building instead.
+get_property(IS_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(NOT IS_MULTI_CONFIG AND NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Debug, Release, RelWithDebInfo or MinSizeRel" FORCE)
+endif()
 
-function(Enable_Tests)
-  if(CMAKE_COMPILER_IS_GNUCC)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pg -fprofile-arcs -ftest-coverage -fsanitize=address,undefined -fno-omit-frame-pointer")
-    if(NOT WIN32)
-      set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)
-      include(CodeCoverage)
-    endif()
-  endif()
-endfunction()
-
-function(Build_Library)
-  add_subdirectory(src)
-  include_directories(src)
-endfunction()
-
-function(Build_Tests)
+add_subdirectory(src)
+if(TEST)
   add_subdirectory(external)
   add_subdirectory(tools)
   add_subdirectory(test)
-endfunction()
-
-if(TEST)
-  Build_Library()
-  Build_Tests()
-elseif(LIBONLY)
-  Build_Library()
-else()
-  Build_Library()
 endif()

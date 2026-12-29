@@ -1,27 +1,16 @@
-project("desperado" C)
-
-# Global Parameters
-set(PROJECT_NAME "desperado")
-set(LIBRARY_NAME "desperado")
-#set(LIBRARY_VERSION_MAJOR dev)
-
 include(GNUInstallDirs)
 
+set(LIBRARY_NAME "desperado")
 set(LIBRARY_BASE_PATH ".")
 
+set(DEFINITIONS _DEFAULT_SOURCE _BSD_SOURCE _XOPEN_SOURCE=700 _FILE_OFFSET_BITS=64)
+
 # Warnings
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Werror -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable")
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-missing-field-initializers -Wmissing-prototypes -Wshadow")
-
-# Optimization
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math")
-
-# Debugging and Profiling
-#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -pg -fsanitize=address,undefined -fno-omit-frame-pointer")
-
-INCLUDE_DIRECTORIES (
- "${LIBRARY_BASE_PATH}"
-)
+set(WARNINGS -pedantic -Wall -Wextra -Wno-unused-parameter -Wno-unused-function
+    -Wno-unused-variable -Wno-missing-field-initializers)
+if(WERROR)
+    list(APPEND WARNINGS -Werror)
+endif()
 
 set(LIBRARY_PUBLIC_SRC
  "${LIBRARY_BASE_PATH}/attacks.c"
@@ -58,19 +47,26 @@ add_library (
  ${LIBRARY_NAME}_static STATIC ${LIBRARY_PUBLIC_SRC}
 )
 
+# The executable, tools and tests link the static library, so they use its PUBLIC settings too
+target_include_directories(${LIBRARY_NAME}_static PUBLIC ${LIBRARY_BASE_PATH})
+target_compile_definitions(${LIBRARY_NAME} PRIVATE ${DEFINITIONS})
+target_compile_definitions(${LIBRARY_NAME}_static PUBLIC ${DEFINITIONS})
+target_compile_options(${LIBRARY_NAME} PRIVATE ${WARNINGS} -Wmissing-prototypes -Wshadow)
+target_compile_options(${LIBRARY_NAME}_static
+    PUBLIC ${WARNINGS}
+    PRIVATE -Wmissing-prototypes -Wshadow
+)
+
 # Search runs on several threads
 find_package(Threads REQUIRED)
 target_link_libraries(${LIBRARY_NAME} PUBLIC Threads::Threads)
 target_link_libraries(${LIBRARY_NAME}_static PUBLIC Threads::Threads)
 
-# Compiler definitions
+# Coverage
 if(TEST)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DTEST")
     # The tests link the static library, so its coverage link flags must reach them (PUBLIC)
     target_compile_options(${LIBRARY_NAME}_static PRIVATE "-fprofile-arcs" "-ftest-coverage")
     target_link_options(${LIBRARY_NAME}_static PUBLIC "-fprofile-arcs" "-ftest-coverage")
-else()
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math")
 endif()
 
 # The engine that chess GUIs run. The target name differs because the library has taken
@@ -78,6 +74,7 @@ endif()
 if(NOT LIBONLY)
     add_executable(desperado_cli main.c input.c protocol.c terminal.c uci.c xboard.c)
     set_target_properties(desperado_cli PROPERTIES OUTPUT_NAME desperado)
+    target_compile_options(desperado_cli PRIVATE -Wmissing-prototypes -Wshadow)
     target_link_libraries(desperado_cli PRIVATE desperado_static)
     install(TARGETS desperado_cli RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
