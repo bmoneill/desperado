@@ -48,6 +48,9 @@ cmake --build build
 cmake --install build
 ```
 
+The build is optimized by default. Configure with `-DCMAKE_BUILD_TYPE=Debug` for a debug build, or
+with `-DWERROR=ON` to treat compiler warnings as errors, as CI does.
+
 ### Playing
 
 The build writes the engine to `build/src/desperado`. Play against it in the terminal with:
