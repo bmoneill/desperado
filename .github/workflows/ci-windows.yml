@@ -1,5 +1,9 @@
 name: Windows CI
-on: [push, pull_request]
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
 
 env:
   BUILD_TYPE: Release
@@ -30,12 +34,6 @@ jobs:
         if: steps.cache-mingw.outputs.cache-hit == 'true'
         shell: pwsh
         run: echo "C:\ProgramData\mingw64\mingw64\bin" >> $env:GITHUB_PATH
-
-      - name: Cache external dependencies
-        uses: actions/cache@v4
-        with:
-          path: ${{ github.workspace }}/build/external
-          key: ${{ runner.os }}-external-${{ hashFiles('external/CMakeLists.txt', 'external/raylib/CMakeLists.txt', 'external/raylib/src/CMakeLists.txt') }}
 
       - name: Configure CMake
         run: cmake -B ${{github.workspace}}/build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DTEST=ON -DWERROR=ON

@@ -1,5 +1,9 @@
 name: macOS CI
-on: [push, pull_request]
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
 
 env:
   BUILD_TYPE: Release
