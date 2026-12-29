@@ -86,7 +86,9 @@ Croissant provide the board, so desperado does not need its own.
 
 - [x] Terminal mode: print the board and play by typing moves, without a GUI
 - [x] Opening book
-- [ ] Endgame tablebases (Syzygy)
 - [x] Pondering (thinking on the opponent's time)
 - [x] Multi-threaded search
-- [ ] Lichess bot
+
+Ideas for later are in the issue tracker:
+[Syzygy endgame tablebases](https://github.com/bmoneill/desperado/issues/11) and
+[a Lichess bot](https://github.com/bmoneill/desperado/issues/12).
