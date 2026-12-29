@@ -1,22 +1,28 @@
 # See https://honeytreelabs.com/posts/cmake-unity-integration
 
 cmake_minimum_required(VERSION 3.31.6)
-project("desperado" C)
+project("desperado" VERSION 0.1.0 LANGUAGES C)
 include(CTest)
 
 option(TEST "Build tests" OFF)
 option(LIBONLY "Build libdesperado only" OFF)
 option(WERROR "Treat compiler warnings as errors" OFF)
 
-execute_process(
-    COMMAND git rev-parse --short HEAD
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    OUTPUT_VARIABLE GIT_COMMIT_HASH
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-
-# Version
-add_compile_definitions("DESPERADO_VERSION=\"${GIT_COMMIT_HASH}\"")
+# Version, with the commit if this is a Git checkout. A source archive may be unpacked inside of
+# another repository, whose commit would be wrong.
+set(DESPERADO_VERSION ${PROJECT_VERSION})
+if(EXISTS "${PROJECT_SOURCE_DIR}/.git")
+  execute_process(
+      COMMAND git rev-parse --short HEAD
+      WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+      OUTPUT_VARIABLE GIT_COMMIT_HASH
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET
+  )
+  if(GIT_COMMIT_HASH)
+    set(DESPERADO_VERSION "${PROJECT_VERSION}+${GIT_COMMIT_HASH}")
+  endif()
+endif()
 
 # C Standard
 set(CMAKE_C_STANDARD 99)
