@@ -21,6 +21,23 @@ static bool is_uci_gui(void) {
     return false;
 }
 
+static void print_usage(FILE* stream, const char* program) {
+    fprintf(stream, "usage: %s [--help | --version | play | uci | xboard]\n", program);
+}
+
+static void print_help(const char* program) {
+    print_usage(stdout, program);
+    printf("\n"
+           "  play        play against the engine in the terminal\n"
+           "  uci         speak the Universal Chess Interface, for a chess GUI\n"
+           "  xboard      speak the Chess Engine Communication Protocol, for XBoard or WinBoard\n"
+           "  -h, --help  show this help\n"
+           "  --version   show the version\n"
+           "\n"
+           "Without an argument, the engine waits for a chess GUI to send commands, and finds out\n"
+           "from the first one which of the two protocols to speak.\n");
+}
+
 int main(int argc, char* argv[]) {
     if (argc <= 1) {
         if (is_uci_gui()) {
@@ -28,6 +45,8 @@ int main(int argc, char* argv[]) {
         } else {
             xboard_run();
         }
+    } else if (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0) {
+        print_help(argv[0]);
     } else if (strcmp(argv[1], "--version") == 0) {
         printf("desperado %s\n", DESPERADO_VERSION);
     } else if (strcmp(argv[1], "uci") == 0) {
@@ -37,7 +56,7 @@ int main(int argc, char* argv[]) {
     } else if (strcmp(argv[1], "play") == 0) {
         terminal_run();
     } else {
-        fprintf(stderr, "usage: %s [--version | play | uci | xboard]\n", argv[0]);
+        print_usage(stderr, argv[0]);
         return 1;
     }
     return 0;
