@@ -25,10 +25,10 @@ set(LIBRARY_PUBLIC_SRC
  "${LIBRARY_BASE_PATH}/transposition.c"
 )
 
+# clock.h is left out, since only the library and the executable use it
 set(LIBRARY_PUBLIC_HEADERS
  "${LIBRARY_BASE_PATH}/attacks.h"
  "${LIBRARY_BASE_PATH}/book.h"
- "${LIBRARY_BASE_PATH}/clock.h"
  "${LIBRARY_BASE_PATH}/evaluation.h"
  "${LIBRARY_BASE_PATH}/fen.h"
  "${LIBRARY_BASE_PATH}/hash.h"
@@ -85,7 +85,7 @@ INSTALL (
  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-foreach(header IN LISTS LIBRARY_PUBLIC_HEADERS)
-    get_filename_component(header_name ${header} NAME)
-    install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/enigma RENAME ${header_name})
-endforeach()
+INSTALL (
+ FILES ${LIBRARY_PUBLIC_HEADERS}
+ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/desperado
+)
