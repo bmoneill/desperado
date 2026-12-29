@@ -93,6 +93,9 @@ results = [
   uci('a valid position after an invalid one',
       ['position fen nonsense', "position fen #{rook_mate} 0 1", 'go depth 3'], /^bestmove a1a8/),
 
+  xboard('a new game after an invalid position',
+         ['setboard nonsense', 'new', 'sd 2', 'usermove e2e4']),
+
   # Clocks. A move should take 2 seconds at most, but would take 5 or more if the engine did not know
   # its time, or thought that this was the last move before it gets more.
   xboard('a clock below zero', ['level 0 1 2', 'time -10', 'otim 500', 'usermove e2e4']),

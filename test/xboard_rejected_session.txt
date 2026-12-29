@@ -1,0 +1,19 @@
+xboard
+new
+sd 2
+usermove e2e4
+setboard nonsense
+usermove d2d4
+ping 1
+g1f3
+ping 2
+go
+ping 3
+undo
+remove
+usermove d2d4
+playother
+ping 4
+setboard 6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1
+go
+ping 5

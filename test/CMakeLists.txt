@@ -54,6 +54,7 @@ endfunction()
 if(TARGET desperado_cli)
   add_session_test(xboard)
   add_session_test(xboard_draws)
+  add_session_test(xboard_rejected)
   add_session_test(uci)
   add_session_test(terminal play)
 
