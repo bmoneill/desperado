@@ -5,6 +5,7 @@ gmon.out
 a.out.*
 log.txt
 .DS_Store
+.claude
 
 # Editor stuff
 .zed
