@@ -92,6 +92,8 @@ jobs:
   # the first error that they find
   sanitizers:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       CFLAGS: -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
       UBSAN_OPTIONS: print_stacktrace=1
