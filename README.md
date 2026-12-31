@@ -14,6 +14,7 @@
 - [Overview](#overview)
 - [Features](#features)
 - [Building](#building)
+- [Benchmarks](#benchmarks)
 - [License](#license)
 
 <a name="overview"></a>
@@ -22,8 +23,9 @@
 desperado is a chess engine written in C. It runs on Linux, macOS and Windows, and CI tests it on
 all three. You can play against it in the terminal or through a chess GUI.
 
-Its strength has not been measured against rated players or engines, so it has no Elo rating. It can
-also play weaker on purpose, on an approximate scale from 800 to 2400.
+In fast games against a strength-limited Stockfish it scores around 2600 to 2800 on Stockfish's
+`UCI_Elo` scale (see [Benchmarks](#benchmarks)). It has no official rating. It can also play weaker on
+purpose, on an approximate scale from 800 to 2400.
 
 <a name="features"></a>
 ## Features
@@ -125,6 +127,82 @@ engines, such as two versions of desperado:
 ```shell
 ruby tools/match.rb --referee build/tools/referee --games 200 --time 5+0.05 new/desperado old/desperado
 ```
+
+<a name="benchmarks"></a>
+## Benchmarks
+
+Measured on December 31, 2026 at commit `318bba1`, with a release build on an Apple A18 Pro (6 cores).
+Other programs were running on the machine, so expect some noise, especially in the speeds.
+
+### Strength against Stockfish
+
+80 games per level against Stockfish 19 with `UCI_LimitStrength`, played by `tools/match.rb` at 10
+seconds plus 0.1 seconds per move, two games at a time. Both engines had 1 thread and 64 MB of hash.
+desperado's opening book was off; the games start from `tools/openings.txt`, each opening once with
+each color.
+
+| Stockfish `UCI_Elo` | Won | Drawn | Lost | Score | Elo difference (95% interval) |
+|--------------------:|----:|------:|-----:|------:|------------------------------:|
+| 2400                |  56 |     5 |   19 | 73.1% |          +173 (+98 to +268)   |
+| 2700                |  41 |    14 |   25 | 60.0% |           +70 (+2 to +144)    |
+| 3000                |   8 |    22 |   50 | 23.8% |          -202 (-282 to -138)  |
+
+The three levels imply ratings of about 2570, 2770 and 2800. Treat these as a rough guide:
+Stockfish's scale is calibrated at a much longer time control (120 seconds plus 1 second per move),
+and it is not the same as a rating from a rating list.
+
+The 2400 and 2700 matches allowed 50 ms of overtime, the default. The 3000 match allowed 500 ms,
+because an earlier attempt stopped when Stockfish overran its clock on the busy machine.
+
+To run a match, build the engine without the tests, since `-DTEST=ON` adds coverage instrumentation,
+and take the referee from a second build:
+
+```shell
+git submodule update --init
+cmake -S . -B build
+cmake --build build
+cmake -S . -B build-test -DTEST=ON
+cmake --build build-test --target referee
+ruby tools/match.rb --referee build-test/tools/referee --games 80 --time 10+0.1 --concurrency 2 \
+    --option1 OwnBook=false --option1 Hash=64 --option2 Hash=64 \
+    --option2 UCI_LimitStrength=true --option2 UCI_Elo=2700 \
+    build/src/desperado "$(command -v stockfish)"
+```
+
+### Search speed
+
+Nodes per second reported over UCI after `go movetime 10000`, with the default hash size and the
+opening book off. The search may stop before the 10 seconds are up. Each range covers two runs.
+
+| Position   | 1 thread      | 2 threads     | 6 threads       |
+|------------|--------------:|--------------:|----------------:|
+| Start      | 3.9–4.0 M     | 5.8–6.5 M     | 11.3–12.2 M     |
+| Kiwipete   | 3.1–3.7 M     | 3.6–5.5 M     | 9.8–11.3 M      |
+| Endgame    | 4.7–5.2 M     | 6.8–7.3 M     | 13.2–16.1 M     |
+
+### Perft speed
+
+[Perft](https://www.chessprogramming.org/Perft) counts the positions reachable in a number of moves,
+which measures move generation. `tools/perft.c` runs on one thread, without a hash table, and counts
+the moves at the last depth without playing them. The figures are the best of ten runs, and every
+count matched the [published one](https://www.chessprogramming.org/Perft_Results). Speed varied a lot
+between runs on this machine, with the slowest about 40% below the best.
+
+| Position              | Depth | Positions   | Positions per second |
+|-----------------------|------:|------------:|---------------------:|
+| Start                 |     6 | 119,060,324 |                 86 M |
+| Kiwipete              |     5 | 193,690,690 |                 90 M |
+| Endgame (position 3)  |     7 | 178,633,661 |                 57 M |
+
+To run it, use a build without the tests:
+
+```shell
+cmake -S . -B build
+cmake --build build --target perft
+build/tools/perft
+```
+
+`build/tools/perft DEPTH [FEN]` counts a position of your choice.
 
 <a name="license"></a>
 ## License
