@@ -70,7 +70,9 @@ target_link_libraries(${LIBRARY_NAME}_static PUBLIC Threads::Threads)
 # Coverage
 if(TEST)
     # The tests link the static library, so its coverage link flags must reach them (PUBLIC)
-    target_compile_options(${LIBRARY_NAME}_static PRIVATE "-fprofile-arcs" "-ftest-coverage")
+    # Search runs on several threads, which corrupt the counts unless they are updated atomically
+    target_compile_options(${LIBRARY_NAME}_static
+        PRIVATE "-fprofile-arcs" "-ftest-coverage" "-fprofile-update=atomic")
     target_link_options(${LIBRARY_NAME}_static PUBLIC "-fprofile-arcs" "-ftest-coverage")
 endif()
 
