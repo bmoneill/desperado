@@ -81,13 +81,14 @@ Table of Contents</h2>
 <li><a class="el" href="index.html#overview">Overview</a></li>
 <li><a class="el" href="index.html#features">Features</a></li>
 <li><a class="el" href="index.html#building">Building</a></li>
+<li><a class="el" href="index.html#benchmarks">Benchmarks</a></li>
 <li><a class="el" href="index.html#license">License</a></li>
 </ul>
 <p><a class="anchor" id="overview"></a> </p>
 <h2><a class="anchor" id="autotoc_md1"></a>
 Overview</h2>
 <p>desperado is a chess engine written in C. It runs on Linux, macOS and Windows, and CI tests it on all three. You can play against it in the terminal or through a chess GUI.</p>
-<p>Its strength has not been measured against rated players or engines, so it has no Elo rating. It can also play weaker on purpose, on an approximate scale from 800 to 2400.</p>
+<p>In fast games against a strength-limited Stockfish it scores around 2600 to 2800 on Stockfish's <code>UCI_Elo</code> scale (see <a class="el" href="index.html#benchmarks">Benchmarks</a>). It has no official rating. It can also play weaker on purpose, on an approximate scale from 800 to 2400.</p>
 <p><a class="anchor" id="features"></a> </p>
 <h2><a class="anchor" id="autotoc_md2"></a>
 Features</h2>
@@ -158,8 +159,68 @@ Testing</h3>
 <div class="line">ctest --test-dir build --verbose</div>
 </div><!-- fragment --><p>With <code>-DTEST=ON</code>, the build also has what <code>tools/match.rb</code> needs to play matches between two UCI engines, such as two versions of desperado:</p>
 <div class="fragment"><div class="line">ruby tools/match.rb --referee build/tools/referee --games 200 --time 5+0.05 new/desperado old/desperado</div>
-</div><!-- fragment --><p><a class="anchor" id="license"></a> </p>
+</div><!-- fragment --><p><a class="anchor" id="benchmarks"></a> </p>
 <h2><a class="anchor" id="autotoc_md8"></a>
+Benchmarks</h2>
+<p>Measured on December 31, 2026 at commit <code>318bba1</code>, with a release build on an Apple A18 Pro (6 cores). Other programs were running on the machine, so expect some noise, especially in the speeds.</p>
+<h3><a class="anchor" id="autotoc_md9"></a>
+Strength against Stockfish</h3>
+<p>80 games per level against Stockfish 19 with <code>UCI_LimitStrength</code>, played by <code>tools/match.rb</code> at 10 seconds plus 0.1 seconds per move, two games at a time. Both engines had 1 thread and 64 MB of hash. desperado's opening book was off; the games start from <code>tools/openings.txt</code>, each opening once with each color.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadRight">Stockfish <code>UCI_Elo</code>   </th><th class="markdownTableHeadRight">Won   </th><th class="markdownTableHeadRight">Drawn   </th><th class="markdownTableHeadRight">Lost   </th><th class="markdownTableHeadRight"><a class="el" href="structScore.html">Score</a>   </th><th class="markdownTableHeadRight">Elo difference (95% interval)    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyRight">2400   </td><td class="markdownTableBodyRight">56   </td><td class="markdownTableBodyRight">5   </td><td class="markdownTableBodyRight">19   </td><td class="markdownTableBodyRight">73.1%   </td><td class="markdownTableBodyRight">+173 (+98 to +268)    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyRight">2700   </td><td class="markdownTableBodyRight">41   </td><td class="markdownTableBodyRight">14   </td><td class="markdownTableBodyRight">25   </td><td class="markdownTableBodyRight">60.0%   </td><td class="markdownTableBodyRight">+70 (+2 to +144)    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyRight">3000   </td><td class="markdownTableBodyRight">8   </td><td class="markdownTableBodyRight">22   </td><td class="markdownTableBodyRight">50   </td><td class="markdownTableBodyRight">23.8%   </td><td class="markdownTableBodyRight">-202 (-282 to -138)   </td></tr>
+</table>
+<p>The three levels imply ratings of about 2570, 2770 and 2800. Treat these as a rough guide: Stockfish's scale is calibrated at a much longer time control (120 seconds plus 1 second per move), and it is not the same as a rating from a rating list.</p>
+<p>The 2400 and 2700 matches allowed 50 ms of overtime, the default. The 3000 match allowed 500 ms, because an earlier attempt stopped when Stockfish overran its clock on the busy machine.</p>
+<p>To run a match, build the engine without the tests, since <code>-DTEST=ON</code> adds coverage instrumentation, and take the referee from a second build:</p>
+<div class="fragment"><div class="line">git submodule update --init</div>
+<div class="line">cmake -S . -B build</div>
+<div class="line">cmake --build build</div>
+<div class="line">cmake -S . -B build-test -DTEST=ON</div>
+<div class="line">cmake --build build-test --target referee</div>
+<div class="line">ruby tools/match.rb --referee build-test/tools/referee --games 80 --time 10+0.1 --concurrency 2 \</div>
+<div class="line">    --option1 OwnBook=false --option1 Hash=64 --option2 Hash=64 \</div>
+<div class="line">    --option2 UCI_LimitStrength=true --option2 UCI_Elo=2700 \</div>
+<div class="line">    build/src/desperado &quot;$(command -v stockfish)&quot;</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md10"></a>
+Search speed</h3>
+<p>Nodes per second reported over UCI after <code>go movetime 10000</code>, with the default hash size and the opening book off. The search may stop before the 10 seconds are up. Each range covers two runs.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone"><a class="el" href="structPosition.html">Position</a>   </th><th class="markdownTableHeadRight">1 thread   </th><th class="markdownTableHeadRight">2 threads   </th><th class="markdownTableHeadRight">6 threads    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Start   </td><td class="markdownTableBodyRight">3.9–4.0 M   </td><td class="markdownTableBodyRight">5.8–6.5 M   </td><td class="markdownTableBodyRight">11.3–12.2 M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Kiwipete   </td><td class="markdownTableBodyRight">3.1–3.7 M   </td><td class="markdownTableBodyRight">3.6–5.5 M   </td><td class="markdownTableBodyRight">9.8–11.3 M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Endgame   </td><td class="markdownTableBodyRight">4.7–5.2 M   </td><td class="markdownTableBodyRight">6.8–7.3 M   </td><td class="markdownTableBodyRight">13.2–16.1 M   </td></tr>
+</table>
+<h3><a class="anchor" id="autotoc_md11"></a>
+Perft speed</h3>
+<p><a href="https://www.chessprogramming.org/Perft">Perft</a> counts the positions reachable in a number of moves, which measures move generation. <code>tools/perft.c</code> runs on one thread, without a hash table, and counts the moves at the last depth without playing them. The figures are the best of ten runs, and every count matched the <a href="https://www.chessprogramming.org/Perft_Results">published one</a>. Speed varied a lot between runs on this machine, with the slowest about 40% below the best.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone"><a class="el" href="structPosition.html">Position</a>   </th><th class="markdownTableHeadRight">Depth   </th><th class="markdownTableHeadRight">Positions   </th><th class="markdownTableHeadRight">Positions per second    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Start   </td><td class="markdownTableBodyRight">6   </td><td class="markdownTableBodyRight">119,060,324   </td><td class="markdownTableBodyRight">86 M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Kiwipete   </td><td class="markdownTableBodyRight">5   </td><td class="markdownTableBodyRight">193,690,690   </td><td class="markdownTableBodyRight">90 M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Endgame (position 3)   </td><td class="markdownTableBodyRight">7   </td><td class="markdownTableBodyRight">178,633,661   </td><td class="markdownTableBodyRight">57 M   </td></tr>
+</table>
+<p>To run it, use a build without the tests:</p>
+<div class="fragment"><div class="line">cmake -S . -B build</div>
+<div class="line">cmake --build build --target perft</div>
+<div class="line">build/tools/perft</div>
+</div><!-- fragment --><p><code>build/tools/perft DEPTH [FEN]</code> counts a position of your choice.</p>
+<p><a class="anchor" id="license"></a> </p>
+<h2><a class="anchor" id="autotoc_md12"></a>
 License</h2>
 <p>Copyright (c) 2026 Ben O'Neill <a href="#" onclick="location.href='mai'+'lto:'+'ben'+'@o'+'nei'+'ll'+'.sh'; return false;">ben@o<span class="obfuscator">.nosp@m.</span>neil<span class="obfuscator">.nosp@m.</span>l.sh</a>. This work is released under the terms of the MIT License. See <a href="https://github.com/bmoneill/desperado/blob/main/LICENSE">LICENSE</a> for the license terms. </p>
 </div></div><!-- PageDoc -->
