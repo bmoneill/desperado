@@ -32,6 +32,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: read
 
     steps:
       - uses: actions/checkout@v7
@@ -48,14 +50,16 @@ jobs:
       - name: Run tests
         run: ctest --test-dir ${{github.workspace}}/build --output-on-failure --verbose
 
-      - name: Run test coverage analysis
-        run: ctest --test-dir ${{github.workspace}}/build -T coverage
+      - name: Generate coverage report
+        run: |
+          pipx install gcovr
+          gcovr --root . --filter src/ --cobertura coverage.xml --print-summary build
 
-      - name: Upload coverage report
-        uses: actions/upload-artifact@v7
+      - name: Upload coverage to Coveralls
+        uses: coverallsapp/github-action@v2
         with:
-          name: coverage
-          path: ${{ github.workspace }}/build/Testing/CoverageInfo
+          file: coverage.xml
+          format: cobertura
 
   # Builds with the oldest CMake that CMakeLists.txt accepts
   minimum-cmake:
